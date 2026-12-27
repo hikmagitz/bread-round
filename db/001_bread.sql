@@ -11,7 +11,7 @@ create table public.bread_people(
 
 create table public.bread_settings(
   id text primary key default 'main' check(id='main'),
-  rate numeric not null default 0.035 check(rate>=0),
+  rate numeric not null default 0.35 check(rate>=0),
   box_kg numeric not null default 1.5 check(box_kg>=0),
   day_limit int not null default 1000 check(day_limit>0),
   per jsonb not null default '{"400":10,"350":15,"300":15}');

@@ -70,7 +70,7 @@ if(!BREAD.url)document.getElementById('view').innerHTML='<div class="van login">
 else{
 /* ---- Rules: plain functions, reusable in a phone app ---- */
 const SIZES=['400','350','300'];
-const DEFAULTS={rate:0.035,boxKg:1.5,limit:1000,per:{400:10,350:15,300:15}};
+const DEFAULTS={rate:0.35,boxKg:1.5,limit:1000,per:{400:10,350:15,300:15}};
 const sumQ=q=>SIZES.reduce((t,s)=>t+(q?.[s]||0),0);
 const boxesFor=(q,c)=>SIZES.reduce((t,s)=>t+Math.ceil((q?.[s]||0)/c.per[s]),0);
 const breadKg=q=>SIZES.reduce((t,s)=>t+(q?.[s]||0)*s,0)/1000;
