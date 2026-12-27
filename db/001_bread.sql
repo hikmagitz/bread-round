@@ -40,7 +40,7 @@ create index on public.bread_sales(driver,date);
 create index on public.bread_sales(updated);
 create index on public.bread_days(driver);
 
--- One-time code that creates the first office account.
+-- One-time code that creates the first office account. This file adds no code: insert the SHA-256 hash of one yourself.
 create table bread.setup(hash text primary key);
 
 create function bread.is_member() returns boolean language sql stable security definer set search_path='' as
