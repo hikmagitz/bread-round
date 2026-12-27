@@ -37,6 +37,7 @@ h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2}
 .boxes i{width:22px;height:17px;border:2px solid #fff;border-top-width:0;border-radius:0 0 4px 4px;background:linear-gradient(to top,var(--bread) var(--p),transparent var(--p))}
 .acts{display:flex;gap:10px;margin-top:20px}.acts button{flex:1;min-height:56px;font-size:17px;background:#ffffff26;color:#fff}.acts .go{flex:2;background:var(--bread);color:#15161a;font-weight:800}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:18px;border-bottom:1px solid var(--line)}
+.van .nums{border:0;padding-bottom:0}.van .nums span{color:#fff}.bar{height:16px;border:2px solid #fff;border-radius:8px;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bread)}
 .nums b{display:block;font-size:clamp(20px,6vw,28px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.nums span{font-size:14px;color:var(--soft)}
 .sec{padding-block:20px 28px}
 .row{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:60px;font-weight:400}
@@ -70,7 +71,8 @@ if(!BREAD.url)document.getElementById('view').innerHTML='<div class="van login">
 else{
 /* ---- Rules: plain functions, reusable in a phone app ---- */
 const SIZES=['400','350','300'];
-const DEFAULTS={rate:0.35,boxKg:1.5,limit:1000,per:{400:10,350:15,300:15}};
+const DEFAULTS={rate:0.35,boxKg:1.5,limit:1000,per:{400:10,350:15,300:15,box:[60,40,20],fleet:7000,trucks:20}}; // per also holds the box size in cm and the company's daily numbers
+const space=(n,c)=>n*c.per.box.reduce((a,b)=>a*b,1)/1e6;
 const sumQ=q=>SIZES.reduce((t,s)=>t+(q?.[s]||0),0);
 const boxesFor=(q,c)=>SIZES.reduce((t,s)=>t+Math.ceil((q?.[s]||0)/c.per[s]),0);
 const breadKg=q=>SIZES.reduce((t,s)=>t+(q?.[s]||0)*s,0)/1000;
@@ -89,6 +91,7 @@ const num=v=>Number(v).toLocaleString('en-GB',{maximumFractionDigits:2});
 const eur=v=>'€'+Number(v).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:4});
 const cash=v=>'€'+(Math.round(v*100+1e-6)/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
 const kg=v=>num(Math.round(v*100)/100)+' kg';
+const m3=v=>Number(v).toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1})+' m³';
 const pl=(n,w)=>num(n)+' '+w+(n===1?'':w==='box'?'es':'s');
 const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const nice=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
@@ -128,7 +131,7 @@ async function sync(){
     const mine=people.find(p=>p.uid===who);
     if(!mine||!mine.active){if(me?.uid===who)await leave('This account is switched off. Ask the office.');return}
     const set=await pages(()=>sb.from('bread_settings').select('*').order('id'));
-    const get=async(t,k,o)=>{const a=await pages(()=>{let q=sb.from(t).select('*').gte('date',ago(62));if(since[k])q=q.gte('updated',new Date(new Date(since[k])-60000).toISOString());for(const c of o)q=q.order(c);return q});for(const r of a)if(r.updated>since[k])since[k]=r.updated;return a};
+    const get=async(t,k,o)=>{const a=await pages(()=>{let q=sb.from(t).select('*').gte('date',ago(me.admin?31:62));if(since[k])q=q.gte('updated',new Date(new Date(since[k])-60000).toISOString());for(const c of o)q=q.order(c);return q});for(const r of a)if(r.updated>since[k])since[k]=r.updated;return a};
     const d=await get('bread_days','days',['date','driver']),x=await get('bread_sales','sales',['id']);
     if(me?.uid!==who)return;
     me={uid:mine.uid,name:mine.name,admin:mine.admin};LS.set('bread-me',me);
@@ -207,15 +210,19 @@ function today(){
   <div class="sec"><h2>Sales</h2>${t.sales.map(x=>`<button class="row" data-sale="${h(x.id)}"><span><b>${h(x.name||'No name')}</b><span class="soft">${SIZES.filter(s=>x.q?.[s]).map(s=>`${num(x.q[s])} × ${s} g`).join(', ')||'Boxes only'}</span></span><span class="n"><b>${pl(sumQ(x.q),'bag')}</b><span class="soft">${iso(new Date(x.at))===theDate()?new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span></span></button>`).join('')||'<p class="soft" style="padding-top:8px">No sales yet. Each one you record appears here, and you can tap it to correct it.</p>'}</div></div>`;
 }
 function days(){
-  const c=conf(),by={};
+  const c=conf(),by={};let fleet='';
   for(const[id,d]of Object.entries(data.days)){if(d.date&&(sumQ(d.load)||salesOf(d).length))(by[d.date]??=[]).push([id,d,totals(d,c)])}
-  return `<div class="wrap sec"><h1 style="font-size:32px;line-height:1.05">${me.admin?'All drivers, by day':'My days'}</h1>${Object.keys(by).sort().reverse().slice(0,60).map(k=>{
+  if(me.admin){
+    const l=by[iso()]||[],n=l.reduce((t,x)=>t+sumQ(x[1].load),0),b=l.reduce((t,x)=>t+boxesFor(x[1].load,c),0),sold=l.reduce((t,x)=>t+x[2].nSold,0),out=l.filter(x=>sumQ(x[1].load)).length;
+    fleet=`<div class="van"><div class="wrap"><p><span class="big">${num(n)}</span></p><p>of ${num(c.per.fleet)} bags loaded today</p><div class="bar"><i style="width:${Math.min(100,n/c.per.fleet*100)}%"></i></div><div class="nums"><div><b>${num(out)} of ${num(c.per.trucks)}</b><span>trucks loaded</span></div><div><b>${num(sold)}</b><span>bags sold</span></div><div><b>${num(b)}</b><span>boxes, ${m3(space(b,c))}</span></div></div></div></div>`;
+  }
+  return fleet+`<div class="wrap sec"><h1 style="font-size:32px;line-height:1.05">${me.admin?'All drivers, by day':'My days'}</h1>${Object.keys(by).sort().reverse().slice(0,60).map(k=>{
     const l=by[k],n=l.reduce((t,x)=>t+x[2].nSold,0),m=l.reduce((t,x)=>t+x[2].money,0);
     return `<h2 style="margin-top:24px">${nice(k)}: ${pl(n,'bag')} sold, ${cash(m)}</h2>${l.map(([id,d,t])=>`<button class="row" data-open="${h(d.date)}|${h(d.driver)}"><span><b>${h(data.drivers[d.driver]?.name||'Unknown driver')}</b><span class="soft">${num(sumQ(d.load))} loaded, ${num(t.nLeft)} left. Boxes: ${num(t.out)} left, ${num(t.back)} collected</span></span><span class="n"><b>${num(t.nSold)} sold</b><span class="soft">${cash(t.money)}</span></span></button>`).join('')}`}).join('')||'<p class="soft" style="padding-top:8px">Finished rounds appear here with bags, boxes and amounts.</p>'}</div>`;
 }
 function setup(){
   const c=conf(),r=(a,b)=>`<div class="row"><span>${a}</span><b class="n">${b}</b></div>`;
-  return `<div class="wrap sec"><h1 style="font-size:32px;line-height:1.05;margin-bottom:8px">Settings</h1>${r('Selling price',eur(c.rate)+' a bag')}${SIZES.map(s=>r(`${s} g bags in a box`,num(c.per[s]))).join('')}${r('Empty box weight',kg(c.boxKg))}${r('Bags a driver can sell in a day',num(c.limit))}${me.admin?`<button class="main" data-do="rules" style="margin-top:16px;width:100%">Change these</button>
+  return `<div class="wrap sec"><h1 style="font-size:32px;line-height:1.05;margin-bottom:8px">Settings</h1>${r('Selling price',eur(c.rate)+' a bag')}${SIZES.map(s=>r(`${s} g bags in a box`,num(c.per[s]))).join('')}${r('Empty box weight',kg(c.boxKg))}${r('Box size',c.per.box.map(num).join(' × ')+' cm')}${r('Bags a driver can sell in a day',num(c.limit))}${r('Bags the company fills in a day',num(c.per.fleet))}${r('Trucks',num(c.per.trucks))}${me.admin?`<button class="main" data-do="rules" style="margin-top:16px;width:100%">Change these</button>
   <h2 style="margin-top:32px">Drivers</h2>${Object.entries(data.drivers).map(([id,d])=>`<button class="row" data-edit-driver="${h(id)}"><span><b>${h(d.name)}</b><span class="soft">${h(d.login)}${d.admin?', office':''}${d.gone?', switched off':''}</span></span><span class="n soft">Edit</span></button>`).join('')}<button data-do="driver" style="margin-top:16px;width:100%">Add a driver</button>`:''}
   <h2 style="margin-top:32px">Your account</h2><button class="row" data-do="pass"><span><b>Change password</b></span></button><button class="row" data-do="out"><span><b>Sign out</b></span></button></div>`;
 }
@@ -235,7 +242,7 @@ const SHEETS={
   load:()=>`<h2>Bags loaded, ${nice(draft.date)}</h2><p class="soft">Enter the total for the day. If you go back for more, add it here.</p>${qty(s=>{const n=totals(dayDoc(),conf()).sold[s];return n?num(n)+' sold':''})}<div class="sum" id="sum"></div>${foot('Save load')}`,
   sale:()=>{const names=[...new Set(Object.values(data.days).flatMap(d=>salesOf(d).map(s=>s.name)).filter(Boolean))].sort();
     return `<h2>${draft.id?'Edit sale':'Record a sale'}</h2>${text('name','Customer','list="names" maxlength="60"')}<datalist id="names">${names.map(n=>`<option value="${h(n)}">`).join('')}</datalist>${qty(s=>num(avail()[s])+' in the van')}<div class="q"><header><b>Plastic boxes</b><span id="owed"></span></header><div class="pair">${step('out','Left with customer')}${step('back','Empty, collected')}</div></div><div class="sum" id="sum"></div>${foot('Save sale',draft.id&&'Delete')}`},
-  rules:()=>`<h2>Change settings</h2>${text('rate','Selling price, euro a bag','inputmode="decimal"')}<p class="soft">A new price applies to sales recorded from now on. Earlier sales keep theirs.</p><div class="pair">${SIZES.map(s=>text('p'+s,s+' g bags in a box','inputmode="numeric"')).join('')}${text('boxKg','Empty box, kg','inputmode="decimal"')}</div>${text('limit','Bags a driver can sell in a day','inputmode="numeric"')}${foot('Save settings')}`
+  rules:()=>`<h2>Change settings</h2>${text('rate','Selling price, euro a bag','inputmode="decimal"')}<p class="soft">A new price applies to sales recorded from now on. Earlier sales keep theirs.</p><div class="pair">${SIZES.map(s=>text('p'+s,s+' g bags in a box','inputmode="numeric"')).join('')}${text('boxKg','Empty box, kg','inputmode="decimal"')}${['length','width','height'].map((n,i)=>text('d'+i,`Box ${n}, cm`,'inputmode="decimal"')).join('')}${text('trucks','Trucks','inputmode="numeric"')}</div>${text('fleet','Bags the company fills in a day','inputmode="numeric"')}${text('limit','Bags a driver can sell in a day','inputmode="numeric"')}${foot('Save settings')}`
 };
 function open(kind,f,id=null){draft={kind,f,id,nid:uid(),date:theDate(),auto:kind==='sale'&&!id};show()}
 function show(){$('sheet').innerHTML=`<form novalidate>${SHEETS[draft.kind]()}</form>`;calc();if(!$('sheet').open)$('sheet').showModal()}
@@ -244,7 +251,7 @@ function calc(){
   if(!draft||!$('sum'))return;
   const c=conf(),q=draftQ(),n=sumQ(q),b=boxesFor(q,c);let err='';
   if(draft.kind==='load'){
-    $('sum').innerHTML=`<b>${pl(n,'bag')} in ${pl(b,'box')}</b><br>${kg(breadKg(q)+b*c.boxKg)} in total: ${kg(breadKg(q))} bread, ${kg(b*c.boxKg)} boxes${n>c.limit?`<br><span class="bad">${num(n-c.limit)} more than the ${num(c.limit)} a day limit</span>`:''}`;
+    $('sum').innerHTML=`<b>${pl(n,'bag')} in ${pl(b,'box')}</b><br>${kg(breadKg(q)+b*c.boxKg)} in total: ${kg(breadKg(q))} bread, ${kg(b*c.boxKg)} boxes<br>${m3(space(b,c))} of space in the truck${n>c.limit?`<br><span class="bad">${num(n-c.limit)} more than the ${num(c.limit)} a day limit</span>`:''}`;
     const t=totals(dayDoc(),c),s=SIZES.find(s=>q[s]<t.sold[s]);if(s)err=`${num(t.sold[s])} bags of ${s} g are already sold, so the load cannot be lower.`;
   }else{
     if(draft.auto){draft.f.out=b;$('f-out').value=b}
@@ -263,8 +270,9 @@ async function submit(){
     if(String(f.password||'').length<8)return fail('The password needs at least 8 characters.');
     go=async()=>{const{error}=await sb.auth.updateUser({password:f.password});if(error)throw{msg:error.status===422?'The password was refused. Choose a different one.':'Not changed. Sign out, sign in and try again.'}};msg='Password changed';
   }else if(kind==='rules'){
-    const per=Object.fromEntries(SIZES.map(s=>[s,int(f['p'+s])])),rate=dec(f.rate),boxKg=dec(f.boxKg),limit=int(f.limit);
+    const per={...c.per,...Object.fromEntries(SIZES.map(s=>[s,int(f['p'+s])])),box:[0,1,2].map(i=>dec(f['d'+i])),fleet:int(f.fleet),trucks:int(f.trucks)},rate=dec(f.rate),boxKg=dec(f.boxKg),limit=int(f.limit);
     if(String(f.rate).trim()===''||!(rate>=0)||String(f.boxKg).trim()===''||!(boxKg>=0))return fail('Enter the price and the box weight as numbers.');
+    if(per.box.some(v=>!(v>0))||!per.fleet||!per.trucks)return fail('The box size, bags filled and trucks must be more than 0.');
     if(!limit||SIZES.some(s=>!per[s]))return fail('Bags in a box and the daily limit must be 1 or more.');
     go=async()=>{const{data:r,error}=await sb.from('bread_settings').update({rate,box_kg:boxKg,day_limit:limit,per}).eq('id','main').select();if(error||!r.length)throw{};data.settings={main:{rate,boxKg,limit,per}};keep()};msg='Settings saved';
   }else{
@@ -304,7 +312,7 @@ document.addEventListener('click',e=>{
   else if(s.do==='driver')open('driver',{name:'',login:'',password:''});
   else if(s.do==='load')open('load',split(dayDoc()?.load));
   else if(s.do==='sale')open('sale',{name:'',out:0,back:0,...split()});
-  else if(s.do==='rules'){const c=conf();open('rules',{rate:c.rate,boxKg:c.boxKg,limit:c.limit,p400:c.per[400],p350:c.per[350],p300:c.per[300]})}
+  else if(s.do==='rules'){const c=conf();open('rules',{rate:c.rate,boxKg:c.boxKg,limit:c.limit,p400:c.per[400],p350:c.per[350],p300:c.per[300],d0:c.per.box[0],d1:c.per.box[1],d2:c.per.box[2],fleet:c.per.fleet,trucks:c.per.trucks})}
   else if(s.do==='now'){date=null;render()}
   else if(s.do==='pass')open('pass',{password:''});
   else if(s.do==='out'){if(outbox.length)toast(`${pl(outbox.length,'change')} not sent yet. Connect first, then sign out.`);else leave()}
