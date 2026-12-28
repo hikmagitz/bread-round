@@ -14,7 +14,10 @@ http.createServer((q,r)=>{
     if(u.pathname==='/auth/v1/user')return say(user);
     if(u.pathname==='/rest/v1/rpc/bread_send_points'){line({points:JSON.parse(s).points});return say(null,204)}
     if(u.pathname==='/rest/v1/bread_people')return say([{uid,name:'Test driver',login:'test',admin:false,acc:false,accountant:false,active:true,updated:'2026-01-01T00:00:00Z'}]);
-    if(q.method==='GET')return say([]);
+    if(u.pathname==='/functions/v1/echo')return say({error:'nope'},400);
+    if(q.method!=='GET'&&u.pathname==='/rest/v1/bread_days')line({write:q.method,url:q.url,prefer:q.headers.prefer,type:q.headers['content-type'],body:s});
+    if(u.searchParams.has('updated'))line({read:q.url});
+    if(q.method==='GET'||u.pathname==='/rest/v1/rpc/bread_balances')return say([]);
     say(null,204);
   });
 }).listen(8787);

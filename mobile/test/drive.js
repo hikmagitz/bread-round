@@ -12,6 +12,10 @@
     }
     const go=await wait(()=>$('[data-do=geoAsk],[data-do=geoStop]'));
     if(go.dataset.do==='geoAsk'){go.click();(await wait(()=>$('#sheet #ok'))).click()}
+    // The phone's own network layer must carry reads, writes and error answers exactly as a browser does.
+    const db=supabase.createClient(BREAD.url,BREAD.key,{auth:{persistSession:false,storageKey:'probe'}});
+    const w=await db.from('bread_days').upsert({date:'2026-01-02',note:'été + 10 %'}),r=await db.from('bread_days').select('*').gte('updated','2026-01-02T03:04:05.000Z').order('date'),f=await db.functions.invoke('echo',{body:{a:1}});
+    say('network write='+(w.error?.message||w.status)+' read='+(r.error?.message||JSON.stringify(r.data))+' refusal='+(await f.error?.context.json())?.error);
     await wait(()=>$('.geo.live'));say('sharing on '+Capacitor.getPlatform());
   }catch(e){say('failed '+e.message+' '+document.body.innerText.slice(0,300))}
 })();
