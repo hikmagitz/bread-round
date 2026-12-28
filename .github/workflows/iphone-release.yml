@@ -1,6 +1,6 @@
 # Builds the iPhone app on a cloud Mac and sends it to App Store Connect, where it appears in TestFlight.
 # Starts when a tag such as ios-1.0-3 is pushed: version 1.0, build 3. Every build number must be higher than the last.
-# Secrets needed: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the whole text of the .p8 file).
+# Secrets needed: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the whole text of the .p8 file).
 name: Send iPhone app to TestFlight
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
             -archivePath build/App.xcarchive MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" CODE_SIGNING_ALLOWED=NO -quiet
       - name: Sign and send
         env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          TEAM: KDHSLMD5LF
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
           KEY: ${{ secrets.ASC_KEY_P8 }}
