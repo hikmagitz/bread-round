@@ -67,6 +67,7 @@ end$$;
 
 -- One line per driver for a month. Administrators only.
 -- Hours go from the first load of the day to the last sale or payment. Without a load time, they start at the first sale.
+drop function if exists public.bread_month(date);
 create or replace function public.bread_month(first date)
 returns table(driver uuid,days bigint,loaded numeric,bags numeric,deliveries bigint,customers bigint,money numeric,paid numeric,km numeric,hours numeric)
 language sql stable security definer set search_path='' as $$

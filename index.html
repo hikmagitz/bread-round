@@ -104,6 +104,9 @@ const sumQ=q=>SIZES.reduce((t,s)=>t+(q?.[s]||0),0);
 const boxesFor=(q,c)=>SIZES.reduce((t,s)=>t+Math.ceil((q?.[s]||0)/c.per[s]),0);
 const breadKg=q=>SIZES.reduce((t,s)=>t+(q?.[s]||0)*s,0)/1000;
 const due=x=>Math.round(sumQ(x.q)*(x.rate||0)*100+1e-6)/100;
+/* What the driver pays the company for the bags sold: null while the driver has no price. */
+const costOf=(l,d)=>{const own=data.drivers[d?.driver]?.price,s=l.filter(x=>sumQ(x.q));return s.some(x=>!(x.base||own))?null:s.reduce((t,x)=>t+due({q:x.q,rate:x.base||own}),0)};
+const pays=id=>data.drivers[id]&&roleOf(data.drivers[id])==='driver';
 const salesOf=d=>Object.entries(d?.sales||{}).filter(([,v])=>!v.gone).map(([id,v])=>({id,...v})).sort((a,b)=>b.at-a.at);
 function totals(d,c){
   const sales=salesOf(d),sold={},left={};
@@ -111,7 +114,7 @@ function totals(d,c){
   const out=sales.reduce((t,x)=>t+(x.out||0),0),back=sales.reduce((t,x)=>t+(x.back||0),0);
   const boxes=Math.max(0,boxesFor(d?.load,c)-out+back);
   return{sales,sold,left,out,back,boxes,nSold:sumQ(sold),nLeft:sumQ(left),kg:Math.max(0,breadKg(left))+boxes*c.boxKg,
-    money:sales.reduce((t,x)=>t+due(x),0),paid:sales.reduce((t,x)=>t+(x.paid||0),0)};
+    money:sales.reduce((t,x)=>t+due(x),0),paid:sales.reduce((t,x)=>t+(x.paid||0),0),cost:costOf(sales,d)};
 }
 /* ---- Helpers ---- */
 const $=i=>document.getElementById(i),h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -143,7 +146,7 @@ const conf=()=>merge(DEFAULTS,data.settings.main||{});
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const dayOf=r=>data.days[r.date+'_'+r.driver]??={date:r.date,driver:r.driver,load:{},sales:{}};
 const putDay=r=>{dayOf(r).load=r.load};
-const putSale=r=>{const d=dayOf(r);d.sales[r.id]={name:r.name,q:r.q,out:r.out,back:r.back,at:+new Date(r.at),rate:+(r.rate??d.sales[r.id]?.rate??0),gone:r.gone,customer:r.customer||null,paid:+r.paid||0}};
+const putSale=r=>{const d=dayOf(r);d.sales[r.id]={name:r.name,q:r.q,out:r.out,back:r.back,at:+new Date(r.at),rate:+(r.rate??d.sales[r.id]?.rate??0),base:+(r.base??d.sales[r.id]?.base)||null,gone:r.gone,customer:r.customer||null,paid:+r.paid||0}};
 const put=o=>o.t==='bread_days'?putDay(o.row):o.t==='bread_customers'?data.customers[o.row.id]={...o.row,start:+o.row.start||0,added_by:data.customers[o.row.id]?data.customers[o.row.id].added_by:me.uid}:putSale(o.row);
 /* What a customer owes: the database's total, plus what this phone has not sent yet. */
 const part=x=>x?.customer&&!x.gone?{c:x.customer,m:due(x)-(x.paid||0),b:(x.out||0)-(x.back||0)}:null;
@@ -316,8 +319,6 @@ const DIAL={FR:['33',1],DE:['49',1],BE:['32',1],LU:['352',0]};
 /* A local number becomes an international one, so that it works from the other countries. */
 const dial=c=>{const p=c.phone.replace(/\(0\)/g,'').replace(/[^+\d]/g,''),d=DIAL[c.country];return !d||p[0]==='+'||p.startsWith('00')?p:'+'+d[0]+(d[1]?p.replace(/^0/,''):p)};
 const land=k=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(k)}catch{return k}};
-/* The price of a bag for a customer: theirs if known, otherwise the driver's own. */
-const priceFor=c=>+c?.price||data.drivers[driver]?.price||null;
 const crateText=(n,s)=>{const per=conf().per[s],b=Math.floor(n/per),l=n%per;return n<=0?num(0):`${pl(n,'bag')} (${pl(b,'box')}${l?' + '+num(l):''})`};
 const canEdit=c=>me.admin||!me.acc&&c.added_by===me.uid;
 const shopText=c=>low([c.name,c.contact,c.address,c.phone].join(' '));
@@ -365,7 +366,7 @@ function today(){
   return `<div class="van"><div class="wrap">${back}<h1><span class="big">${num(t.nLeft)}</span></h1><p style="font-size:19px;font-weight:600">${T('leftTruck')}</p><p>${T('weight',{kg:kg(t.kg),b:pl(t.boxes,'box')})}</p>${crates}
   ${me.acc?'':`<div class="acts"><button class="go" data-do="sale">${ICON.plus}${T('saleBtn')}</button><button data-do="load">${T('editLoad')}</button></div>`}</div></div>
   ${share}<div class="wrap">${SIZES.some(s=>t.left[s]<0)?`<p class="warn">${T('overLoad')}</p>`:''}
-  ${num4([[cash(t.money),T('money')],[cash(t.paid),T('received')],[num(t.nSold),T('bagsSold')],[num(t.out),T('boxesOut')],[num(t.back),T('boxesBack')]])}${track}
+  ${num4([[cash(t.money),T('money')],[cash(t.paid),T('received')],...(pays(driver)?[[t.cost===null?T('noPrice'):cash(t.cost),T('toCompany')]]:[]),[num(t.nSold),T('bagsSold')],[num(t.out),T('boxesOut')],[num(t.back),T('boxesBack')]])}${track}
   <div class="sec"><h2>${T('sales')}</h2>${t.sales.length?`${me.acc?'':`<p class="soft" style="margin-bottom:10px">${T('tapEdit')}</p>`}<div class="card">${t.sales.map(x=>`<${me.acc?'div class="row"':`button class="row" data-sale="${h(x.id)}"`}><span><b>${saleName(x)?bdi(saleName(x)):T('noName')}</b><span class="soft">${what(x)}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span><span class="soft">${iso(new Date(x.at))===theDate()?new Date(x.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:false}):''}</span></span></${me.acc?'div':'button'}>`).join('')}</div>`:`<p class="soft">${T('noSales')}</p>`}</div></div>`;
 }
 function days(){
@@ -373,7 +374,7 @@ function days(){
   for(const[id,d]of Object.entries(data.days)){if(d.date&&(sumQ(d.load)||salesOf(d).length))(by[d.date]??=[]).push([id,d,totals(d,c)])}
   if(me.all){
     const l=by[iso()]||[],n=l.reduce((t,x)=>t+sumQ(x[1].load),0),b=l.reduce((t,x)=>t+boxesFor(x[1].load,c),0),sold=l.reduce((t,x)=>t+x[2].nSold,0),m=l.reduce((t,x)=>t+x[2].money,0),paid=l.reduce((t,x)=>t+x[2].paid,0),out=l.filter(x=>sumQ(x[1].load)).length;
-    fleet=`<div class="van"><div class="wrap"><p class="big">${num(n)}</p><p>${T('fleetLoaded')}</p>${num4([[T('ofN',{a:num(out),b:num(Math.max(out,drivers().filter(([,d])=>!d.admin).length))}),T('trucksOut')],[num(sold),T('bagsSold')],[cash(m),T('money')],[cash(paid),T('received')],[num(b),T('boxesUsed',{v:m3(space(b,c))})]])}</div></div>`;
+    fleet=`<div class="van"><div class="wrap"><p class="big">${num(n)}</p><p>${T('fleetLoaded')}</p>${num4([[T('ofN',{a:num(out),b:num(Math.max(out,drivers().filter(([,d])=>!d.admin).length))}),T('trucksOut')],[num(sold),T('bagsSold')],[cash(m),T('money')],[cash(paid),T('received')],[cash(l.reduce((t,x)=>t+(pays(x[1].driver)&&x[2].cost||0),0)),T('toCompany')],[num(b),T('boxesUsed',{v:m3(space(b,c))})]])}</div></div>`;
   }
   return fleet+`<div class="wrap sec"><h1>${T(me.all?'allDrivers':'myDays')}</h1>${me.admin?`<div class="two"><button class="main" data-do="live">${T('liveMap')}</button><button data-do="month">${T('monthBtn')}</button></div>`:''}${Object.keys(by).sort().reverse().slice(0,60).map(k=>{
     const l=by[k],n=l.reduce((t,x)=>t+x[2].nSold,0),m=l.reduce((t,x)=>t+x[2].money,0),paid=l.reduce((t,x)=>t+x[2].paid,0);
@@ -427,19 +428,19 @@ async function loadMonth(ym){
   month={ym,rows:null,err:''};render();
   const{data:r,error,status:st}=await sb.rpc('bread_month',{first:ym+'-01'});if(month?.ym!==ym||!me)return;
   if(error)month.err=st===404?'nDb':'eNet';
-  else month.rows=r.map(x=>({id:x.driver,name:data.drivers[x.driver]?.name||T('unknown'),days:+x.days,loaded:+x.loaded,bags:+x.bags,del:+x.deliveries,money:+x.money,paid:+x.paid,km:+x.km,hours:+x.hours,shops:+x.customers})).filter(x=>x.days||x.paid||x.km).sort((a,b)=>b.money-a.money||a.name.localeCompare(b.name));
+  else month.rows=r.map(x=>({id:x.driver,name:data.drivers[x.driver]?.name||T('unknown'),days:+x.days,loaded:+x.loaded,bags:+x.bags,del:+x.deliveries,money:+x.money,paid:+x.paid,km:+x.km,hours:+x.hours,shops:+x.customers,cost:x.cost==null?x.cost:+x.cost})).filter(x=>x.days||x.paid||x.km).sort((a,b)=>b.money-a.money||a.name.localeCompare(b.name));
   render();
 }
 const hm=v=>{const m=Math.round(v*60);return T('hm',{h:num(Math.floor(m/60)),m:String(m%60).padStart(2,'0')})};
-const tiles=x=>[[num(x.days),T('mDays')],[hm(x.hours),T('hours')],[T('aboutKm',{n:num(Math.round(x.km))}),T('distance')],...(x.shops===undefined?[]:[[num(x.shops),T('shopsServed')]]),[num(x.del),T('deliveries')],[num(x.bags),T('bagsSold')],[num(x.loaded-x.bags),T('unsold')],[cash(x.loaded*conf().per.bag),T('bagsCost')],[cash(x.money),T('money')],[cash(x.paid),T('received')]];
+const tiles=x=>[[num(x.days),T('mDays')],[hm(x.hours),T('hours')],[T('aboutKm',{n:num(Math.round(x.km))}),T('distance')],...(x.shops===undefined?[]:[[num(x.shops),T('shopsServed')]]),[num(x.del),T('deliveries')],[num(x.bags),T('bagsSold')],[num(x.loaded-x.bags),T('unsold')],[cash(x.loaded*conf().per.bag),T('bagsCost')],[cash(x.money),T('money')],[cash(x.paid),T('received')],...(x.cost===undefined?[]:[[x.cost===null?T('noPrice'):cash(x.cost),T('toCompany')]])];
 function monthPage(){
-  const m=month,r=m.rows,all=r&&r.reduce((t,x)=>{for(const k in t)t[k]+=x[k];return t},{days:0,hours:0,km:0,loaded:0,bags:0,del:0,money:0,paid:0});
+  const m=month,r=m.rows,all=r&&r.reduce((t,x)=>{for(const k in t)t[k]+=x[k];return t},{days:0,hours:0,km:0,loaded:0,bags:0,del:0,money:0,paid:0,...(r.some(x=>x.cost===undefined)?{}:{cost:0})});
   return `<div class="wrap sec"><button class="back2" data-do="leave">${T('goBack')}</button><h1>${T('monthBtn')}</h1><div class="turn"><button data-month="-1" aria-label="${T('prevMonth')}">‹</button><b>${monthName(m.ym)}</b><button data-month="1" aria-label="${T('nextMonth')}"${m.ym>=iso().slice(0,7)?' disabled':''}>›</button></div>
   ${m.err?`<p class="bad">${T(m.err)}</p>`:!r?`<p class="soft">${T('opening')}</p>`:!r.length?`<p class="soft">${T('noMonth')}</p>`:`<h2>${T('company')}</h2>${num4(tiles(all))}${r.map(x=>`<h2>${bdi(x.name)}</h2>${num4(tiles(x))}`).join('')}<button class="main wide" data-do="csv">${T('csv')}</button><p class="soft small" style="margin-top:12px">${T('kmHelp')}</p>`}</div>`;
 }
 function csv(){
   const dot=lang==='en'||lang==='ar',sep=dot?',':';',n=v=>dot?String(v):String(v).replace('.',','),q=v=>`"${String(v).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')}"`,r2=v=>Math.round(v*100)/100;
-  const rows=[[T('name'),T('mDays'),T('hours'),T('distance')+' (km)',T('shopsServed'),T('deliveries'),T('loadedBags'),T('bagsSold'),T('unsold'),T('bagsCost')+' (€)',T('money')+' (€)',T('received')+' (€)'].map(q),...month.rows.map(x=>[q(x.name),...[x.days,x.hours,x.km,x.shops,x.del,x.loaded,x.bags,x.loaded-x.bags,r2(x.loaded*conf().per.bag),r2(x.money),r2(x.paid)].map(n)])];
+  const rows=[[T('name'),T('mDays'),T('hours'),T('distance')+' (km)',T('shopsServed'),T('deliveries'),T('loadedBags'),T('bagsSold'),T('unsold'),T('bagsCost')+' (€)',T('money')+' (€)',T('received')+' (€)',T('toCompany')+' (€)'].map(q),...month.rows.map(x=>[q(x.name),...[x.days,x.hours,x.km,x.shops,x.del,x.loaded,x.bags,x.loaded-x.bags,r2(x.loaded*conf().per.bag),r2(x.money),r2(x.paid)].map(n),x.cost==null?'':n(r2(x.cost))])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(sep)).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='AMAdrive-'+month.ym+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 function setup(){
@@ -496,10 +497,10 @@ function calc(){
     hits();const c0=known(draft.f),b0=before(),fixed=!!c0?.price_fixed&&!me.admin&&!draft.id;
     // Until someone types a price, it follows the customer.
     if(c0?.id!==draft.pc){draft.pc=c0?.id;if(c0?.price)draft.priced=false}
-    if(!draft.id&&(fixed||!draft.priced)){draft.f.price=(fixed?c0.price:priceFor(c0))||'';$('f-price').value=draft.f.price}
+    if(!draft.id&&(fixed||!draft.priced)){draft.f.price=+c0?.price||'';$('f-price').value=draft.f.price}
     $('f-price').disabled=fixed||!!draft.id&&!!c0?.price_fixed&&!me.admin;
     const rate=dec(draft.f.price||0)||0,d0=due({q,rate}),a0=avail(),left=Object.fromEntries(SIZES.map(s=>[s,Math.max(0,a0[s])-q[s]]));
-    $('pricehint').textContent=$('f-price').disabled?T('priceFixed'):draft.id?'':rate&&c0?.price===rate?T('shopPrice'):T('priceKept');
+    $('pricehint').textContent=$('f-price').disabled?T('priceFixed'):draft.id?'':rate&&c0?.price===rate?T('shopPrice'):T(rate?'priceKept':'priceAsk');
     const stock=(t,v)=>`<p><span>${t}</span><b>${pl(Math.max(0,sumQ(v)),'bag')} · ${pl(SIZES.reduce((n,s)=>n+Math.ceil(Math.max(0,v[s])/c.per[s]),0),'box')}</b></p>`;
     $('stock').innerHTML=stock(T('truckNow'),Object.fromEntries(SIZES.map(s=>[s,Math.max(0,a0[s])])))+(n?stock(T('truckAfter'),left):'');
     $('owed').textContent=!c0?(draft.f.name.trim()?T('newShop'):''):[b0.m>0?T('owesN',{n:cash(b0.m)}):b0.m<0?T('credit',{n:cash(-b0.m)}):'',b0.b>0?T('has',{n:pl(b0.b,'box')}):''].filter(Boolean).join(' · ');
