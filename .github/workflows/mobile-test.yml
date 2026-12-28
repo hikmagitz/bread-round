@@ -4,7 +4,6 @@ on:
   push:
     paths: ['mobile/**','index.html','lang.js','.github/workflows/mobile-test.yml']
 permissions: {contents: read}
-concurrency: {group: 'mobile-${{ github.ref }}',cancel-in-progress: true}
 defaults: {run: {working-directory: mobile}}
 jobs:
   android:

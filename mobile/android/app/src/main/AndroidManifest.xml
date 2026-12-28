@@ -34,7 +34,8 @@
             android:name="com.equimaps.capacitor_background_geolocation.BackgroundGeolocationService"
             android:exported="false"
             android:foregroundServiceType="location"
-            tools:replace="android:exported" />
+            tools:replace="android:exported"
+        />
     </application>
 
     <!-- Permissions -->
@@ -42,5 +43,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Accountants and the office can use a device with no GPS. -->
-    <uses-feature android:name="android.hardware.location.gps" android:required="false" tools:replace="android:required" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false"
+        tools:replace="android:required"
+    />
 </manifest>
