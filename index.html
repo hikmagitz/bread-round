@@ -17,7 +17,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:48px;border:0;border-radius:14px;background:var(--field);padding:4px 16px;font-weight:600;line-height:1.25}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--honey);outline-offset:2px}
-input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+input,select,textarea{font:inherit;color:inherit;width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
 h1,h2,p,ol{margin:0}h1{font-size:30px;line-height:1.15}h2{font-size:21px;line-height:1.25}
 svg:not(.leaflet-zoom-animated){width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
@@ -72,7 +72,7 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:94%;margin:auto 
 dialog::backdrop{background:#04191ccc}
 @media(min-width:700px){dialog{margin:auto;border-radius:24px}}
 form{padding:22px 16px calc(12px + env(safe-area-inset-bottom));display:grid;gap:16px}
-label{display:grid;gap:5px;font-weight:600}.tick{display:flex;align-items:center;gap:12px}fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}legend{font-weight:600;padding:0;margin-bottom:8px}.tick .small{display:block}.tick input{width:26px;min-height:26px;flex:none;accent-color:var(--act)}
+label{display:grid;gap:5px;font-weight:600}.tick{display:flex;align-items:center;gap:12px}textarea{padding:10px 14px;resize:vertical}.memo{white-space:pre-line;margin-top:6px}fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}legend{font-weight:600;padding:0;margin-bottom:8px}.tick .small{display:block}.tick input{width:26px;min-height:26px;flex:none;accent-color:var(--act)}
 .q{background:var(--field);border-radius:16px;padding:12px;display:grid;gap:8px}.q input{border-color:transparent}.q button{background:var(--card)}
 .q header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline}.q header b{font-size:18px}.q header span{font-size:15px;color:var(--soft)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
@@ -141,7 +141,7 @@ const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const dayOf=r=>data.days[r.date+'_'+r.driver]??={date:r.date,driver:r.driver,load:{},sales:{}};
 const putDay=r=>{dayOf(r).load=r.load};
 const putSale=r=>{const d=dayOf(r);d.sales[r.id]={name:r.name,q:r.q,out:r.out,back:r.back,at:+new Date(r.at),rate:r.rate??d.sales[r.id]?.rate??conf().rate,gone:r.gone,customer:r.customer||null,paid:+r.paid||0}};
-const put=o=>o.t==='bread_days'?putDay(o.row):o.t==='bread_customers'?data.customers[o.row.id]={...o.row,start:+o.row.start||0}:putSale(o.row);
+const put=o=>o.t==='bread_days'?putDay(o.row):o.t==='bread_customers'?data.customers[o.row.id]={...o.row,start:+o.row.start||0,added_by:data.customers[o.row.id]?data.customers[o.row.id].added_by:me.uid}:putSale(o.row);
 /* What a customer owes: the database's total, plus what this phone has not sent yet. */
 const part=x=>x?.customer&&!x.gone?{c:x.customer,m:due(x)-(x.paid||0),b:(x.out||0)-(x.back||0)}:null;
 const add=(b,p,k)=>p?{m:b.m+k*p.m,b:b.b+k*p.b}:b;
@@ -171,12 +171,12 @@ async function pages(make){const all=[];for(let i=0;;i+=1000){const{data:d,error
 async function sync(){
   if(!me)return;if(busy){again=true;return}busy=true;again=false;const who=me.uid;
   try{
-    const{data:{session}}=await sb.auth.getSession();if(!session)throw{status:0};
+    const{data:{session}}=await sb.auth.getSession();if(!session)throw{status:0};let oldCol=false;
     for(const o of[...outbox].sort((a,b)=>(b.t==='bread_customers')-(a.t==='bread_customers'))){
       const{error,status:st}=await sb.from(o.t).upsert(o.row);
       if(error&&(!st||st===401||st===429||st>=500))throw{...error,status:st};
       if(me?.uid!==who)return;
-      if(error){o.err=st}else if(outbox.includes(o)){sent(o);outbox=outbox.filter(x=>x!==o)}
+      if(error){o.err=st;if(error.code==='PGRST204')oldCol=true}else if(outbox.includes(o)){sent(o);outbox=outbox.filter(x=>x!==o)}
       keepBox();
     }
     const people=await pages(()=>sb.from('bread_people').select('*').order('uid'));
@@ -186,7 +186,7 @@ async function sync(){
     const get=async(t,k,o)=>{const a=await pages(()=>{let q=sb.from(t).select('*').gte('date',ago(me.all?31:62));if(since[k])q=q.gte('updated',new Date(new Date(since[k])-60000).toISOString());for(const c of o)q=q.order(c);return q});for(const r of a)if(r.updated>since[k])since[k]=r.updated;return a};
     const d=await get('bread_days','days',['date','driver']),x=await get('bread_sales','sales',['id']);
     let shops,bal;
-    try{shops=await pages(()=>sb.from('bread_customers').select('*').order('id'));bal=await pages(()=>sb.rpc('bread_balances').order('customer'));oldDb=false}catch(e){if(e.status!==404)throw e;oldDb=true}
+    try{shops=await pages(()=>sb.from('bread_customers').select('*').order('id'));bal=await pages(()=>sb.rpc('bread_balances').order('customer'));oldDb=oldCol}catch(e){if(e.status!==404)throw e;oldDb=true}
     if(me?.uid!==who)return;
     const role=roleOf(me);me=person(mine);LS.set('bread-me',me);
     if(roleOf(me)!==role){data.days={};since={days:'',sales:''};home();again=true;keep();render();return}
@@ -305,6 +305,9 @@ const theDate=()=>date||iso(),key=()=>theDate()+'_'+driver,dayDoc=()=>data.days[
 const drivers=()=>Object.entries(data.drivers).filter(([,d])=>!d.gone&&!d.acc).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
 const shops=()=>Object.values(data.customers).filter(c=>c.active);
 const low=v=>String(v||'').trim().toLowerCase();
+const shopRow=c=>({id:c.id,name:c.name,contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',kind:c.kind||'',note:c.note||'',start:c.start||0,active:c.active??true});
+const canEdit=c=>me.admin||!me.acc&&c.added_by===me.uid;
+const shopText=c=>low([c.name,c.contact,c.address,c.phone].join(' '));
 const saleName=x=>data.customers[x.customer]?.name||x.name;
 const known=f=>data.customers[f.cust]||shops().find(c=>low(c.name)===low(f.name));
 /* ---- Screens ---- */
@@ -327,14 +330,14 @@ function shopList(){
   const l=Object.values(data.customers).map(c=>({...c,...owes(c.id)})).filter(c=>c.active||me.all).sort((a,b)=>b.active-a.active||b.m-a.m||a.name.localeCompare(b.name));
   const all=l.reduce((t,c)=>t+Math.max(0,c.m),0),n=l.filter(c=>c.m>0).length;
   return `${me.all&&l.length?`<div class="van"><div class="wrap"><p class="big money">${cash(all)}</p><p>${T('owedAll')}</p><p>${T('owedBy',{n:num(n)})}</p></div></div>`:''}<div class="wrap sec"><h1>${T('navShops')}</h1>${l.length>5?`<input id="find" type="search" dir="auto" autocomplete="off" aria-label="${T('findShop')}" placeholder="${T('findShop')}" value="${h(find)}" style="margin-top:14px">`:''}
-  ${l.length?`<div class="card" style="margin-top:14px">${l.map(c=>`<button class="row" data-shop="${h(c.id)}" data-n="${h(low(c.name+' '+c.address+' '+c.phone))}"${low(c.name+' '+c.address+' '+c.phone).includes(low(find))?'':' hidden'}><span><b>${bdi(c.name)}</b><span class="soft">${[c.active?'':T('removed'),bdi(c.address)].filter(v=>v&&v!=='<bdi></bdi>').join(' · ')}</span></span><span class="n">${debt(c)}<span class="soft">${c.b>0?pl(c.b,'box'):''}</span></span></button>`).join('')}</div>`:`<p class="soft" style="margin-top:10px">${T('noShops')}</p>`}
+  ${l.length?`<div class="card" style="margin-top:14px">${l.map(c=>`<button class="row" data-shop="${h(c.id)}" data-n="${h(shopText(c))}"${shopText(c).includes(low(find))?'':' hidden'}><span><b>${bdi(c.name)}</b><span class="soft">${[c.active?'':T('removed'),c.kind&&T('k_'+c.kind),c.address&&bdi(c.address)].filter(Boolean).join(' · ')}</span></span><span class="n">${debt(c)}<span class="soft">${c.b>0?pl(c.b,'box'):''}</span></span></button>`).join('')}</div>`:`<p class="soft" style="margin-top:10px">${T('noShops')}</p>`}
   ${me.acc?'':`<button class="add wide" data-do="shop">${T('addShop')}</button>`}</div>`;
 }
 function shopPage(){
   const c=data.customers[shop],b=owes(shop),l=Object.values(data.days).flatMap(d=>salesOf(d).filter(x=>x.customer===shop).map(x=>({...x,date:d.date,driver:d.driver}))).sort((a,z)=>z.at-a.at);
-  return `<div class="van"><div class="wrap"><button class="back" data-do="shops">${T('allShops')}</button><h1 style="padding-top:8px">${bdi(c.name)}</h1>${c.address?`<p>${bdi(c.address)}</p>`:''}${c.phone?`<p><a href="tel:${h(c.phone.replace(/[^+\d]/g,''))}" dir="ltr">${h(c.phone)}</a></p>`:''}
+  return `<div class="van"><div class="wrap"><button class="back" data-do="shops">${T('allShops')}</button><h1 style="padding-top:8px">${bdi(c.name)}</h1>${c.kind||c.contact?`<p>${[c.kind&&T('k_'+c.kind),c.contact&&bdi(c.contact)].filter(Boolean).join(' · ')}</p>`:''}${c.address?`<p>${bdi(c.address)}</p>`:''}${c.phone?`<p><a href="tel:${h(c.phone.replace(/[^+\d]/g,''))}" dir="ltr">${h(c.phone)}</a></p>`:''}${c.email?`<p><a href="mailto:${h(encodeURIComponent(c.email).replace('%40','@'))}" dir="ltr">${h(c.email)}</a></p>`:''}${c.note?`<p class="memo">${bdi(c.note)}</p>`:''}${me.all&&data.drivers[c.added_by]?`<p class="small">${T('addedBy',{n:bdi(data.drivers[c.added_by].name)})}</p>`:''}
   ${num4([[cash(Math.abs(b.m)),T(b.m<0?'creditLabel':'owesLabel')],[num(b.b),T('boxesHeld')]])}
-  ${me.acc?'':`<div class="acts">${me.admin?'':`<button class="go" data-do="saleHere">${ICON.plus}${T('saleBtn')}</button>`}<button${me.admin?' class="go"':''} data-do="pay">${T('payBtn')}</button>${me.admin?`<button data-do="editShop">${T('edit')}</button>`:''}</div>`}</div></div>
+  ${me.acc?'':`<div class="acts">${me.admin?'':`<button class="go" data-do="saleHere">${ICON.plus}${T('saleBtn')}</button>`}<button${me.admin?' class="go"':''} data-do="pay">${T('payBtn')}</button>${canEdit(c)?`<button data-do="editShop">${T('edit')}</button>`:''}</div>`}</div></div>
   <div class="wrap sec"><h2>${T('shopLog')}</h2><p class="soft" style="margin-bottom:10px">${T(me.all?'shopLogAll':'shopLogMine')}</p>${l.length?`<div class="card">${l.map(x=>`<button class="row" data-open="${h(x.date)}|${h(x.driver)}"><span><b>${nice(x.date)}</b><span class="soft">${what(x)}${me.all&&data.drivers[x.driver]?' · '+bdi(data.drivers[x.driver].name):''}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span></span></button>`).join('')}</div>`:`<p class="soft">${T('noSales')}</p>`}</div>`;
 }
 function today(){
@@ -451,7 +454,7 @@ const SHEETS={
   sale:()=>`<h2>${T(draft.id?'editSale':'saleBtn')}</h2><div>${text('name',T('customer'),'maxlength="60" dir="auto"')}<div id="hits" class="hits"></div><p id="owed" class="soft small"></p></div>${qty(s=>T('inTruck',{n:num(avail()[s])}))}<div class="q"><header><b>${T('boxesTitle')}</b></header><div class="pair">${step('out',T('leftHere'))}${step('back',T('takenBack'))}</div></div>
   <div class="q"><header><b>${T('payTitle')}</b></header>${text('paid',T('paidNow')+' (€)',DEC+' placeholder="0"')}<div class="pair"><button type="button" data-full="sale" id="p-sale"></button><button type="button" data-full="all" id="p-all"></button></div></div><div class="sum" id="sum"></div>${foot(T('save'),draft.id&&T('del'))}`,
   pay:()=>`<h2>${T('payBtn')}</h2><p>${bdi(data.customers[draft.f.cust].name)}</p>${text('paid',T('paidNow')+' (€)',DEC+' placeholder="0"')}<button type="button" data-full="all" id="p-all"></button><div class="sum" id="sum"></div>${foot(T('save'))}`,
-  shop:()=>{const c=data.customers[draft.id];return `<h2>${T(c?'editShop':'addShop')}</h2>${text('name',T('name'),'maxlength="60" dir="auto"')}${text('phone',T('phone'),'type="tel" dir="ltr" maxlength="30"')}${text('address',T('address'),'maxlength="200" dir="auto"')}${me.admin?text('start',T('startOwed')+' (€)',DEC,T('startHelp')):''}${foot(T('save'),c&&T(c.active?'removeShop':'restoreShop'))}`},
+  shop:()=>{const c=data.customers[draft.id];return `<h2>${T(c?'editShop':'addShop')}</h2>${text('name',T('name'),'maxlength="60" dir="auto"')}<label>${T('kind')}<select id="f-kind" data-k="kind">${['','shop','restaurant','other'].map(k=>`<option value="${k}"${(draft.f.kind||'')===k?' selected':''}>${k?T('k_'+k):'–'}</option>`).join('')}</select></label>${text('contact',T('contact'),'maxlength="60" dir="auto" autocapitalize="words"')}${text('phone',T('phone'),'type="tel" dir="ltr" maxlength="30"')}${text('email',T('email'),'type="email" dir="ltr" maxlength="120" autocapitalize="none"')}${text('address',T('address'),'maxlength="200" dir="auto"')}<label>${T('memo')}<span class="soft small">${T('memoHint')}</span><textarea id="f-note" data-k="note" rows="3" maxlength="500" dir="auto">${h(draft.f.note)}</textarea></label>${me.admin?text('start',T('startOwed')+' (€)',DEC,T('startHelp')):''}${foot(T('save'),me.admin&&c&&T(c.active?'removeShop':'restoreShop'))}`},
   rules:()=>`<h2>${T('rulesTitle')}</h2>${text('rate',T('price')+' (€)',DEC,T('priceHelp'))}<div class="pair">${SIZES.map(s=>text('p'+s,T('perBox',{s}),INT)).join('')}${text('boxKg',`${T('boxKg')} (${T('kg')})`,DEC)}${['len','wid','hei'].map((n,i)=>text('d'+i,`${T(n)} (${T('cm')})`,DEC)).join('')}${text('trucks',T('trucks'),INT)}</div>${foot(T('save'))}`
 };
 function open(kind,f,id=null){draft={kind,f,id,nid:uid(),cid:uid(),date:kind==='pay'?iso():theDate(),auto:kind==='sale'&&!id};show()}
@@ -520,10 +523,10 @@ async function submit(){
     if(SIZES.some(s=>!per[s]))return fail(T('eZero'));
     go=async()=>{const{data:r,error}=await sb.from('bread_settings').update({rate,box_kg:boxKg,per}).eq('id','main').select();if(error||!r.length)throw{};data.settings={main:{rate,boxKg,per}};keep()};msg=T('tSaved');
   }else if(kind==='shop'){
-    const name=f.name.trim(),start=me.admin?String(f.start).trim()===''?0:dec(f.start):0,old=data.customers[id];
-    if(!name)return fail(T('eCustomer'));if(!Number.isFinite(start))return fail(T('eAmount'));
+    const name=f.name.trim(),start=me.admin?String(f.start).trim()===''?0:dec(f.start):data.customers[id]?.start||0,old=data.customers[id];
+    if(!name)return fail(T('eCustomer'));if(!Number.isFinite(start))return fail(T('eAmount'));if(f.email.trim()&&!/^\S+@\S+\.\S+$/.test(f.email.trim()))return fail(T('eEmail'));
     if(Object.values(data.customers).some(c=>c.id!==id&&c.active&&low(c.name)===low(name)&&low(c.address)===low(f.address)))return fail(T('eShopTwice'));
-    go=async()=>queue('bread_customers',{id:id||draft.nid,name,phone:f.phone.trim(),address:f.address.trim(),start,active:old?.active??true});msg=T('tSaved');
+    go=async()=>queue('bread_customers',shopRow({id:id||draft.nid,name,contact:f.contact.trim(),phone:f.phone.trim(),email:f.email.trim(),address:f.address.trim(),kind:f.kind,note:f.note.trim(),start,active:old?.active}));msg=T('tSaved');
   }else if(kind==='pay'){
     const paid=paidOf(f),c=data.customers[f.cust];if(!(paid>0))return fail(T('eAmount'));
     go=async()=>queue('bread_sales',{date:draft.date,driver:me.uid,id:draft.nid,customer:c.id,name:c.name,q:{},out:0,back:0,paid,at:new Date().toISOString(),gone:false});msg=T('tSaved');
@@ -537,7 +540,7 @@ async function submit(){
       const old=dayDoc()?.sales?.[id];
       go=async()=>{
         const c=known(f)||{id:draft.cid,name};
-        if(!data.customers[c.id])queue('bread_customers',{id:c.id,name,phone:'',address:'',start:0,active:true});
+        if(!data.customers[c.id])queue('bread_customers',shopRow({id:c.id,name}));
         queue('bread_sales',{...base,id:id||draft.nid,customer:c.id,name:c.name,q,out,back,paid,at:new Date(old?.at||Date.now()).toISOString(),gone:false})};msg=T('tSaved');
     }
   }
@@ -547,7 +550,7 @@ async function submit(){
 async function remove(){
   const{kind,id}=draft;
   if(kind==='driver'){const d=data.drivers[id];try{await account({action:'edit',uid:id,name:d.name,active:!!d.gone});close();await sync();toast(T(d.gone?'tOn':'tOff'))}catch(e){$('err').textContent=why(e)}return}
-  if(kind==='shop'){const c=data.customers[id];try{queue('bread_customers',{id,name:c.name,phone:c.phone,address:c.address,start:c.start,active:!c.active});close();toast(T('tSaved'))}catch(e){$('err').textContent=why(e)}return}
+  if(kind==='shop'){const c=data.customers[id];try{queue('bread_customers',shopRow({...c,active:!c.active}));close();toast(T('tSaved'))}catch(e){$('err').textContent=why(e)}return}
   const x=dayDoc().sales[id],row={date:draft.date,driver,id,customer:x.customer,paid:x.paid||0,name:x.name,q:x.q,out:x.out,back:x.back,at:new Date(x.at).toISOString()};
   const mark=async gone=>queue('bread_sales',{...row,gone});
   try{await mark(true);close();toast(T('tDeleted'),()=>mark(false).catch(e=>toast(why(e))));render()}catch(e){$('err').textContent=why(e)}
@@ -575,8 +578,8 @@ document.addEventListener('click',e=>{
   else if(s.hit){draft.f.cust=s.hit;draft.f.name=data.customers[s.hit].name;$('f-name').value=draft.f.name;calc()}
   else if(s.full){draft.full=s.full;calc()}
   else if(s.do==='shops'){shop=null;render()}
-  else if(s.do==='shop')open('shop',{name:'',phone:'',address:'',start:''});
-  else if(s.do==='editShop'){const c=data.customers[shop];open('shop',{name:c.name,phone:c.phone,address:c.address,start:c.start||''},shop)}
+  else if(s.do==='shop')open('shop',{name:'',contact:'',phone:'',email:'',address:'',kind:'',note:'',start:''});
+  else if(s.do==='editShop'){const c=data.customers[shop];open('shop',{...shopRow(c),start:c.start||''},shop)}
   else if(s.do==='pay')open('pay',{cust:shop,paid:''});
   else if(s.do==='saleHere'){date=null;driver=me.uid;open('sale',{cust:shop,name:data.customers[shop].name,out:0,back:0,paid:'',...split()})}
   else if(s.do==='geoAsk')open('geo',{});
