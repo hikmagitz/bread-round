@@ -1,0 +1,22 @@
+{
+  "name": "bread-round-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "web": "node build-web.mjs",
+    "sync": "node build-web.mjs && cap sync"
+  },
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "^2.0.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  }
+}

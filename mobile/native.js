@@ -1,0 +1,78 @@
+// The phone layer. It runs before the app and swaps browser features for the phone's own.
+// The app itself is not changed: it still calls navigator.geolocation, and gets positions with the screen locked.
+(()=>{
+const C=window.Capacitor;
+if(!C?.isNativePlatform())return;
+const ios=C.getPlatform()==='ios';
+const plug=n=>C.registerPlugin(n),Geo=plug('BackgroundGeolocation'),App=plug('App'),Files=plug('Filesystem'),Share=plug('Share'),Notice=plug('Notice');
+
+/* ---- Words that differ from the web version ---- */
+Object.assign(WORDS,{
+  geoOpen:['It continues when the phone is locked or another app is open. Do not force the app to close.','Le partage continue quand le téléphone est verrouillé ou qu’une autre application est ouverte. Ne forcez pas la fermeture de l’application.','Das Teilen läuft weiter, wenn das Handy gesperrt ist oder eine andere App offen ist. Beenden Sie die App nicht vollständig.','تستمر المشاركة عندما يكون الهاتف مقفلًا أو عند فتح تطبيق آخر. لا تغلق التطبيق نهائيًا.'],
+  geoI3:['This app collects location data to follow your round even when the app is not in use or the phone is locked. It starts when you press the button and ends when you stop it, or at midnight.','Cette application collecte la localisation pour suivre votre tournée, même quand vous n’utilisez pas l’application ou que le téléphone est verrouillé. Cela commence quand vous appuyez sur le bouton et finit quand vous arrêtez, ou à minuit.','Diese App erfasst Standortdaten, um Ihre Tour zu verfolgen, auch wenn die App nicht benutzt wird oder das Handy gesperrt ist. Das beginnt, wenn Sie auf die Schaltfläche tippen, und endet, wenn Sie es beenden, oder um Mitternacht.','يجمع هذا التطبيق بيانات الموقع لمتابعة جولتك حتى عندما لا تستخدم التطبيق أو يكون الهاتف مقفلًا. يبدأ ذلك عند الضغط على الزر وينتهي عندما توقفه أو عند منتصف الليل.']
+});
+const NOTE=['Your position is shared with the administrator during the round.','Votre position est partagée avec l’administrateur pendant la tournée.','Ihr Standort wird während der Tour mit dem Administrator geteilt.','تتم مشاركة موقعك مع المدير أثناء الجولة.'];
+
+/* ---- Position, also with the screen locked ---- */
+let ok=null,bad=null,run=0,id=null,off=0,given=0,sent=0,tries=0;
+const OK='bread-loc-ok',may=v=>{try{if(v===undefined)return localStorage.getItem(OK)==='1';v?localStorage.setItem(OK,'1'):localStorage.removeItem(OK)}catch{return false}};
+const drop=i=>i&&Geo.removeWatcher({id:i}).catch(()=>{});
+function halt(){run++;drop(id);id=null}
+function got(p,bg){
+  const now=Date.now();if(!ok||now-given<5000)return;given=now;
+  ok({coords:{latitude:p.latitude,longitude:p.longitude,accuracy:p.accuracy??999},timestamp:p.time});
+  // In the background the phone slows down the app's own timers, so each position also gives the app its turn to send.
+  if(bg&&document.hidden&&now-sent>30000){sent=now;document.dispatchEvent(new Event('visibilitychange'))}
+}
+async function start(){
+  const mine=++run,live=()=>mine===run;
+  if(!ios)await Notice.ask().catch(()=>{});
+  if(!live())return;
+  // iPhone: ask only for "while using the app". That is enough to go on in the background, with the blue sign shown.
+  const ask=ios&&!may(),opts={requestPermissions:ios?ask:true,stale:false,distanceFilter:0};
+  if(!ask){opts.backgroundTitle=T('app');opts.backgroundMessage=NOTE[Object.keys(LANGS).indexOf(lang)]}
+  let own=null,done=false;
+  const end=()=>{done=true;if(own){drop(own);if(id===own)id=null}};
+  own=await Geo.addWatcher(opts,(p,e)=>{
+    if(done)return;
+    if(!live())return end();
+    if(e){
+      end();
+      if(e.code==='NOT_AUTHORIZED'){may(false);bad?.({code:1});return}
+      bad?.({code:2});if(tries++<20)setTimeout(()=>live()&&start(),2000);return;
+    }
+    if(!p)return;
+    tries=0;may(true);got(p,!ask);
+    if(ask){end();start()}
+  });
+  if(done||!live())drop(own);else id=own;
+}
+Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
+  watchPosition(a,b){ok=a;bad=b;given=0;tries=0;if(off){clearTimeout(off);off=0;if(id)return 1}start();return 1},
+  // The app stops and starts again each time it comes back to the screen. Wait a moment so sharing is not cut for that.
+  clearWatch(){ok=bad=null;clearTimeout(off);off=setTimeout(()=>{off=0;halt()},300)},
+  getCurrentPosition(a,b){b?.({code:2})}
+}});
+// The screen no longer has to stay on, and the app's files are already on the phone.
+try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:undefined})}catch{}
+try{delete Navigator.prototype.serviceWorker}catch{}
+
+/* ---- Files: open the phone's share sheet instead of a browser download ---- */
+const click=HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click=function(){
+  if(!this.download||!this.href.startsWith('blob:'))return click.call(this);
+  const path=this.download;
+  fetch(this.href).then(r=>r.blob()).then(b=>new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result.split(',')[1]);f.onerror=n;f.readAsDataURL(b)}))
+    .then(data=>Files.writeFile({path,data,directory:'CACHE'})).then(f=>Share.share({files:[f.uri]})).catch(()=>{});
+};
+
+/* ---- Android back button: close the open sheet, or put the app aside without stopping it ---- */
+if(!ios)App.addListener('backButton',()=>{
+  const s=document.getElementById('sheet');if(s?.open)return s.close();
+  const b=document.querySelector('#view .back');if(b)return b.click();
+  App.minimizeApp();
+});
+
+/* ---- The office creates every account. The one-time office setup stays on the web version. ---- */
+document.head.append(Object.assign(document.createElement('style'),{textContent:'.login [data-door]{display:none!important}'}));
+})();

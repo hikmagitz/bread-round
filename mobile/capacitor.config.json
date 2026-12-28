@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.hikmagitz.breadround",
+  "appName": "Bread round",
+  "webDir": "www",
+  "backgroundColor": "#0c6872",
+  "android": { "useLegacyBridge": true },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}

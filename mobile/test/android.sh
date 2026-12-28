@@ -1,0 +1,18 @@
+#!/bin/bash
+# Needs a running emulator. Screen off, unplugged, another app in front, then the phone must keep sending.
+cd "$(dirname "$0")"; ID=io.github.hikmagitz.breadround; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log
+node server.mjs out/points.log > /dev/null & S=$!; trap 'kill $S' EXIT
+adb reverse tcp:8787 tcp:8787
+adb install -r ../android/app/build/outputs/apk/debug/app-debug.apk || exit 1
+for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $ID android.permission.$p; done
+adb shell settings put secure location_mode 3
+( i=0; while kill -0 $S 2>/dev/null; do adb emu geo fix 6.99$(printf %04d $((i*12%10000))) 49.23$(printf %04d $((i*10%10000))) >/dev/null; i=$((i+1)); sleep 5; done ) &
+adb shell am start -n $ID/.MainActivity
+for i in $(seq 60); do grep -q '"points"' out/points.log 2>/dev/null && break; sleep 2; done
+adb exec-out screencap -p > out/android-open.png
+adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > out/android-notice.png; adb shell cmd statusbar collapse
+adb shell am start -a android.settings.SETTINGS; sleep 3
+adb shell dumpsys battery unplug; adb shell input keyevent KEYCODE_SLEEP; T0=$(($(date +%s)*1000))
+sleep $((MIN*60)); adb shell dumpsys power | grep -m1 mWakefulness
+adb logcat -d | grep -i 'capacitor\|breadround' | tail -300 > out/android.log
+node check.mjs out/points.log $T0 $MIN
