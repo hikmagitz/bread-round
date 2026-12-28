@@ -1,4 +1,4 @@
-package io.github.hikmagitz.breadround;
+package io.github.hikmagitz.amadrive;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

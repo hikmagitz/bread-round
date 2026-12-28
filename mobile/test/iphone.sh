@@ -1,6 +1,6 @@
 #!/bin/bash
 # Needs a Mac. Runs the app in the iPhone simulator, puts another app in front, and checks that positions keep arriving.
-cd "$(dirname "$0")"; ID=io.github.hikmagitz.breadround; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log
+cd "$(dirname "$0")"; ID=io.github.hikmagitz.amadrive; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log
 node server.mjs out/points.log > /dev/null & S=$!; trap 'kill $S' EXIT
 D=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;console.log(Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([,v])=>v).filter(x=>/^iPhone/.test(x.name)).pop().udid)')
 xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null

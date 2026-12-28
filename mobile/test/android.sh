@@ -1,6 +1,6 @@
 #!/bin/bash
 # Needs a running emulator. Screen off, unplugged, another app in front, then the phone must keep sending.
-cd "$(dirname "$0")"; ID=io.github.hikmagitz.breadround; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log
+cd "$(dirname "$0")"; ID=io.github.hikmagitz.amadrive; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log
 node server.mjs out/points.log > /dev/null & S=$!; trap 'kill $S' EXIT
 adb reverse tcp:8787 tcp:8787
 adb install -r ../android/app/build/outputs/apk/debug/app-debug.apk || exit 1
@@ -14,5 +14,5 @@ adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p
 adb shell am start -a android.settings.SETTINGS; sleep 3
 adb shell dumpsys battery unplug; adb shell input keyevent KEYCODE_SLEEP; T0=$(($(date +%s)*1000))
 sleep $((MIN*60)); adb shell dumpsys power | grep -m1 mWakefulness
-adb logcat -d | grep -i 'capacitor\|breadround' | tail -300 > out/android.log
+adb logcat -d | grep -i 'capacitor\|amadrive' | tail -300 > out/android.log
 node check.mjs out/points.log $T0 $MIN

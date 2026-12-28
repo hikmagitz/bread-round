@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.hikmagitz.breadround",
-  "appName": "Bread round",
+  "appId": "io.github.hikmagitz.amadrive",
+  "appName": "AMAdrive",
   "webDir": "www",
   "backgroundColor": "#0c6872",
   "android": { "useLegacyBridge": true },
