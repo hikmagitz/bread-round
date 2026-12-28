@@ -53,7 +53,7 @@ button#who:not(:disabled){text-decoration:underline;text-decoration-thickness:2p
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .nums div,.card{background:var(--card);border-radius:18px;padding:14px 16px}
 .nums b{display:block;font-size:clamp(23px,7vw,30px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.nums span{font-size:15px;color:var(--soft);display:block;line-height:1.3}
-.van .nums div{background:#ffffff1f}.van .nums span{color:#fff}.bar{height:18px;background:#ffffff33;border-radius:9px;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--honey);border-radius:9px}
+.van .nums div{background:#ffffff1f}.van .nums span{color:#fff}
 .sec{padding-block:22px 32px}.sec h2{margin:24px 0 10px}.sec h1+h2,.sec h2:first-child{margin-top:12px}
 .card{padding-block:2px}
 .row{display:flex;width:100%;gap:12px;align-items:center;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:60px;font-weight:400}.row:last-child{border:0}
@@ -89,7 +89,7 @@ if(!BREAD.url)document.querySelector('#view div').textContent=T('noDb');
 else{
 /* ---- Rules: plain functions, reusable in a phone app ---- */
 const SIZES=['400','350','300'];
-const DEFAULTS={rate:0.35,boxKg:1.5,limit:1000,per:{400:10,350:15,300:15,box:[60,40,20],fleet:7000,trucks:20}}; // per also holds the box size in cm and the company's daily numbers
+const DEFAULTS={rate:0.35,boxKg:1.5,per:{400:10,350:15,300:15,box:[60,40,20],trucks:20}}; // per also holds the box size in cm and the number of trucks
 const space=(n,c)=>n*c.per.box.reduce((a,b)=>a*b,1)/1e6;
 const sumQ=q=>SIZES.reduce((t,s)=>t+(q?.[s]||0),0);
 const boxesFor=(q,c)=>SIZES.reduce((t,s)=>t+Math.ceil((q?.[s]||0)/c.per[s]),0);
@@ -159,7 +159,7 @@ async function sync(){
     if(me?.uid!==who)return;
     me={uid:mine.uid,name:mine.name,admin:mine.admin};LS.set('bread-me',me);
     data.drivers=Object.fromEntries(people.map(p=>[p.uid,{name:p.name,login:p.login,admin:p.admin,gone:!p.active}]));
-    if(set[0])data.settings={main:{rate:+set[0].rate,boxKg:+set[0].box_kg,limit:set[0].day_limit,per:set[0].per}};
+    if(set[0])data.settings={main:{rate:+set[0].rate,boxKg:+set[0].box_kg,per:set[0].per}};
     d.forEach(putDay);x.forEach(r=>putSale({...r,rate:+r.rate}));outbox.forEach(put);
     stale=relog=false;keep();render();
   }catch(e){stale=true;if(e?.status===401)relog=true}
@@ -237,8 +237,8 @@ function today(){
     return n?`<div class="size"><div><b>${num(t.left[s])}</b><span>${T('bagsOf',{s})}</span></div><div class="boxes" aria-hidden="true">${Array.from({length:show},(_,i)=>`<i style="--p:${Math.max(0,Math.min(1,(l-i*per)/per))*100}%"></i>`).join('')}${n>show?`<span>${T('more',{n:num(n-show)})}</span>`:''}</div></div>`:''}).join('');
   return `<div class="van"><div class="wrap">${back}<h1><span class="big">${num(t.nLeft)}</span></h1><p style="font-size:19px;font-weight:600">${T('leftTruck')}</p><p>${T('weight',{kg:kg(t.kg),b:pl(t.boxes,'box')})}</p>${crates}
   <div class="acts"><button class="go" data-do="sale">${ICON.plus}${T('saleBtn')}</button><button data-do="load">${T('editLoad')}</button></div></div></div>
-  <div class="wrap">${t.nSold>c.limit?`<p class="warn">${T('overLimit',{n:pl(t.nSold-c.limit,'bag')})}</p>`:''}${SIZES.some(s=>t.left[s]<0)?`<p class="warn">${T('overLoad')}</p>`:''}
-  ${num4([[cash(t.money),T('money')],[num(t.nSold),T('soldOf',{n:num(c.limit)})],[num(t.out),T('boxesOut')],[num(t.back),T('boxesBack')]])}
+  <div class="wrap">${SIZES.some(s=>t.left[s]<0)?`<p class="warn">${T('overLoad')}</p>`:''}
+  ${num4([[cash(t.money),T('money')],[num(t.nSold),T('bagsSold')],[num(t.out),T('boxesOut')],[num(t.back),T('boxesBack')]])}
   <div class="sec"><h2>${T('sales')}</h2>${t.sales.length?`<p class="soft" style="margin-bottom:10px">${T('tapEdit')}</p><div class="card">${t.sales.map(x=>`<button class="row" data-sale="${h(x.id)}"><span><b>${x.name?bdi(x.name):T('noName')}</b><span class="soft">${SIZES.filter(s=>x.q?.[s]).map(s=>`<bdi>${num(x.q[s])} × ${s} ${T('g')}</bdi>`).join(' + ')||T('boxesOnly')}</span></span><span class="n"><b>${cash(sumQ(x.q)*(x.rate??c.rate))}</b><span class="soft">${iso(new Date(x.at))===theDate()?new Date(x.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:false}):''}</span></span></button>`).join('')}</div>`:`<p class="soft">${T('noSales')}</p>`}</div></div>`;
 }
 function days(){
@@ -246,7 +246,7 @@ function days(){
   for(const[id,d]of Object.entries(data.days)){if(d.date&&(sumQ(d.load)||salesOf(d).length))(by[d.date]??=[]).push([id,d,totals(d,c)])}
   if(me.admin){
     const l=by[iso()]||[],n=l.reduce((t,x)=>t+sumQ(x[1].load),0),b=l.reduce((t,x)=>t+boxesFor(x[1].load,c),0),sold=l.reduce((t,x)=>t+x[2].nSold,0),m=l.reduce((t,x)=>t+x[2].money,0),out=l.filter(x=>sumQ(x[1].load)).length;
-    fleet=`<div class="van"><div class="wrap"><p class="big">${num(n)}</p><p>${T('fleetOf',{n:num(c.per.fleet)})}</p><div class="bar"><i style="width:${Math.min(100,n/c.per.fleet*100)}%"></i></div>${num4([[T('ofN',{a:num(out),b:num(c.per.trucks)}),T('trucksOut')],[num(sold),T('bagsSold')],[cash(m),T('money')],[num(b),T('boxesUsed',{v:m3(space(b,c))})]])}</div></div>`;
+    fleet=`<div class="van"><div class="wrap"><p class="big">${num(n)}</p><p>${T('fleetLoaded')}</p>${num4([[T('ofN',{a:num(out),b:num(c.per.trucks)}),T('trucksOut')],[num(sold),T('bagsSold')],[cash(m),T('money')],[num(b),T('boxesUsed',{v:m3(space(b,c))})]])}</div></div>`;
   }
   return fleet+`<div class="wrap sec"><h1>${T(me.admin?'allDrivers':'myDays')}</h1>${Object.keys(by).sort().reverse().slice(0,60).map(k=>{
     const l=by[k],n=l.reduce((t,x)=>t+x[2].nSold,0),m=l.reduce((t,x)=>t+x[2].money,0);
@@ -255,7 +255,7 @@ function days(){
 function setup(){
   const c=conf(),r=(a,b)=>`<div class="row"><span>${a}</span><b class="n">${b}</b></div>`;
   return `<div class="wrap sec"><h2>${T('language')}</h2>${langs()}
-  <h2>${T('prices')}</h2><div class="card">${r(T('price'),eur(c.rate))}${SIZES.map(s=>r(T('perBox',{s}),num(c.per[s]))).join('')}${r(T('boxKg'),kg(c.boxKg))}${r(T('boxSize'),`<bdi dir="ltr">${c.per.box.map(num).join(' × ')}</bdi> ${T('cm')}`)}${r(T('limit'),num(c.limit))}${me.admin?r(T('fleet'),num(c.per.fleet))+r(T('trucks'),num(c.per.trucks)):''}</div>${me.admin?`<button class="main wide" data-do="rules">${T('changeThese')}</button>
+  <h2>${T('prices')}</h2><div class="card">${r(T('price'),eur(c.rate))}${SIZES.map(s=>r(T('perBox',{s}),num(c.per[s]))).join('')}${r(T('boxKg'),kg(c.boxKg))}${r(T('boxSize'),`<bdi dir="ltr">${c.per.box.map(num).join(' × ')}</bdi> ${T('cm')}`)}${me.admin?r(T('trucks'),num(c.per.trucks)):''}</div>${me.admin?`<button class="main wide" data-do="rules">${T('changeThese')}</button>
   <h2>${T('accounts')}</h2><div class="card">${Object.entries(data.drivers).map(([id,d])=>`<button class="row" data-edit-driver="${h(id)}"><span><b>${bdi(d.name)}</b><span class="soft">${bdi(d.login)}${d.admin?' · '+T('office'):''}${d.gone?' · '+T('off'):''}</span></span><span class="n soft">${T('edit')}</span></button>`).join('')}</div><button class="add wide" data-do="driver">${T('addDriver')}</button>`:''}
   <h2>${T('you')}</h2><div class="card"><button class="row" data-do="pass"><span><b>${T('changePass')}</b></span></button><button class="row" data-do="out"><span><b>${T('signOut')}</b></span></button></div></div>`;
 }
@@ -276,7 +276,7 @@ const SHEETS={
   load:()=>`<h2>${T('loadTitle')}</h2><p class="soft">${T('loadHelp',{d:long(draft.date)})}</p>${qty(s=>{const n=totals(dayDoc(),conf()).sold[s];return n?T('soldN',{n:num(n)}):''})}<div class="sum" id="sum"></div>${foot(T('save'))}`,
   sale:()=>{const names=[...new Set(Object.values(data.days).flatMap(d=>salesOf(d).map(s=>s.name)).filter(Boolean))].sort();
     return `<h2>${T(draft.id?'editSale':'saleBtn')}</h2>${text('name',T('customer'),'list="names" maxlength="60" dir="auto"')}<datalist id="names">${names.map(n=>`<option value="${h(n)}">`).join('')}</datalist>${qty(s=>T('inTruck',{n:num(avail()[s])}))}<div class="q"><header><b>${T('boxesTitle')}</b><span id="owed"></span></header><div class="pair">${step('out',T('leftHere'))}${step('back',T('takenBack'))}</div></div><div class="sum" id="sum"></div>${foot(T('save'),draft.id&&T('del'))}`},
-  rules:()=>`<h2>${T('rulesTitle')}</h2>${text('rate',T('price')+' (€)',DEC,T('priceHelp'))}<div class="pair">${SIZES.map(s=>text('p'+s,T('perBox',{s}),INT)).join('')}${text('boxKg',`${T('boxKg')} (${T('kg')})`,DEC)}${['len','wid','hei'].map((n,i)=>text('d'+i,`${T(n)} (${T('cm')})`,DEC)).join('')}${text('trucks',T('trucks'),INT)}</div>${text('fleet',T('fleet'),INT)}${text('limit',T('limit'),INT)}${foot(T('save'))}`
+  rules:()=>`<h2>${T('rulesTitle')}</h2>${text('rate',T('price')+' (€)',DEC,T('priceHelp'))}<div class="pair">${SIZES.map(s=>text('p'+s,T('perBox',{s}),INT)).join('')}${text('boxKg',`${T('boxKg')} (${T('kg')})`,DEC)}${['len','wid','hei'].map((n,i)=>text('d'+i,`${T(n)} (${T('cm')})`,DEC)).join('')}${text('trucks',T('trucks'),INT)}</div>${foot(T('save'))}`
 };
 function open(kind,f,id=null){draft={kind,f,id,nid:uid(),date:theDate(),auto:kind==='sale'&&!id};show()}
 function show(){$('sheet').innerHTML=`<form novalidate>${SHEETS[draft.kind]()}</form>`;calc();if(!$('sheet').open)$('sheet').showModal()}
@@ -287,7 +287,7 @@ function calc(){
   const c=conf(),q=draftQ(),n=sumQ(q),b=boxesFor(q,c);let err='';
   if(draft.kind==='load'){
     $('sum').innerHTML=line(T('total'),pl(n,'bag'))+line(T('emptyBoxes'),num(b))+line(T('allKg'),kg(breadKg(q)+b*c.boxKg))+line(T('space'),m3(space(b,c)));
-    const t=totals(dayDoc(),c),s=SIZES.find(s=>q[s]<t.sold[s]);if(s)err=T('eLoadLow',{n:num(t.sold[s]),s});else if(n>c.limit)$('sum').innerHTML+=`<p class="bad">${T('overLimit',{n:pl(n-c.limit,'bag')})}</p>`;
+    const t=totals(dayDoc(),c),s=SIZES.find(s=>q[s]<t.sold[s]);if(s)err=T('eLoadLow',{n:num(t.sold[s]),s});;
   }else{
     if(draft.auto){draft.f.out=b;$('f-out').value=b}
     const o=owed(draft.f.name||'');$('owed').textContent=o>0?T('has',{n:pl(o,'box')}):'';
@@ -306,11 +306,11 @@ async function submit(){
     if(String(f.password||'').length<8)return fail(T('ePass8'));
     go=async()=>{const{error}=await sb.auth.updateUser({password:f.password});if(error)throw{k:error.status===422?'ePassBad':'ePassAgain'}};msg=T('tSaved');
   }else if(kind==='rules'){
-    const per={...c.per,...Object.fromEntries(SIZES.map(s=>[s,int(f['p'+s])])),box:[0,1,2].map(i=>dec(f['d'+i])),fleet:int(f.fleet),trucks:int(f.trucks)},rate=dec(f.rate),boxKg=dec(f.boxKg),limit=int(f.limit);
+    const per={...c.per,...Object.fromEntries(SIZES.map(s=>[s,int(f['p'+s])])),box:[0,1,2].map(i=>dec(f['d'+i])),trucks:int(f.trucks)},rate=dec(f.rate),boxKg=dec(f.boxKg);
     if(String(f.rate).trim()===''||!(rate>=0)||String(f.boxKg).trim()===''||!(boxKg>=0))return fail(T('eNumbers'));
-    if(per.box.some(v=>!(v>0))||!per.fleet||!per.trucks)return fail(T('eZero'));
-    if(!limit||SIZES.some(s=>!per[s]))return fail(T('eZero'));
-    go=async()=>{const{data:r,error}=await sb.from('bread_settings').update({rate,box_kg:boxKg,day_limit:limit,per}).eq('id','main').select();if(error||!r.length)throw{};data.settings={main:{rate,boxKg,limit,per}};keep()};msg=T('tSaved');
+    if(per.box.some(v=>!(v>0))||!per.trucks)return fail(T('eZero'));
+    if(SIZES.some(s=>!per[s]))return fail(T('eZero'));
+    go=async()=>{const{data:r,error}=await sb.from('bread_settings').update({rate,box_kg:boxKg,per}).eq('id','main').select();if(error||!r.length)throw{};data.settings={main:{rate,boxKg,per}};keep()};msg=T('tSaved');
   }else{
     calc();if(draft.err)return;
     const base={date:draft.date,driver},q=draftQ();
@@ -350,7 +350,7 @@ document.addEventListener('click',e=>{
   else if(s.do==='driver')open('driver',{name:'',login:'',password:''});
   else if(s.do==='load')open('load',split(dayDoc()?.load));
   else if(s.do==='sale')open('sale',{name:'',out:0,back:0,...split()});
-  else if(s.do==='rules'){const c=conf();open('rules',{rate:c.rate,boxKg:c.boxKg,limit:c.limit,p400:c.per[400],p350:c.per[350],p300:c.per[300],d0:c.per.box[0],d1:c.per.box[1],d2:c.per.box[2],fleet:c.per.fleet,trucks:c.per.trucks})}
+  else if(s.do==='rules'){const c=conf();open('rules',{rate:c.rate,boxKg:c.boxKg,p400:c.per[400],p350:c.per[350],p300:c.per[300],d0:c.per.box[0],d1:c.per.box[1],d2:c.per.box[2],trucks:c.per.trucks})}
   else if(s.do==='now'){date=null;render()}
   else if(s.do==='pass')open('pass',{password:''});
   else if(s.do==='out'){if(outbox.length)toast(T('tNotSent',{n:pl(outbox.length,'change')}));else leave()}
