@@ -21,6 +21,16 @@ public class NoticePlugin extends Plugin {
         else requestPermissionForAlias("notice", call, "answered");
     }
 
+    /** Keeps the page running while it is hidden. On while the position is shared, off again when sharing ends. */
+    @PluginMethod
+    public void awake(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            if (getBridge().getWebView() instanceof AwakeWebView) ((AwakeWebView) getBridge().getWebView()).setAwake(on);
+            call.resolve();
+        });
+    }
+
     @PermissionCallback
     private void answered(PluginCall call) {
         call.resolve();

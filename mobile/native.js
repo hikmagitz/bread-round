@@ -17,7 +17,8 @@ const NOTE=['Your position is shared with the administrator during the round.','
 let ok=null,bad=null,run=0,id=null,off=0,given=0,sent=0,tries=0;
 const OK='bread-loc-ok',may=v=>{try{if(v===undefined)return localStorage.getItem(OK)==='1';v?localStorage.setItem(OK,'1'):localStorage.removeItem(OK)}catch{return false}};
 const drop=i=>i&&Geo.removeWatcher({id:i}).catch(()=>{});
-function halt(){run++;drop(id);id=null}
+const awake=on=>{if(!ios)Notice.awake({on}).catch(()=>{})};
+function halt(){run++;drop(id);id=null;awake(false)}
 function got(p,bg){
   const now=Date.now();if(!ok||now-given<5000)return;given=now;
   ok({coords:{latitude:p.latitude,longitude:p.longitude,accuracy:p.accuracy??999},timestamp:p.time});
@@ -33,12 +34,13 @@ async function start(){
   if(!ask){opts.backgroundTitle=T('app');opts.backgroundMessage=NOTE[Object.keys(LANGS).indexOf(lang)]}
   let own=null,done=false;
   const end=()=>{done=true;if(own){drop(own);if(id===own)id=null}};
+  awake(true);
   own=await Geo.addWatcher(opts,(p,e)=>{
     if(done)return;
     if(!live())return end();
     if(e){
       end();
-      if(e.code==='NOT_AUTHORIZED'){may(false);bad?.({code:1});return}
+      if(e.code==='NOT_AUTHORIZED'){may(false);awake(false);bad?.({code:1});return}
       bad?.({code:2});if(tries++<20)setTimeout(()=>live()&&start(),2000);return;
     }
     if(!p)return;
