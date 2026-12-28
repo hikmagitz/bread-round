@@ -6,7 +6,8 @@ adb reverse tcp:8787 tcp:8787
 adb install -r ../android/app/build/outputs/apk/debug/app-debug.apk || exit 1
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $ID android.permission.$p; done
 adb shell settings put secure location_mode 3
-( i=0; while kill -0 $S 2>/dev/null; do adb emu geo fix 6.99$(printf %04d $((i*12%10000))) 49.23$(printf %04d $((i*10%10000))) >/dev/null; i=$((i+1)); sleep 5; done ) &
+# About 80 metres every 5 seconds, like a van in town.
+( i=0; while kill -0 $S 2>/dev/null; do adb emu geo fix $(awk -v i=$i 'BEGIN{printf "%.5f %.5f",6.99+i*.0008,49.23+i*.0005}') >/dev/null; i=$((i+1)); sleep 5; done ) &
 adb shell am start -n $ID/.MainActivity
 for i in $(seq 60); do grep -q '"points"' out/points.log 2>/dev/null && break; sleep 2; done
 adb exec-out screencap -p > out/android-open.png
