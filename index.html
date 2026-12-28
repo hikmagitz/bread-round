@@ -68,7 +68,7 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:94%;margin:auto 
 dialog::backdrop{background:#04191ccc}
 @media(min-width:700px){dialog{margin:auto;border-radius:24px}}
 form{padding:22px 16px calc(12px + env(safe-area-inset-bottom));display:grid;gap:16px}
-label{display:grid;gap:5px;font-weight:600}.tick{display:flex;align-items:center;gap:12px}.tick input{width:26px;min-height:26px;flex:none;accent-color:var(--act)}
+label{display:grid;gap:5px;font-weight:600}.tick{display:flex;align-items:center;gap:12px}fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}legend{font-weight:600;padding:0;margin-bottom:8px}.tick .small{display:block}.tick input{width:26px;min-height:26px;flex:none;accent-color:var(--act)}
 .q{background:var(--field);border-radius:16px;padding:12px;display:grid;gap:8px}.q input{border-color:transparent}.q button{background:var(--card)}
 .q header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline}.q header b{font-size:18px}.q header span{font-size:15px;color:var(--soft)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
@@ -128,7 +128,10 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return nul
 /* ---- Storage: the shared database, with a copy on the phone so a round works with no signal ---- */
 const sb=supabase.createClient(BREAD.url,BREAD.key,{auth:{storageKey:'bread-auth'}});
 const EMPTY=()=>({drivers:{},days:{},settings:{},customers:{},bal:{}});
-let data=EMPTY(),ready=false,me=LS.get('bread-me'),outbox=[],since={days:'',sales:''},busy=false,again=false,stale=false,relog=false,oldDb=false;
+let data=EMPTY(),ready=false,me=LS.get('bread-me')?.uid?{...LS.get('bread-me'),all:!!(LS.get('bread-me').admin||LS.get('bread-me').acc)}:null,outbox=[],since={days:'',sales:''},busy=false,again=false,stale=false,relog=false,oldDb=false;
+// Three roles. "all" means the person sees every driver: administrators and accountants. Accountants change nothing.
+const person=p=>({uid:p.uid,name:p.name,admin:p.admin,acc:!!p.accountant,all:p.admin||!!p.accountant});
+const roleOf=p=>p.admin?'admin':p.acc?'accountant':'driver';
 const conf=()=>merge(DEFAULTS,data.settings.main||{});
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const dayOf=r=>data.days[r.date+'_'+r.driver]??={date:r.date,driver:r.driver,load:{},sales:{}};
@@ -176,13 +179,14 @@ async function sync(){
     const mine=people.find(p=>p.uid===who);
     if(!mine||!mine.active){if(me?.uid===who)await leave('eOff');return}
     const set=await pages(()=>sb.from('bread_settings').select('*').order('id'));
-    const get=async(t,k,o)=>{const a=await pages(()=>{let q=sb.from(t).select('*').gte('date',ago(me.admin?31:62));if(since[k])q=q.gte('updated',new Date(new Date(since[k])-60000).toISOString());for(const c of o)q=q.order(c);return q});for(const r of a)if(r.updated>since[k])since[k]=r.updated;return a};
+    const get=async(t,k,o)=>{const a=await pages(()=>{let q=sb.from(t).select('*').gte('date',ago(me.all?31:62));if(since[k])q=q.gte('updated',new Date(new Date(since[k])-60000).toISOString());for(const c of o)q=q.order(c);return q});for(const r of a)if(r.updated>since[k])since[k]=r.updated;return a};
     const d=await get('bread_days','days',['date','driver']),x=await get('bread_sales','sales',['id']);
     let shops,bal;
     try{shops=await pages(()=>sb.from('bread_customers').select('*').order('id'));bal=await pages(()=>sb.rpc('bread_balances').order('customer'));oldDb=false}catch(e){if(e.status!==404)throw e;oldDb=true}
     if(me?.uid!==who)return;
-    me={uid:mine.uid,name:mine.name,admin:mine.admin};LS.set('bread-me',me);
-    data.drivers=Object.fromEntries(people.map(p=>[p.uid,{name:p.name,login:p.login,admin:p.admin,gone:!p.active}]));
+    const role=roleOf(me);me=person(mine);LS.set('bread-me',me);
+    if(roleOf(me)!==role){data.days={};since={days:'',sales:''};home();again=true;keep();render();return}
+    data.drivers=Object.fromEntries(people.map(p=>[p.uid,{name:p.name,login:p.login,admin:p.admin,acc:!!p.accountant,gone:!p.active}]));
     if(set[0])data.settings={main:{rate:+set[0].rate,boxKg:+set[0].box_kg,per:set[0].per}};
     if(shops){data.customers=Object.fromEntries(shops.map(r=>[r.id,{...r,start:+r.start}]));data.bal=Object.fromEntries(bal.map(r=>[r.customer,{m:+r.money,b:+r.boxes}]))}
     d.forEach(putDay);x.forEach(r=>putSale({...r,rate:+r.rate}));outbox.forEach(put);
@@ -229,7 +233,7 @@ async function enter(){
     const p=await sb.from('bread_people').select('*').eq('uid',r.user.id).maybeSingle();
     if(p.error)throw{k:'eNet'};
     if(!p.data?.active){await sb.auth.signOut({scope:'local'});throw{k:'eOff'}}
-    me={uid:p.data.uid,name:p.data.name,admin:p.data.admin};LS.set('bread-me',me);begin();
+    me=person(p.data);LS.set('bread-me',me);begin();
   }catch(e){door(e?.k||'eNet');$('d-err').scrollIntoView({block:'nearest'})}
 }
 async function leave(msg){
@@ -238,14 +242,15 @@ async function leave(msg){
   try{await sb.auth.signOut({scope:'local'})}catch{}
   data=EMPTY();oldDb=false;since={days:'',sales:''};outbox=[];stale=relog=false;login.mode='in';$('view').innerHTML='';door(msg);
 }
+function home(){driver=me.all?null:me.uid;date=null;shop=null;find='';tab=me.all?'days':'today'}
 function begin(){
   data=merge(EMPTY(),LS.get('bread-cache-'+me.uid)||{});outbox=LS.get('bread-outbox-'+me.uid)||[];since={days:'',sales:''};
-  data.drivers[me.uid]??={name:me.name,admin:me.admin};outbox.forEach(put);driver=me.admin?null:me.uid;date=null;tab=me.admin?'days':'today';ready=true;$('nav').hidden=false;render();sync();
+  data.drivers[me.uid]??={name:me.name,admin:me.admin,acc:me.acc};outbox.forEach(put);home();ready=true;$('nav').hidden=false;render();sync();
 }
 /* ---- State ---- */
 let tab='today',date=null,driver=null,draft=null,shop=null,find='';
 const theDate=()=>date||iso(),key=()=>theDate()+'_'+driver,dayDoc=()=>data.days[key()];
-const drivers=()=>Object.entries(data.drivers).filter(([,d])=>!d.gone).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
+const drivers=()=>Object.entries(data.drivers).filter(([,d])=>!d.gone&&!d.acc).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
 const shops=()=>Object.values(data.customers).filter(c=>c.active);
 const low=v=>String(v||'').trim().toLowerCase();
 const saleName=x=>data.customers[x.customer]?.name||x.name;
@@ -255,9 +260,9 @@ function render(){
   if(!ready)return;
   const v=$('view');if(v.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const cur=data.drivers[driver];
-  $('who').textContent=cur?cur.name:T('app');$('who').disabled=!me.admin||tab!=='today'||!cur;$('who').title=me.admin?T('change'):'';
+  $('who').textContent=cur?cur.name:T('app');$('who').disabled=!me.all||tab!=='today'||!cur;$('who').title=me.all?T('change'):'';
   $('day').textContent=nice(theDate());
-  $('nav').firstElementChild.innerHTML=[['today','truck','navToday'],['days','days',me.admin?'allDrivers':'navDays'],['shops','people','navShops'],['setup','set','navSet']].map(([k,i,w])=>`<button data-tab="${k}"${k===tab?' aria-current="page"':''}>${ICON[i]}${T(w)}</button>`).join('');
+  $('nav').firstElementChild.innerHTML=[['today','truck','navToday'],['days','days',me.all?'allDrivers':'navDays'],['shops','people','navShops'],['setup','set','navSet']].map(([k,i,w])=>`<button data-tab="${k}"${k===tab?' aria-current="page"':''}>${ICON[i]}${T(w)}</button>`).join('');
   v.innerHTML=tab==='setup'?setup():tab==='days'?days():tab==='shops'?(data.customers[shop]?shopPage():shopList()):cur?today():pick();
 }
 const pick=()=>`<div class="van"><div class="wrap"><h1 style="padding-top:12px">${T('whose')}</h1><div class="acts">${drivers().map(([id,d])=>`<button data-driver="${h(id)}">${bdi(d.name)}</button>`).join('')}</div></div></div>`;
@@ -265,48 +270,49 @@ const num4=l=>`<div class="nums">${l.map(([a,b])=>`<div><b>${a}</b><span>${b}</s
 const what=x=>SIZES.filter(s=>x.q?.[s]).map(s=>`<bdi>${num(x.q[s])} × ${s} ${T('g')}</bdi>`).join(' + ')||T(x.out||x.back?'boxesOnly':'payOnly');
 const debt=b=>b.m>0?`<b class="due">${cash(b.m)}</b>`:b.m<0?`<b>${T('credit',{n:cash(-b.m)})}</b>`:`<b>${cash(0)}</b>`;
 function shopList(){
-  const l=Object.values(data.customers).map(c=>({...c,...owes(c.id)})).filter(c=>c.active||me.admin).sort((a,b)=>b.active-a.active||b.m-a.m||a.name.localeCompare(b.name));
+  const l=Object.values(data.customers).map(c=>({...c,...owes(c.id)})).filter(c=>c.active||me.all).sort((a,b)=>b.active-a.active||b.m-a.m||a.name.localeCompare(b.name));
   const all=l.reduce((t,c)=>t+Math.max(0,c.m),0),n=l.filter(c=>c.m>0).length;
-  return `${me.admin&&l.length?`<div class="van"><div class="wrap"><p class="big money">${cash(all)}</p><p>${T('owedAll')}</p><p>${T('owedBy',{n:num(n)})}</p></div></div>`:''}<div class="wrap sec"><h1>${T('navShops')}</h1>${l.length>5?`<input id="find" type="search" dir="auto" autocomplete="off" aria-label="${T('findShop')}" placeholder="${T('findShop')}" value="${h(find)}" style="margin-top:14px">`:''}
+  return `${me.all&&l.length?`<div class="van"><div class="wrap"><p class="big money">${cash(all)}</p><p>${T('owedAll')}</p><p>${T('owedBy',{n:num(n)})}</p></div></div>`:''}<div class="wrap sec"><h1>${T('navShops')}</h1>${l.length>5?`<input id="find" type="search" dir="auto" autocomplete="off" aria-label="${T('findShop')}" placeholder="${T('findShop')}" value="${h(find)}" style="margin-top:14px">`:''}
   ${l.length?`<div class="card" style="margin-top:14px">${l.map(c=>`<button class="row" data-shop="${h(c.id)}" data-n="${h(low(c.name+' '+c.address+' '+c.phone))}"${low(c.name+' '+c.address+' '+c.phone).includes(low(find))?'':' hidden'}><span><b>${bdi(c.name)}</b><span class="soft">${[c.active?'':T('removed'),bdi(c.address)].filter(v=>v&&v!=='<bdi></bdi>').join(' · ')}</span></span><span class="n">${debt(c)}<span class="soft">${c.b>0?pl(c.b,'box'):''}</span></span></button>`).join('')}</div>`:`<p class="soft" style="margin-top:10px">${T('noShops')}</p>`}
-  <button class="add wide" data-do="shop">${T('addShop')}</button></div>`;
+  ${me.acc?'':`<button class="add wide" data-do="shop">${T('addShop')}</button>`}</div>`;
 }
 function shopPage(){
   const c=data.customers[shop],b=owes(shop),l=Object.values(data.days).flatMap(d=>salesOf(d).filter(x=>x.customer===shop).map(x=>({...x,date:d.date,driver:d.driver}))).sort((a,z)=>z.at-a.at);
   return `<div class="van"><div class="wrap"><button class="back" data-do="shops">${T('allShops')}</button><h1 style="padding-top:8px">${bdi(c.name)}</h1>${c.address?`<p>${bdi(c.address)}</p>`:''}${c.phone?`<p><a href="tel:${h(c.phone.replace(/[^+\d]/g,''))}" dir="ltr">${h(c.phone)}</a></p>`:''}
   ${num4([[cash(Math.abs(b.m)),T(b.m<0?'creditLabel':'owesLabel')],[num(b.b),T('boxesHeld')]])}
-  <div class="acts">${me.admin?'':`<button class="go" data-do="saleHere">${ICON.plus}${T('saleBtn')}</button>`}<button${me.admin?' class="go"':''} data-do="pay">${T('payBtn')}</button>${me.admin?`<button data-do="editShop">${T('edit')}</button>`:''}</div></div></div>
-  <div class="wrap sec"><h2>${T('shopLog')}</h2><p class="soft" style="margin-bottom:10px">${T(me.admin?'shopLogAll':'shopLogMine')}</p>${l.length?`<div class="card">${l.map(x=>`<button class="row" data-open="${h(x.date)}|${h(x.driver)}"><span><b>${nice(x.date)}</b><span class="soft">${what(x)}${me.admin&&data.drivers[x.driver]?' · '+bdi(data.drivers[x.driver].name):''}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span></span></button>`).join('')}</div>`:`<p class="soft">${T('noSales')}</p>`}</div>`;
+  ${me.acc?'':`<div class="acts">${me.admin?'':`<button class="go" data-do="saleHere">${ICON.plus}${T('saleBtn')}</button>`}<button${me.admin?' class="go"':''} data-do="pay">${T('payBtn')}</button>${me.admin?`<button data-do="editShop">${T('edit')}</button>`:''}</div>`}</div></div>
+  <div class="wrap sec"><h2>${T('shopLog')}</h2><p class="soft" style="margin-bottom:10px">${T(me.all?'shopLogAll':'shopLogMine')}</p>${l.length?`<div class="card">${l.map(x=>`<button class="row" data-open="${h(x.date)}|${h(x.driver)}"><span><b>${nice(x.date)}</b><span class="soft">${what(x)}${me.all&&data.drivers[x.driver]?' · '+bdi(data.drivers[x.driver].name):''}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span></span></button>`).join('')}</div>`:`<p class="soft">${T('noSales')}</p>`}</div>`;
 }
 function today(){
   const c=conf(),d=dayDoc(),t=totals(d,c),loaded=sumQ(d?.load);
   const back=date?`<button class="back" data-do="now">${T('backToday')}</button>`:'';
+  if(!loaded&&!t.sales.length&&me.acc)return `<div class="van"><div class="wrap">${back}<h1 style="padding-top:8px">${T('notStarted')}</h1></div></div>`;
   if(!loaded&&!t.sales.length)return `<div class="van"><div class="wrap">${back}<h1 style="padding-top:8px">${T('startTitle')}</h1><ol class="steps">${['step1','step2','step3'].map(k=>`<li>${T(k)}</li>`).join('')}</ol><div class="acts"><button class="go" data-do="load">${ICON.truck}${T('loadBtn')}</button></div></div></div>`;
   const crates=SIZES.map(s=>{
     const per=c.per[s],n=Math.ceil((d?.load?.[s]||0)/per),l=Math.max(0,t.left[s]),show=Math.min(n,120);
     return n?`<div class="size"><div><b>${num(t.left[s])}</b><span>${T('bagsOf',{s})}</span></div><div class="boxes" aria-hidden="true">${Array.from({length:show},(_,i)=>`<i style="--p:${Math.max(0,Math.min(1,(l-i*per)/per))*100}%"></i>`).join('')}${n>show?`<span>${T('more',{n:num(n-show)})}</span>`:''}</div></div>`:''}).join('');
   return `<div class="van"><div class="wrap">${back}<h1><span class="big">${num(t.nLeft)}</span></h1><p style="font-size:19px;font-weight:600">${T('leftTruck')}</p><p>${T('weight',{kg:kg(t.kg),b:pl(t.boxes,'box')})}</p>${crates}
-  <div class="acts"><button class="go" data-do="sale">${ICON.plus}${T('saleBtn')}</button><button data-do="load">${T('editLoad')}</button></div></div></div>
+  ${me.acc?'':`<div class="acts"><button class="go" data-do="sale">${ICON.plus}${T('saleBtn')}</button><button data-do="load">${T('editLoad')}</button></div>`}</div></div>
   <div class="wrap">${SIZES.some(s=>t.left[s]<0)?`<p class="warn">${T('overLoad')}</p>`:''}
   ${num4([[cash(t.money),T('money')],[cash(t.paid),T('received')],[num(t.nSold),T('bagsSold')],[num(t.out),T('boxesOut')],[num(t.back),T('boxesBack')]])}
-  <div class="sec"><h2>${T('sales')}</h2>${t.sales.length?`<p class="soft" style="margin-bottom:10px">${T('tapEdit')}</p><div class="card">${t.sales.map(x=>`<button class="row" data-sale="${h(x.id)}"><span><b>${saleName(x)?bdi(saleName(x)):T('noName')}</b><span class="soft">${what(x)}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span><span class="soft">${iso(new Date(x.at))===theDate()?new Date(x.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:false}):''}</span></span></button>`).join('')}</div>`:`<p class="soft">${T('noSales')}</p>`}</div></div>`;
+  <div class="sec"><h2>${T('sales')}</h2>${t.sales.length?`${me.acc?'':`<p class="soft" style="margin-bottom:10px">${T('tapEdit')}</p>`}<div class="card">${t.sales.map(x=>`<${me.acc?'div class="row"':`button class="row" data-sale="${h(x.id)}"`}><span><b>${saleName(x)?bdi(saleName(x)):T('noName')}</b><span class="soft">${what(x)}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span><span class="soft">${iso(new Date(x.at))===theDate()?new Date(x.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:false}):''}</span></span></${me.acc?'div':'button'}>`).join('')}</div>`:`<p class="soft">${T('noSales')}</p>`}</div></div>`;
 }
 function days(){
   const c=conf(),by={};let fleet='';
   for(const[id,d]of Object.entries(data.days)){if(d.date&&(sumQ(d.load)||salesOf(d).length))(by[d.date]??=[]).push([id,d,totals(d,c)])}
-  if(me.admin){
+  if(me.all){
     const l=by[iso()]||[],n=l.reduce((t,x)=>t+sumQ(x[1].load),0),b=l.reduce((t,x)=>t+boxesFor(x[1].load,c),0),sold=l.reduce((t,x)=>t+x[2].nSold,0),m=l.reduce((t,x)=>t+x[2].money,0),paid=l.reduce((t,x)=>t+x[2].paid,0),out=l.filter(x=>sumQ(x[1].load)).length;
     fleet=`<div class="van"><div class="wrap"><p class="big">${num(n)}</p><p>${T('fleetLoaded')}</p>${num4([[T('ofN',{a:num(out),b:num(c.per.trucks)}),T('trucksOut')],[num(sold),T('bagsSold')],[cash(m),T('money')],[cash(paid),T('received')],[num(b),T('boxesUsed',{v:m3(space(b,c))})]])}</div></div>`;
   }
-  return fleet+`<div class="wrap sec"><h1>${T(me.admin?'allDrivers':'myDays')}</h1>${Object.keys(by).sort().reverse().slice(0,60).map(k=>{
+  return fleet+`<div class="wrap sec"><h1>${T(me.all?'allDrivers':'myDays')}</h1>${Object.keys(by).sort().reverse().slice(0,60).map(k=>{
     const l=by[k],n=l.reduce((t,x)=>t+x[2].nSold,0),m=l.reduce((t,x)=>t+x[2].money,0),paid=l.reduce((t,x)=>t+x[2].paid,0);
     return `<h2>${nice(k)}</h2><p style="margin-bottom:10px">${T('sold',{n:pl(n,'bag')})} · <b>${cash(m)}</b> · ${T('paidN',{n:cash(paid)})}</p><div class="card">${l.map(([id,d,t])=>`<button class="row" data-open="${h(d.date)}|${h(d.driver)}"><span><b>${data.drivers[d.driver]?bdi(data.drivers[d.driver].name):T('unknown')}</b><span class="soft">${T('dayLine',{a:num(sumQ(d.load)),b:num(t.nLeft)})}</span></span><span class="n"><b>${cash(t.money)}</b><span class="soft">${T('sold',{n:num(t.nSold)})}</span></span></button>`).join('')}</div>`}).join('')||`<p class="soft" style="margin-top:10px">${T('noDays')}</p>`}</div>`;
 }
 function setup(){
   const c=conf(),r=(a,b)=>`<div class="row"><span>${a}</span><b class="n">${b}</b></div>`;
   return `<div class="wrap sec"><h2>${T('language')}</h2>${langs()}
-  <h2>${T('prices')}</h2><div class="card">${r(T('price'),eur(c.rate))}${SIZES.map(s=>r(T('perBox',{s}),num(c.per[s]))).join('')}${r(T('boxKg'),kg(c.boxKg))}${r(T('boxSize'),`<bdi dir="ltr">${c.per.box.map(num).join(' × ')}</bdi> ${T('cm')}`)}${me.admin?r(T('trucks'),num(c.per.trucks)):''}</div>${me.admin?`<button class="main wide" data-do="rules">${T('changeThese')}</button>
-  <h2>${T('accounts')}</h2><div class="card">${Object.entries(data.drivers).map(([id,d])=>`<button class="row" data-edit-driver="${h(id)}"><span><b>${bdi(d.name)}</b><span class="soft">${bdi(d.login)}${d.admin?' · '+T('office'):''}${d.gone?' · '+T('off'):''}</span></span><span class="n soft">${T('edit')}</span></button>`).join('')}</div><button class="add wide" data-do="driver">${T('addDriver')}</button>`:''}
+  <h2>${T('prices')}</h2><div class="card">${r(T('price'),eur(c.rate))}${SIZES.map(s=>r(T('perBox',{s}),num(c.per[s]))).join('')}${r(T('boxKg'),kg(c.boxKg))}${r(T('boxSize'),`<bdi dir="ltr">${c.per.box.map(num).join(' × ')}</bdi> ${T('cm')}`)}${me.all?r(T('trucks'),num(c.per.trucks)):''}</div>${me.admin?`<button class="main wide" data-do="rules">${T('changeThese')}</button>
+  <h2>${T('accounts')}</h2><div class="card">${Object.entries(data.drivers).map(([id,d])=>`<button class="row" data-edit-driver="${h(id)}"><span><b>${bdi(d.name)}</b><span class="soft">${bdi(d.login)} · ${T(roleOf(d))}${d.gone?' · '+T('off'):''}</span></span><span class="n soft">${T('edit')}</span></button>`).join('')}</div><button class="add wide" data-do="driver">${T('addDriver')}</button>`:''}
   <h2>${T('you')}</h2><div class="card"><button class="row" data-do="pass"><span><b>${T('changePass')}</b></span></button><button class="row" data-do="out"><span><b>${T('signOut')}</b></span></button></div></div>`;
 }
 /* ---- Sheets ---- */
@@ -320,7 +326,7 @@ const qty=(info)=>SIZES.map(s=>`<div class="q"><header><b>${T('bagsG',{s})}</b><
 const foot=(ok,del)=>`<p class="bad" id="err" role="alert"></p><div class="foot">${del?`<button type="button" data-do="remove">${del}</button>`:''}<button type="button" data-do="close">${T('cancel')}</button><button class="main" id="ok">${ok}</button></div>`;
 const DEC='inputmode="decimal" dir="ltr"',INT='inputmode="numeric" dir="ltr"';
 const SHEETS={
-  driver:()=>{const d=data.drivers[draft.id];return `<h2>${T(d?'editDriver':'addDriver')}</h2>${d?'':`<p class="soft">${T('giveHelp')}</p>`}${text('name',T('name'),'maxlength="40"')}${d?'':text('login',T('loginName'),PLAIN+' maxlength="30"',T('loginHint'))}${text('password',T(d?'newPassKeep':'password'),PLAIN,T('passHint'))}${d?`<p class="soft">${T('offHelp')}</p>`:`<label class="tick"><input type="checkbox" id="f-admin" data-k="admin"${draft.f.admin?' checked':''}>${T('isOffice')}</label>`}${foot(T('save'),d&&draft.id!==me.uid&&T(d.gone?'turnOn':'turnOff'))}`},
+  driver:()=>{const d=data.drivers[draft.id];return `<h2>${T(d?'editDriver':'addDriver')}</h2>${d?'':`<p class="soft">${T('giveHelp')}</p>`}${text('name',T('name'),'maxlength="40"')}${d?'':text('login',T('loginName'),PLAIN+' maxlength="30"',T('loginHint'))}${text('password',T(d?'newPassKeep':'password'),PLAIN,T('passHint'))}${d?`<p class="soft">${T('offHelp')}</p>`:''}${draft.id===me.uid?'':`<fieldset><legend>${T('role')}</legend>${['driver','accountant','admin'].map(k=>`<label class="tick"><input type="radio" name="role" id="f-role-${k}" data-k="role" value="${k}"${draft.f.role===k?' checked':''}><span>${T(k)}<span class="soft small">${T(k+'Can')}</span></span></label>`).join('')}</fieldset>`}${foot(T('save'),d&&draft.id!==me.uid&&T(d.gone?'turnOn':'turnOff'))}`},
   pass:()=>`<h2>${T('changePass')}</h2>${text('password',T('newPass'),'type="password" dir="ltr" autocomplete="new-password"',T('passHint'))}${foot(T('save'))}`,
   load:()=>`<h2>${T('loadTitle')}</h2><p class="soft">${T('loadHelp',{d:long(draft.date)})}</p>${qty(s=>{const n=totals(dayDoc(),conf()).sold[s];return n?T('soldN',{n:num(n)}):''})}<div class="sum" id="sum"></div>${foot(T('save'))}`,
   sale:()=>`<h2>${T(draft.id?'editSale':'saleBtn')}</h2><div>${text('name',T('customer'),'maxlength="60" dir="auto"')}<div id="hits" class="hits"></div><p id="owed" class="soft small"></p></div>${qty(s=>T('inTruck',{n:num(avail()[s])}))}<div class="q"><header><b>${T('boxesTitle')}</b></header><div class="pair">${step('out',T('leftHere'))}${step('back',T('takenBack'))}</div></div>
@@ -370,7 +376,20 @@ async function submit(){
   if(kind==='driver'){
     if(!f.name.trim())return fail(T('eName'));
     if(!id&&loginBad(f.login.trim().toLowerCase()))return fail(T('eLogin'));if((!id||f.password)&&f.password.length<8)return fail(T('ePass8'));
-    go=async()=>{await account(id?{action:'edit',uid:id,name:f.name,password:f.password||'',active:!data.drivers[id].gone}:{action:'add',name:f.name,login:f.login,password:f.password||'',admin:!!f.admin});await sync()};msg=T('tSaved');
+    go=async()=>{
+      const now=draft.id;
+      if(now)await account({action:'edit',uid:now,name:f.name,password:f.password||'',active:!data.drivers[now].gone});
+      else{
+        // The account function knows drivers and administrators. An accountant starts as a driver and gets the role just after.
+        await account({action:'add',name:f.name,login:f.login,password:f.password||'',admin:f.role==='admin'});
+        if(f.role!=='accountant'){await sync();return}
+      }
+      const login=f.login?.trim().toLowerCase(),q=sb.from('bread_people').select('*'),{data:p,error:e1}=await(now?q.eq('uid',now):q.eq('login',login)).maybeSingle();
+      if(e1||!p)throw{k:now?'eSave':'eRole'};
+      draft.id=p.uid;data.drivers[p.uid]??={name:p.name,login:p.login,admin:p.admin,acc:!!p.accountant,gone:!p.active};
+      if(p.uid!==me.uid&&f.role!==roleOf(person(p))){const{error,status:st}=await sb.rpc('bread_set_role',{person:p.uid,role:f.role});if(error)throw{k:st===404?'nDb':'eRole'}}
+      await sync();
+    };msg=T('tSaved');
   }else if(kind==='pass'){
     if(String(f.password||'').length<8)return fail(T('ePass8'));
     go=async()=>{const{error}=await sb.auth.updateUser({password:f.password});if(error)throw{k:error.status===422?'ePassBad':'ePassAgain'}};msg=T('tSaved');
@@ -422,13 +441,13 @@ document.addEventListener('click',e=>{
   if(s.lang){setLang(s.lang);if(ready){render();status()}else door(login.err);return}
   if(!ready)return;
   if(s.tab){tab=s.tab;shop=null;find='';$('scroll').scrollTop=0;render()}
-  else if(b.id==='who'){if(me.admin){driver=null;date=null;tab='today';render()}}
+  else if(b.id==='who'){if(me.all){driver=null;date=null;tab='today';render()}}
   else if(s.driver){driver=s.driver;render()}
-  else if(s.editDriver)open('driver',{name:data.drivers[s.editDriver].name,password:''},s.editDriver);
+  else if(s.editDriver)open('driver',{name:data.drivers[s.editDriver].name,password:'',role:roleOf(data.drivers[s.editDriver])},s.editDriver);
   else if(s.open){[date,driver]=s.open.split('|');if(date===iso())date=null;tab='today';$('scroll').scrollTop=0;render()}
   else if(s.sale){const x=dayDoc().sales[s.sale];open('sale',{cust:x.customer,name:saleName(x)||'',out:x.out||0,back:x.back||0,paid:x.paid||'',...split(x.q)},s.sale)}
   else if(s.step){const k=s.step;draft.f[k]=Math.max(0,int(draft.f[k])+Number(s.by));$('f-'+k).value=draft.f[k];if(k==='out')draft.auto=false;calc()}
-  else if(s.do==='driver')open('driver',{name:'',login:'',password:''});
+  else if(s.do==='driver')open('driver',{name:'',login:'',password:'',role:'driver'});
   else if(s.do==='load')open('load',split(dayDoc()?.load));
   else if(s.do==='sale')open('sale',{name:'',out:0,back:0,paid:'',...split()});
   else if(s.do==='rules'){const c=conf();open('rules',{rate:c.rate,boxKg:c.boxKg,p400:c.per[400],p350:c.per[350],p300:c.per[300],d0:c.per.box[0],d1:c.per.box[1],d2:c.per.box[2],trucks:c.per.trucks})}
