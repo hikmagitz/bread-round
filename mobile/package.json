@@ -5,7 +5,7 @@
   "scripts": {
     "web": "node build-web.mjs",
     "sync": "node build-web.mjs && cap sync",
-    "icons": "node icons.mjs && capacitor-assets generate --android --ios"
+    "icons": "node icons.mjs && capacitor-assets generate --android --ios && sed -i '/launcher_background/s/16.7%/0%/' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml"
   },
   "dependencies": {
     "@capacitor-community/background-geolocation": "^2.0.1",
