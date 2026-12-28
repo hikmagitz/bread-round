@@ -1,10 +1,10 @@
 # Builds the iPhone app on a cloud Mac and sends it to App Store Connect, where it appears in TestFlight.
-# Starts when a tag such as ios-1.0-3 is pushed: version 1.0, build 3. Every build number must be higher than the last.
+# Starts when the branch iphone-release is pushed. The version is in mobile/package.json. The build number is the run number, so it always goes up.
 # Secrets needed: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the whole text of the .p8 file).
 name: Send iPhone app to TestFlight
 on:
   push:
-    tags: ['ios-*']
+    branches: [iphone-release]
 permissions: {contents: read}
 defaults: {run: {working-directory: mobile}}
 jobs:
@@ -18,8 +18,7 @@ jobs:
       - run: npm ci && npm run sync
       - name: Build
         run: |
-          IFS=- read -r _ version build <<< "$GITHUB_REF_NAME"
-          [[ $version =~ ^[0-9.]+$ && $build =~ ^[0-9]+$ ]] || { echo "Tag must look like ios-1.0-3"; exit 1; }
+          version=$(node -p 'require("./package.json").version'); build=$GITHUB_RUN_NUMBER
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -archivePath build/App.xcarchive MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" CODE_SIGNING_ALLOWED=NO -quiet
       - name: Sign and send
