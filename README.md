@@ -6,6 +6,7 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `lang.js`: every word in the app, in English, French, German and Arabic
 - `config.js`: the Supabase project URL and publishable key (never put a secret key here)
 - `db/001_bread.sql`: tables and access rules. Each driver reaches only their own rounds; office accounts see all
+- `db/002_customers.sql`: customers, payments and what each customer owes. Run it after `001_bread.sql`
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 
 The first office account needs a one-time code whose SHA-256 hash is stored in `bread.setup`.
