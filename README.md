@@ -8,6 +8,8 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/001_bread.sql`: tables and access rules. Each driver reaches only their own rounds; office accounts see all
 - `db/002_customers.sql`: customers, payments and what each customer owes. Run it after `001_bread.sql`
 - `db/003_accountants.sql`: the accountant role, which sees everything and changes nothing. Run it after `002_customers.sql`
+- `db/004_positions.sql`: driver positions (administrators only, deleted after two months) and the monthly report. Run it after `003_accountants.sql`
+- `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 
 The first office account needs a one-time code whose SHA-256 hash is stored in `bread.setup`.
