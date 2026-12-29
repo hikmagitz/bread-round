@@ -54,7 +54,7 @@ const all=[
 const pg=await b.newPage({viewport:{width:440,height:956},deviceScaleFactor:3});
 await Promise.all(all.map(async a=>{a.push(await app(a[3],a[4],a[0]==='4-trajet'))}));
 for(const[n,t,s,,,img]of all){
-  await pg.setContent(`<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font('figtree.woff2')});font-weight:300 900}*{box-sizing:border-box;margin:0}body{width:440px;height:956px;overflow:hidden;background:linear-gradient(#0b1142,#111a5c 45%,#3e4cba);color:#fff;font-family:F;text-align:center}
+  await pg.setContent(`<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font('figtree.woff2')});font-weight:300 900}*{box-sizing:border-box;margin:0}body{width:440px;height:956px;overflow:hidden;background:linear-gradient(#0b1142,#111a5c 55%,#1c2873);color:#fff;font-family:F;text-align:center}
   h1{font-size:37px;line-height:1.08;font-weight:800;letter-spacing:-.02em;padding:36px 26px 0;text-wrap:balance}p{font-size:18px;line-height:1.35;font-weight:500;padding:12px 34px 0;text-wrap:balance}
   .ph{position:absolute;left:21px;top:204px;width:398px;height:826px;background:#0a0c1c;border-radius:54px;padding:10px}.in{border-radius:44px;overflow:hidden;background:#111a5c;height:806px}
   .st{height:42px;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0 34px;font-weight:700;font-size:15px}.st i{width:25px;height:12px;border:1.5px solid #fff;border-radius:4px;padding:1.5px}.st i::after{content:'';display:block;height:100%;width:85%;background:#fff;border-radius:1.5px}img{display:block;width:378px}</style>
