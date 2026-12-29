@@ -6,5 +6,5 @@
     <string name="custom_url_scheme">io.github.hikmagitz.amadrive</string>
     <string name="capacitor_background_geolocation_notification_channel_name" translatable="false">Position</string>
     <string name="capacitor_background_geolocation_notification_icon" translatable="false">drawable/ic_note</string>
-    <string name="capacitor_background_geolocation_notification_color" translatable="false">#1a2796</string>
+    <string name="capacitor_background_geolocation_notification_color" translatable="false">#111a5c</string>
 </resources>
