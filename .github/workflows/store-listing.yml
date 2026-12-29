@@ -1,0 +1,19 @@
+# Fills in the App Store page. Push to the branch store-listing; the last commit message says what to do: "probe" only reads.
+name: App Store page
+on: {push: {branches: [store-listing]}}
+permissions: {contents: read}
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: {run: {working-directory: mobile}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 24}
+      - run: node store/connect.mjs "${WHAT%%$'\n'*}"
+        env:
+          WHAT: ${{ github.event.head_commit.message }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
