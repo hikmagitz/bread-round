@@ -39,13 +39,18 @@ if(process.argv[2]==='fill'){
     const free=(await get(`/v1/apps/${app.id}/appPricePoints?filter[territory]=FRA&limit=5`)).data.find(x=>+x.attributes.customerPrice===0);
     await api('POST','/v1/appPriceSchedules',{data:{type:'appPriceSchedules',relationships:{app:{data:{type:'apps',id:app.id}},baseTerritory:{data:{type:'territories',id:'FRA'}},manualPrices:{data:[{type:'appPrices',id:'${free}'}]}}},included:[{type:'appPrices',id:'${free}',attributes:{startDate:null},relationships:{appPricePoint:{data:{type:'appPricePoints',id:free.id}}}}]});return 'free'});
   await step('countries',async()=>{
-    const had=await get(`/v1/apps/${app.id}/appAvailabilityV2`).catch(()=>null);if(had?.data)return 'already set';
-    await api('POST','/v2/appAvailabilities',{data:{type:'appAvailabilities',attributes:{availableInNewTerritories:false},relationships:{app:{data:{type:'apps',id:app.id}},territoryAvailabilities:{data:L.countries.map(c=>({type:'territoryAvailabilities',id:'${'+c+'}'}))}}},included:L.countries.map(c=>({type:'territoryAvailabilities',id:'${'+c+'}',attributes:{available:true},relationships:{territory:{data:{type:'territories',id:c}}}}))});return L.countries.join()});
+    const had=await get(`/v1/apps/${app.id}/appAvailabilityV2`).catch(()=>null);if(had?.data)return 'already set';const all=(await get('/v1/territories?limit=200')).data.map(x=>x.id);
+    await api('POST','/v2/appAvailabilities',{data:{type:'appAvailabilities',attributes:{availableInNewTerritories:false},relationships:{app:{data:{type:'apps',id:app.id}},territoryAvailabilities:{data:all.map(c=>({type:'territoryAvailabilities',id:'${'+c+'}'}))}}},included:all.map(c=>({type:'territoryAvailabilities',id:'${'+c+'}',attributes:{available:L.countries.includes(c)},relationships:{territory:{data:{type:'territories',id:c}}}}))});return L.countries.join()});
+  await step('age questions',async()=>{
+    // A work tool: nothing violent, sexual, gambling or social. It does share a person's location, with their own company.
+    const a=(await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data,none=/^(alcohol|contests|gamblingSim|guns|medical|profanity|sexual|horror|mature|violence)/,no=/^(advertising|gambling|health|lootBox|messaging|parental|ageAssurance|socialMedia|unrestricted|userGenerated|dating)/;
+    const v=Object.fromEntries(Object.keys(a.attributes).filter(k=>a.attributes[k]===null).map(k=>[k,k==='sharedLocation'?true:none.test(k)?'NONE':no.test(k)?false:undefined]).filter(x=>x[1]!==undefined));
+    if(Object.keys(v).length)await set('ageRatingDeclarations',a.id,v);return Object.keys(v).length+' answers'});
   await step('review notes',async()=>{
     const old=(await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`).catch(()=>({}))).data,{DEMO_DRIVER:d,DEMO_OFFICE:o}=process.env;
     const a={notes:L.notes.join('\n').replace('{{OFFICE}}',o?`Administrator account: demo.bureau / ${o}`:'The administrator account is demo.bureau.'),demoAccountRequired:true,demoAccountName:'demo.chauffeur',...(d&&{demoAccountPassword:d})};
     old?await set('appStoreReviewDetails',old.id,a):await api('POST','/v1/appStoreReviewDetails',{data:{type:'appStoreReviewDetails',attributes:a,relationships:{appStoreVersion:{data:{type:'appStoreVersions',id:version.id}}}}});return d&&o?'with both passwords':'passwords missing'});
-  await step('images',async()=>{
+  if(process.argv[3]!=='texts')await step('images',async()=>{
     const dir=new URL('out/',import.meta.url),files=readdirSync(dir).filter(f=>f.endsWith('.jpg')).sort();
     for(const s of (await get(`/v1/appStoreVersionLocalizations/${text.id}/appScreenshotSets`)).data)await api('DELETE',`/v1/appScreenshotSets/${s.id}`);
     const box=(await api('POST','/v1/appScreenshotSets',{data:{type:'appScreenshotSets',attributes:{screenshotDisplayType:'APP_IPHONE_67'},relationships:{appStoreVersionLocalization:{data:{type:'appStoreVersionLocalizations',id:text.id}}}}})).data,ids=[];

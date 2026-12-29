@@ -12,8 +12,8 @@ jobs:
       - uses: actions/setup-node@v5
         with: {node-version: 24}
       - run: npm ci && npm i --no-save playwright && npx playwright install --with-deps chromium && npm run -s web && node store/screens.mjs store/out
-        if: startsWith(github.event.head_commit.message, 'fill')
-      - run: node store/connect.mjs "${WHAT%%$'\n'*}"
+        if: github.event.head_commit.message == 'fill'
+      - run: node store/connect.mjs ${WHAT//-/ }
         env:
           WHAT: ${{ github.event.head_commit.message }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
