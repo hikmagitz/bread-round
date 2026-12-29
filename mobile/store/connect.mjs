@@ -22,5 +22,6 @@ if(process.argv[2]==='probe'){
   await safe('review',async()=>{const a=(await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`)).data?.attributes;return a&&Object.fromEntries(Object.entries(a).map(([k,v])=>[k,!!v]))});
   await safe('price',async()=>!!(await get(`/v1/apps/${app.id}/appPriceSchedule`)).data);
   await safe('availability',async()=>(await get(`/v1/apps/${app.id}/appAvailabilityV2`)).data?.attributes);
+  await safe('uploads',async()=>(await get(`/v1/apps/${app.id}/buildUploads?limit=10`)).data.map(x=>[x.attributes.cfBundleVersion,x.attributes.uploadedDate,JSON.stringify(x.attributes.state)]));
   process.exit();
 }
