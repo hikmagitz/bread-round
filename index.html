@@ -51,7 +51,7 @@ button#who:not(:disabled){text-decoration:underline;text-decoration-thickness:2p
 .bar{display:block;height:10px;border-radius:9px;background:#ffffff33;overflow:hidden;margin-block:8px}.bar i{display:block;height:100%;border-radius:9px;background:var(--honey);width:var(--p)}.bar.whole{height:14px;margin-block:14px 8px}
 .k400{--k:#fff}.k350{--k:#f0bc4e}.k300{--k:#ff8d8a}.size .bar i{background:var(--k)}
 .tag{display:inline-block;border-radius:9px;padding:3px 10px;font-weight:800;background:var(--s400);color:light-dark(#fff,#12142b)}.k350 .tag{background:var(--s350);color:var(--on)}.k300 .tag{background:#b82632;color:#fff}
-.dock{position:sticky;bottom:0;z-index:2;padding-block:18px 14px;margin-top:auto;pointer-events:none}.dock button{pointer-events:auto;width:100%;min-height:62px;font-size:19px;font-weight:800;background:var(--honey);color:var(--on);border-radius:20px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px #00000047}#view:has(.dock){display:flex;flex-direction:column;min-height:100%}#view:has(.dock)>*{width:100%}
+.dock{position:sticky;bottom:0;z-index:2;padding-block:18px 14px;margin-top:auto;pointer-events:none}.dock button{pointer-events:auto;width:100%;min-height:62px;font-size:19px;font-weight:800;background:var(--honey);color:var(--on);border-radius:20px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 0 0 3px var(--bg)}#view:has(.dock){display:flex;flex-direction:column;min-height:100%}#view:has(.dock)>*{width:100%}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.acts button{flex:1 1 38%;min-height:56px;font-size:17px;background:#ffffff26;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px}.acts button:first-child:not(:last-child){flex:2 1 54%;padding-inline:12px}.acts .go{flex:2 1 50%;background:var(--honey);color:var(--on);font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
 .back{background:#ffffff26;color:#fff;margin-bottom:12px}.back::before,.back2::before{content:'';display:inline-block;width:9px;height:9px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-inline-end:10px}[dir=rtl] :is(.back,.back2)::before{transform:rotate(225deg)}
 .mark{width:28px;height:34px;stroke:none}.brand{display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr;font-size:40px;line-height:1;color:#fff;letter-spacing:-.02em}.brand .mark{width:62px;height:74px}.brand b{font-weight:800}.brand span{color:var(--honey)}#top:has(+#note+#scroll .login .brand){display:none}
@@ -111,6 +111,10 @@ label{display:grid;gap:5px;font-weight:600}.tick{display:flex;align-items:center
 .me span{display:block;width:44px;height:44px;border-radius:50%;background:#111a5c;border:4px solid #fff;box-shadow:0 2px 10px #00000073;transform:translate(-50%,-50%)}.me svg{width:22px!important;height:22px!important;margin:7px;fill:#f0bc4e!important;stroke:#f0bc4e!important}#gofit{top:12px}
 .pin i{font-style:normal;background:#241a00;color:#fff;border-radius:99px;padding:2px 8px;margin-inline-end:-6px}.toward{display:flex!important;align-items:center;gap:6px;color:var(--cur);font-weight:700;font-size:15px}.toward svg{width:18px;height:18px}#tripeta .toward{margin-top:12px;background:var(--tint);border-radius:14px;padding:10px 14px;font-size:17px}
 .lmap .plan{stroke:light-dark(#111a5c,#f0bc4e);stroke-dasharray:2 11;stroke-opacity:.85}#spot{height:210px;border-radius:16px;background:var(--field);z-index:0;margin-bottom:6px}input[type=date]{min-width:0;appearance:none}
+.pin.dot span{width:38px;height:38px;padding:0;justify-content:center;font-size:14px;font-weight:800}.pin.up span{display:grid;gap:2px;justify-items:start;border-radius:18px;padding:11px 13px;background:var(--card);color:var(--ink);border-color:var(--honey);max-width:240px;white-space:normal;text-align:start}.pin.up b{font-size:17px}.pin.up small{font-size:14px;font-weight:600;color:var(--soft)}.pin.up button{background:var(--act);color:var(--onact);min-height:44px;width:100%;margin-top:7px;font-size:15px}
+#pill{position:absolute;z-index:1;right:12px;bottom:34px;min-height:46px;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--cur);box-shadow:0 2px 10px #0000003d;font-size:15px;padding:4px 14px}#pill svg{width:20px;height:20px}
+.full :is(#top,nav,#mapinfo,#goinfo){display:none}.full .mapbox{padding-top:env(safe-area-inset-top);background:var(--sea)}.full #pill{right:50%;transform:translateX(50%);bottom:calc(16px + env(safe-area-inset-bottom));min-height:54px;border-radius:99px;padding:4px 20px;color:var(--ink);font-size:17px;white-space:nowrap}.full #pill b{font-size:21px;color:light-dark(#0b6b40,#7fe0ae)}.full #gomap .leaflet-bottom{bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(min-width:760px){#pill{bottom:16px}}
 </style>
 <script>
 /* Light, dark, or like the phone. Set before anything is drawn, so the page never flashes. */
@@ -161,7 +165,7 @@ const pl=(n,w)=>{const f=NOUNS[w][lang];if(lang==='ar'&&n===1)return f.other+' �
 const bdi=v=>`<bdi>${h(v)}</bdi>`;
 const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const PRIVACY='https://hikmagitz.github.io/bread-round/privacy.html';
-const ICON={shield:icon('<path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM9 12l2.200 2.200L15.500 10"/>'),flag:icon('<path d="M5 21V4h13l-2.500 4.500L18 13H5"/>'),round:icon('<path d="M12 21v-5M12 16a5 5 0 1 1 4.300-7.500M18.500 4v5h-5"/>'),aim:icon('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),light:icon('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>'),dark:icon('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'),auto:icon('<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M11 18.500h2"/>'),fit:icon('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>'),cash:icon('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.6a4.2 4.2 0 1 0 0 6.8M7.5 11h5M7.5 13.4h4.5"/>'),wallet:icon('<path d="M3 7.5A2.5 2.5 0 0 1 5.500 5H18v3M3 7.500V17a2.500 2.500 0 0 0 2.500 2.500H21V8H5.500M16.500 13.800h.01"/>'),office:icon('<path d="M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2M17 13v0M17 17v0"/>'),bag:icon('<path d="M6 8h12l1.200 12.500H4.800zM9 8V6a3 3 0 0 1 6 0v2"/>'),out:icon('<path d="M4 12v8h16v-8M12 15V3M7.500 7.500 12 3l4.500 4.500"/>'),back:icon('<path d="M4 12v8h16v-8M12 3v12M7.500 10.500 12 15l4.500-4.500"/>'),box:icon('<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>'),map:icon('<path d="M12 21.500C8 16.500 5 13.500 5 9.800a7 7 0 0 1 14 0c0 3.700-3 6.700-7 11.700z"/><circle cx="12" cy="9.800" r="2.500"/>'),report:icon('<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>'),phone:icon('<path d="M5 3h4l1.800 5-2.300 1.700a12 12 0 0 0 5.800 5.800L16 13.200l5 1.800v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),mail:icon('<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'),clock:icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),price:icon('<path d="M12 3h9v9l-9 9-9-9zM16.500 7.500h.01"/>'),lock:icon('<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/>'),leave:icon('<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>'),edit:icon('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'),truck:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',days:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 14h3M8 17h6"/></svg>',people:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg>',set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-width="3"/></svg>'};
+const ICON={grow:icon('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'),up:icon('<path d="M6 15l6-6 6 6"/>'),shield:icon('<path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM9 12l2.200 2.200L15.500 10"/>'),flag:icon('<path d="M5 21V4h13l-2.500 4.500L18 13H5"/>'),round:icon('<path d="M12 21v-5M12 16a5 5 0 1 1 4.300-7.500M18.500 4v5h-5"/>'),aim:icon('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),light:icon('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>'),dark:icon('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'),auto:icon('<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M11 18.500h2"/>'),fit:icon('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>'),cash:icon('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.6a4.2 4.2 0 1 0 0 6.8M7.5 11h5M7.5 13.4h4.5"/>'),wallet:icon('<path d="M3 7.5A2.5 2.5 0 0 1 5.500 5H18v3M3 7.500V17a2.500 2.500 0 0 0 2.500 2.500H21V8H5.500M16.500 13.800h.01"/>'),office:icon('<path d="M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2M17 13v0M17 17v0"/>'),bag:icon('<path d="M6 8h12l1.200 12.500H4.800zM9 8V6a3 3 0 0 1 6 0v2"/>'),out:icon('<path d="M4 12v8h16v-8M12 15V3M7.500 7.500 12 3l4.500 4.500"/>'),back:icon('<path d="M4 12v8h16v-8M12 3v12M7.500 10.500 12 15l4.500-4.500"/>'),box:icon('<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>'),map:icon('<path d="M12 21.500C8 16.500 5 13.500 5 9.800a7 7 0 0 1 14 0c0 3.700-3 6.700-7 11.700z"/><circle cx="12" cy="9.800" r="2.500"/>'),report:icon('<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>'),phone:icon('<path d="M5 3h4l1.800 5-2.300 1.700a12 12 0 0 0 5.800 5.800L16 13.200l5 1.800v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),mail:icon('<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'),clock:icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),price:icon('<path d="M12 3h9v9l-9 9-9-9zM16.500 7.500h.01"/>'),lock:icon('<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/>'),leave:icon('<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>'),edit:icon('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'),truck:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',days:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 14h3M8 17h6"/></svg>',people:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg>',set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-width="3"/></svg>'};
 const langs=(bar='')=>`<div class="langs${bar}" role="group" aria-label="${T('language')}">${Object.entries(LANGS).map(([k,[n]])=>`<button type="button" data-lang="${k}" lang="${k}" aria-pressed="${k===lang}">${n}</button>`).join('')}</div>`;
 const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const nice=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'})};
@@ -446,7 +450,7 @@ const shopText=c=>low([c.name,c.contact,c.address,c.phone].join(' '));
 const saleName=x=>data.customers[x.customer]?.name||x.name;
 const known=f=>data.customers[f.cust]||shops().find(c=>low(c.name)===low(f.name));
 /* ---- Screens ---- */
-function render(){
+function render(){if(tab!=='map'&&tab!=='go')full=false;drawPill();
   if(!ready)return;
   const v=$('view');if(v.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const cur=data.drivers[driver];
@@ -512,7 +516,15 @@ function orderList(){
 }
 /* ---- Map ---- */
 let map=null,layer=null,mapSeq=0,mapBusy=false,live=null,nowRows={},pins={},stopPins={},drawn='';
-const mapPage=()=>`<div class="mapbox"><div class="mapwrap"><div id="map" class="lmap" dir="ltr" data-k="${lang}"></div><button class="fit" data-do="fit" aria-label="${T('fitMap')}" title="${T('fitMap')}">${ICON.fit}</button></div><div id="mapinfo"><p class="soft">${T('opening')}</p></div></div>`;
+/* Full screen: only the map, and one line that brings everything back. */
+let full=false;
+function drawPill(){
+  document.body.classList.toggle('full',full);const b=$('pill');if(!b)return;
+  const l=tab==='go'&&nav?.left,n=(live||[]).map(latest).filter(fresh).length;
+  const t=!full?`${ICON.grow}${T('fullMap')}`:`${tab==='go'?(l?`<b>${mins(l.s)}</b><span>${dist(l.m)} · ${time(Date.now()+l.s*1000)}</span>`:T('showAll')):trip?bdi(data.drivers[trip.driver]?.name||T('unknown')):T('onRoad',{n:num(n)})}${ICON.up}`;
+  if(b.was!==t){b.was=t;b.innerHTML=t;if(full)b.setAttribute('aria-label',b.innerText+' · '+T('showAll'));else b.removeAttribute('aria-label')}
+}
+const mapPage=()=>`<div class="mapbox"><div class="mapwrap"><div id="map" class="lmap" dir="ltr" data-k="${lang}"></div><button class="fit" data-do="fit" aria-label="${T('fitMap')}" title="${T('fitMap')}">${ICON.fit}</button><button id="pill" data-do="full"></button></div><div id="mapinfo"><p class="soft">${T('opening')}</p></div></div>`;
 const OSM='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 /* A marker slides to its next place instead of jumping. */
 const still=matchMedia('(prefers-reduced-motion:reduce)');
@@ -524,7 +536,7 @@ function glide(m,lat,lon,ms){
 /* ---- The way to a customer, on the driver's phone ---- */
 let gmap=null,follow=true,truck=null,wayLine=null;
 const TURN={'':0,straight:0,'slight right':45,right:90,'sharp right':135,uturn:180,'sharp left':-135,left:-90,'slight left':-45};
-const goPage=()=>`<div class="mapbox"><div class="mapwrap"><div id="gomap" class="lmap" dir="ltr" data-k="${lang+nav.id}"></div><div id="turn" class="turnbar" role="status"></div><button class="fit" id="gofit" data-do="gofit" aria-label="${T('fitMap')}">${ICON.fit}</button></div><div id="goinfo"></div></div>`;
+const goPage=()=>`<div class="mapbox"><div class="mapwrap"><div id="gomap" class="lmap" dir="ltr" data-k="${lang+nav.id}"></div><div id="turn" class="turnbar" role="status"></div><button class="fit" id="gofit" data-do="gofit" aria-label="${T('fitMap')}">${ICON.fit}</button><button id="pill" data-do="full"></button></div><div id="goinfo"></div></div>`;
 async function openGo(){
   const box=$('gomap');follow=true;drawGo();
   try{await script('leaflet.js')}catch{return}
@@ -534,7 +546,7 @@ async function openGo(){
   gmap=L.map(box,{zoomControl:false}).setView([p.lat,p.lon],16);gmap.attributionControl.setPosition('bottomleft').setPrefix('').addAttribution(`<a href="https://routing.openstreetmap.de/about.html">OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">${T('fixMap')}</a>`);L.tileLayer(TILES,{maxZoom:19,attribution:OSM}).addTo(gmap);
   L.marker([c.lat,c.lon],{icon:pin(`${ICON.people}${bdi(c.name)}`,'stop')}).addTo(gmap);
   gmap.on('dragstart',()=>{follow=false;$('gofit').innerHTML=ICON.aim});
-  const own=gmap;new ResizeObserver(()=>{if(gmap===own&&box.isConnected)own.invalidateSize({pan:false})}).observe(box);
+  const own=gmap;new ResizeObserver(()=>{if(gmap===own&&box.isConnected)own.invalidateSize({animate:false})}).observe(box);
   drawGo();
 }
 function drawGo(){
@@ -545,7 +557,7 @@ function drawGo(){
   const t=`<header><div>${near?`<h1><span class="eta">${T('arrived')}</span></h1>`:l?`<h1><span class="eta">${mins(l.s)}</span></h1><p class="soft">${dist(l.m)} · ${T('arriveAt',{t:time(Date.now()+l.s*1000)})}</p>`:`<h1>${T(nav.err?'noRoute':'finding2')}</h1>`}</div><button data-do="goback" aria-label="${T('goBack')}">${T('goBack')}</button></header>
   <p style="margin-top:8px"><b>${bdi(c.name)}</b></p><p class="soft">${[c.address&&bdi(c.address),sumQ(o.q)?what(o):''].filter(Boolean).join('<br>')}</p>${o.note?`<p class="soft">${bdi(o.note)}</p>`:''}
   <button class="main wide" data-deliver="${h(o.id)}">${ICON.out}${T('deliver')}</button><div class="two"><a class="btn" href="${h(gmaps(c))}" target="_blank" rel="noopener noreferrer">Google Maps</a><button data-do="goend">${T('goEnd')}</button></div><p class="soft small" style="margin-top:10px">${T('noTraffic')}</p>`;
-  if($('goinfo').was!==t){$('goinfo').was=t;$('goinfo').innerHTML=t}
+  if($('goinfo').was!==t){$('goinfo').was=t;$('goinfo').innerHTML=t}drawPill();
   if(!gmap||!window.L||gmap.getContainer()!==$('gomap'))return;
   if(nav.route&&!nav.drawn){nav.drawn=true;wayLine?.remove();const p=nav.route.pts.map(q=>[q.lat,q.lon]);wayLine=L.featureGroup([L.polyline(p,{className:'edge',weight:12}),L.polyline(p,{className:'route',weight:7})]).addTo(gmap)}
   if(spot){
@@ -566,12 +578,12 @@ async function drawMap(){
   map=L.map(box,{zoomControl:false}).setView([49.2,6.6],6);
   L.control.zoom({position:'topright',zoomInTitle:T('plus'),zoomOutTitle:T('less')}).addTo(map);map.attributionControl.setPosition('topleft').setPrefix('');
   L.tileLayer(TILES,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-  layer=L.featureGroup().addTo(map);pins={};drawn='';const own=map;new ResizeObserver(()=>{if(map===own&&box.isConnected)own.invalidateSize({pan:false})}).observe(box);
+  layer=L.featureGroup().addTo(map);pins={};drawn='';openPin='';map.on('click',()=>{if(openPin){openPin='';if(!trip&&drawn==='live')showLive()}});const own=map;new ResizeObserver(()=>{if(map===own&&box.isConnected)own.invalidateSize({animate:false})}).observe(box);
   if(!trip&&live){showLive();fitMap()} // the last positions first, then the new ones
   fillMap(true);
 }
 const wipe=()=>{layer.clearLayers();pins={};stopPins={};lastPin=plan=null};
-const panel=t=>{const p=$('mapinfo');if(p.was===t&&p.firstChild)return;const y=p.scrollTop;p.innerHTML=t;p.was=t;p.scrollTop=y};
+const panel=t=>{const p=$('mapinfo');if(p.was===t&&p.firstChild)return;const y=p.scrollTop;p.innerHTML=t;p.was=t;p.scrollTop=y;drawPill()};
 /* Every 5 seconds while the map is open: only where the trucks are now. */
 let nowGet=false,noNow=false;
 async function fillNow(){
@@ -598,16 +610,17 @@ async function tripNow(){
   const{data:r}=await sb.from('bread_orders').select('path').eq('id',o.id).maybeSingle();if(plan?.k!==k||!layer||!r?.path||!trip)return;
   plan.g=L.featureGroup([L.polyline(decode(r.path).map(p=>[p.lat,p.lon]),{className:'plan',weight:5}),...(c?.lat?[L.marker([c.lat,c.lon],{icon:pin(`${ICON.flag}${bdi(c.name)}`,'stop')})]:[])]).addTo(layer);
 }
-let lastPin=null;
+let lastPin=null,openPin='';
+const short=n=>{const w=n.trim().split(/\s+/);return[...w[0]].slice(0,w[1]?1:2).join('')+(w[1]?[...w[1]][0]:'')};
 const fresh=x=>!x.stopped&&Date.now()-x.at<18e4; // a phone that shares sends at least once a minute
 function showLive(){
   const l=live.map(latest).map(x=>({...x,name:data.drivers[x.driver]?.name||T('unknown')})).sort((a,b)=>b.at-a.at);
   if(drawn!=='live'){wipe();drawn='live'}
   // Trucks move on the map instead of being drawn again, so nothing blinks.
   for(const x of l){
-    const eta=fresh(x)&&x.left?mins(x.left.left_s):'',k=x.name+fresh(x)+eta;let m=pins[x.driver];
-    if(!m){m=pins[x.driver]=L.marker([x.lat,x.lon],{title:x.name}).on('click',()=>openTrip(x.driver,iso())).addTo(layer)}
-    if(m.at&&x.at>m.at)glide(m,x.lat,x.lon,Math.min(30000,Math.max(1000,x.at-m.at)));else if(!m.at)m.setLatLng([x.lat,x.lon]);m.at=x.at;m.setZIndexOffset(fresh(x)?500:0);if(m.k!==k){m.k=k;m.setIcon(pin(`${ICON.truck}${bdi(x.name)}${eta?`<i>${eta}</i>`:''}`,fresh(x)?'now':'old'))}
+    const up=openPin===x.driver,k=[x.name,fresh(x),up,...(up?[time(x.at),x.stopped,x.left?.left_s,x.left?.left_m]:[])].join();let m=pins[x.driver];
+    if(!m){m=pins[x.driver]=L.marker([x.lat,x.lon],{title:x.name}).on('click',e=>{if(e.originalEvent?.target.closest?.('[data-track]'))return;openPin=openPin===x.driver?'':x.driver;showLive();if(openPin)map.panInside(m.getLatLng(),{paddingTopLeft:[130,70],paddingBottomRight:[130,130]})}).addTo(layer)}
+    if(m.at&&x.at>m.at)glide(m,x.lat,x.lon,Math.min(30000,Math.max(1000,x.at-m.at)));else if(!m.at)m.setLatLng([x.lat,x.lon]);m.at=x.at;m.setZIndexOffset(up?900:fresh(x)?500:0);if(m.k!==k){m.k=k;m.setIcon(pin(up?`<b>${bdi(x.name)}</b><small>${T(x.stopped?'liveStop':fresh(x)?'liveNow':'liveOld')} · ${time(x.at)}</small>${fresh(x)&&x.left?`<small>${toward(x.left)}</small>`:''}<button data-track="${h(x.driver)}">${T('seeTrip')}</button>`:h(short(x.name)),(fresh(x)?'now':'old')+(up?' up':' dot')))}
   }
   for(const id in pins)if(!l.some(x=>x.driver===id)){layer.removeLayer(pins[id]);delete pins[id]}
   const off=drivers().filter(([id,d])=>!d.admin&&!l.some(x=>x.driver===id)),c=conf(),n=l.filter(fresh).length;
@@ -654,7 +667,7 @@ async function fillMap(fit){
     if(fit&&(t||!live)){wipe();drawn='';panel((t?`<header><button class="back2" data-do="leave">${T('goBack')}</button></header>`:'')+m)}else if(!$('maperr')){$('mapinfo').insertAdjacentHTML('afterbegin',m);$('mapinfo').was=''};
   }finally{if(n===mapSeq)mapBusy=false}
 }
-function openTrip(d,day){const on=tab==='map';if(!on)from=tab;trip={driver:d,date:day,live:on};tab='map';$('scroll').scrollTop=0;render();if(on)fillMap(true)}
+function openTrip(d,day){full=false;openPin='';const on=tab==='map';if(!on)from=tab;trip={driver:d,date:day,live:on};tab='map';$('scroll').scrollTop=0;render();if(on)fillMap(true)}
 /* ---- Monthly report ---- */
 const monthName=m=>new Date(+m.slice(0,4),m.slice(5)-1,1).toLocaleDateString(loc(),{month:'long',year:'numeric'});
 async function loadMonth(ym){
@@ -886,6 +899,7 @@ document.addEventListener('click',e=>{
   else if(s.deliver){const o=data.orders[s.deliver];date=null;open('sale',{cust:o.customer,name:orderName(o),order:o.id,out:0,back:0,paid:'',...split(o.q)})}
   else if(s.do==='goback'){tab='today';render()}
   else if(s.do==='goend')navEnd(true);
+  else if(s.do==='full'){full=!full;drawPill()}
   else if(s.do==='gofit'){if(gmap){follow=!follow;if(follow)drawGo();else if(nav?.route)gmap.fitBounds(L.latLngBounds(nav.route.pts.map(p=>[p.lat,p.lon])),{padding:[40,40]});$('gofit').innerHTML=ICON[follow?'fit':'aim']}}
   else if(s.do==='mode'){THEME.set(THEME.now==='dark'?'light':'dark');if(tab==='setup')render()}
   else if(s.look){THEME.set(s.look);render()}
