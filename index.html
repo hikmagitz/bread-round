@@ -278,7 +278,10 @@ async function enter(){
   }catch(e){door(e?.k||'eNet');$('d-err').scrollIntoView({block:'nearest'})}
 }
 async function leave(msg){
-  const uid=me?.uid;geoStop();me=null;try{localStorage.removeItem('bread-me');if(uid)localStorage.removeItem('bread-geo-'+uid);if(uid)localStorage.removeItem('bread-cache-'+uid)}catch{}
+  const uid=me?.uid;geoStop();
+  // Signing out ends the sharing: tell the office first, but never wait long for it.
+  if(geo.quit)await Promise.race([geoSend().then(()=>geo.quit&&geoSend()),new Promise(r=>setTimeout(r,3000))]);
+  if(me?.uid!==uid)return;me=null;try{localStorage.removeItem('bread-me');if(uid)localStorage.removeItem('bread-geo-'+uid);if(uid)localStorage.removeItem('bread-cache-'+uid)}catch{}
   if($('sheet').open)$('sheet').close();
   try{await sb.auth.signOut({scope:'local'})}catch{}
   data=EMPTY();oldDb=false;since={days:'',sales:''};outbox=[];stale=relog=false;login.mode='in';$('view').innerHTML='';door(msg);
@@ -291,20 +294,22 @@ function begin(){
 /* ---- Position: only while the driver shares it, only with the app open ---- */
 const TILES='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const far=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742e3*Math.asin(Math.min(1,Math.sqrt(x)))};
-let geo={on:false,err:'',last:null},watch=null,lock=null,sending=false;
+let geo={on:false,err:'',last:null},watch=null,lock=null,sending=null;
 const geoKey=()=>'bread-geo-'+me.uid;
-const geoKeep=()=>LS.set(geoKey(),{on:geo.on,day:geo.day,last:geo.last,wait:geo.wait});
+const geoKeep=()=>LS.set(geoKey(),{on:geo.on,day:geo.day,last:geo.last,wait:geo.wait,quit:geo.quit});
 function geoLoad(){
-  const g=LS.get(geoKey())||{};geo={on:false,err:'',last:g.last||null,day:g.day,wait:g.wait||[]};
+  const g=LS.get(geoKey())||{};geo={on:false,err:'',last:g.last||null,day:g.day,wait:g.wait||[],quit:g.quit};
   // Reopened within the hour, on the same day: carry on. Later than that, the driver chooses again.
   if(g.on&&!me.all&&g.day===iso()&&Date.now()-(g.last?.at||0)<36e5)geoStart();
+  else if(g.on){geo.quit=g.day;geoKeep()}
 }
 function geoStart(){
   if(!navigator.geolocation){geo.err='geoNone';render();return}
   if(geo.day!==iso())geo.last=null;
-  geo.on=true;geo.day=iso();geo.err='';geoKeep();geoWatch();render();
+  geo.on=true;geo.day=iso();geo.err='';geo.quit=null;geo.again=true;geoKeep();geoWatch();render();
 }
-function geoStop(err=''){geo.on=false;geo.err=err;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;lock?.release().catch(()=>{});lock=null;if(me){geoKeep();render()}}
+// "quit" is the day whose sharing ended: the office is told, now or when the connection is back.
+function geoStop(err=''){if(geo.on&&geo.last)geo.quit=geo.day;geo.on=false;geo.err=err;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;lock?.release().catch(()=>{});lock=null;if(me){geoKeep();render();if(geo.quit)geoSend().then(()=>geo.quit&&geoSend())}}
 function geoWatch(){
   if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=navigator.geolocation.watchPosition(geoGot,e=>{if(e.code===1)geoStop('geoDenied');else if(geo.err!=='geoWeak'){geo.err='geoWeak';render()}},{enableHighAccuracy:true,maximumAge:5000,timeout:60000});
@@ -314,26 +319,32 @@ function geoGot(p){
   if(!geo.on||!me)return;if(geo.day!==iso())return geoStop();
   // A locked phone can hand over a position late: keep the time it was measured.
   const c=p.coords,clock=Date.now(),now=p.timestamp>clock-6e5&&p.timestamp<=clock?Math.round(p.timestamp):clock;if(geo.last&&now<=geo.last.at)return;if(c.accuracy>100){if(!geo.last&&geo.err!=='geoWeak'){geo.err='geoWeak';render()}return}
-  let q={lat:+c.latitude.toFixed(5),lon:+c.longitude.toFixed(5),at:now};const l=geo.last,first=!l||geo.err;
+  let q={lat:+c.latitude.toFixed(5),lon:+c.longitude.toFixed(5),at:now};const l=geo.last,first=!l||geo.err||geo.again;
   if(l){
     const m=far(l,q),t=now-l.at,moved=m>=Math.max(50,c.accuracy);
-    if(!(moved&&t>=20000)&&t<300000)return;
+    if(!geo.again&&!(moved&&t>=20000)&&t<60000)return; // standing still: once a minute, so the map knows the phone still shares
     if(!moved)q={...q,lat:l.lat,lon:l.lon}; // standing still: same place, new time
   }
-  geo.err='';geo.last=q;geo.wait.push({day:geo.day,...q});geo.wait=geo.wait.slice(-6000);geoKeep();if(first){geoSend();render()}
+  geo.err='';geo.again=false;geo.last=q;geo.wait.push({day:geo.day,...q});geo.wait=geo.wait.slice(-6000);geoKeep();if(first){geoSend();render()}
 }
-async function geoSend(){
-  if(sending||!me||!geo.wait?.length)return;sending=true;const who=me.uid;
-  try{
-    while(me?.uid===who&&geo.wait.length){
-      const day=geo.wait[0].day,part=geo.wait.filter(p=>p.day===day).slice(0,200);
-      const{error,status:st}=await sb.rpc('bread_send_points',{day,points:part.map(p=>({at:new Date(p.at).toISOString(),lat:p.lat,lon:p.lon}))});
-      if(st===404)oldDb=true;
-      if(error&&(!st||st===401||st===404||st===429||st>=500))break;
-      if(me?.uid!==who)break;
-      geo.wait=geo.wait.filter(p=>!part.includes(p));geoKeep();
-    }
-  }catch{}finally{sending=false}
+function geoSend(){
+  if(sending)return sending;if(!me||!geo.wait?.length&&!geo.quit)return Promise.resolve();
+  return sending=sendPoints().catch(()=>{}).finally(()=>{sending=null});
+}
+async function sendPoints(){
+  const who=me.uid;
+  while(me?.uid===who&&geo.wait.length){
+    const day=geo.wait[0].day,part=geo.wait.filter(p=>p.day===day).slice(0,200);
+    const{error,status:st}=await sb.rpc('bread_send_points',{day,points:part.map(p=>({at:new Date(p.at).toISOString(),lat:p.lat,lon:p.lon}))});
+    if(st===404)oldDb=true;
+    if(error&&(!st||st===401||st===404||st===429||st>=500))return;
+    if(me?.uid!==who)return;
+    geo.wait=geo.wait.filter(p=>!part.includes(p));geoKeep();
+  }
+  const day=geo.quit;if(!day||geo.on||me?.uid!==who)return;
+  const{error,status:st}=await sb.rpc('bread_stop_sharing',{day});
+  if(error&&(!st||st===401||st===429||st>=500))return;
+  if(me?.uid===who&&geo.quit===day&&!geo.on){geo.quit=null;geoKeep()}
 }
 const time=v=>new Date(v).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:false});
 const geoCard=()=>`<div class="card geo${geo.on?' live':''}"><p><b>${T(geo.on?'geoOn':'geoOff')}</b></p><p class="soft">${geo.on?(geo.last?T('geoLast',{t:time(geo.last.at)})+' ':'')+T('geoOpen'):T('geoWhy')}</p>${geo.err?`<p class="bad">${T(geo.err)}</p>`:''}<button class="${geo.on?'':'main '}wide" data-do="${geo.on?'geoStop':'geoAsk'}">${T(geo.on?'geoEnd':'geoStart')}</button></div>`;
@@ -432,7 +443,7 @@ async function drawMap(){
 }
 const wipe=()=>{layer.clearLayers();pins={};stopPins={}};
 const panel=t=>{const p=$('mapinfo'),y=p.scrollTop;p.innerHTML=t;p.scrollTop=y};
-const fresh=x=>Date.now()-x.at<42e4;
+const fresh=x=>!x.stopped&&Date.now()-x.at<18e4; // a phone that shares sends at least once a minute
 function showLive(){
   const l=live.map(x=>({...x,name:data.drivers[x.driver]?.name||T('unknown')})).sort((a,b)=>b.at-a.at);
   if(drawn!=='live'){wipe();drawn='live'}
@@ -445,7 +456,7 @@ function showLive(){
   for(const id in pins)if(!l.some(x=>x.driver===id)){layer.removeLayer(pins[id]);delete pins[id]}
   const off=drivers().filter(([id,d])=>!d.admin&&!l.some(x=>x.driver===id)),c=conf(),n=l.filter(fresh).length;
   panel(`<header><div><h1>${T('navMap')}</h1><p class="soft small">${T('liveHelp')}</p></div><span class="count${n?' on':''}">${T('onRoad',{n:num(n)})}</span></header>
-  ${l.map(x=>{const d=data.days[iso()+'_'+x.driver],t=totals(d,c);return `<button class="row" data-track="${h(x.driver)}">${av(x.name)}<span><b>${bdi(x.name)}</b><span class="soft state${fresh(x)?' on':''}">${T(fresh(x)?'liveNow':'liveOld')} · ${time(x.at)}</span></span><span class="n"><b>${pl(Math.max(0,t.nLeft),'bag')}</b><span class="soft">${cash(t.money)}</span></span></button>`}).join('')||none('map','liveNone')}
+  ${l.map(x=>{const d=data.days[iso()+'_'+x.driver],t=totals(d,c);return `<button class="row" data-track="${h(x.driver)}">${av(x.name)}<span><b>${bdi(x.name)}</b><span class="soft state${fresh(x)?' on':''}">${T(x.stopped?'liveStop':fresh(x)?'liveNow':'liveOld')} · ${time(x.at)}</span></span><span class="n"><b>${pl(Math.max(0,t.nLeft),'bag')}</b><span class="soft">${cash(t.money)}</span></span></button>`}).join('')||none('map','liveNone')}
   ${off.length?`<h2>${T('notSharing')}</h2><p class="soft">${off.map(([,d])=>bdi(d.name)).join(T('comma'))}</p>`:''}`);
 }
 function showTrip(pts,km){
@@ -456,7 +467,7 @@ function showTrip(pts,km){
     wipe();drawn=key;
     if(pts.length){
       const line=pts.map(x=>[x.lat,x.lon]);L.polyline(line,{className:'edge',weight:9}).addTo(layer);L.polyline(line,{className:'route',weight:5}).addTo(layer);
-      const end=(p,c)=>L.marker([p.lat,p.lon],{icon:pin(h(time(p.at)),c)}).addTo(layer);end(pts[0],'end');if(pts.length>1){const z=pts.at(-1);end(z,trip.date===iso()&&fresh(z)?'now':'end')}
+      const end=(p,c)=>L.marker([p.lat,p.lon],{icon:pin(h(time(p.at)),c)}).addTo(layer);end(pts[0],'end');if(pts.length>1){const z=pts.at(-1);end(z,trip.date===iso()&&fresh({...z,stopped:live?.find(x=>x.driver===trip.driver)?.stopped})?'now':'end')}
       stops.forEach(({x,q},i)=>{if(q)stopPins[i]=L.marker([q.lat,q.lon],{icon:pin(num(i+1),'stop')}).bindPopup(`<b>${bdi(saleName(x))}</b><br>${what(x)}<br>${h(time(x.at))}`).addTo(layer)});
     }
   }

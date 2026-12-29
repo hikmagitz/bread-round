@@ -57,6 +57,7 @@ begin
 end$$;
 
 -- Last position of each driver on that day. Administrators only.
+drop function if exists public.bread_live(date);
 create or replace function public.bread_live(day date) returns table(driver uuid,at timestamptz,lat double precision,lon double precision)
 language plpgsql security definer set search_path='' as $$
 begin

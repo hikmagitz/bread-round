@@ -239,6 +239,7 @@ const WORDS={
   liveHelp:['Updated every 30 seconds. Tap a driver to see the route.','Mise à jour toutes les 30 secondes. Touchez un chauffeur pour voir son trajet.','Alle 30 Sekunden aktualisiert. Tippen Sie auf einen Fahrer, um die Strecke zu sehen.','تُحدَّث كل 30 ثانية. اضغط على سائق لرؤية مساره.'],
   liveNow:['Live','En direct','Live','مباشر'],
   liveOld:['Last seen','Vu','Zuletzt gesehen','آخر ظهور'],
+  liveStop:['Stopped sharing','Partage arrêté','Teilen beendet','أوقف المشاركة'],
   liveNone:['No driver has shared a position today.','Aucun chauffeur n’a partagé sa position aujourd’hui.','Heute hat noch kein Fahrer seinen Standort geteilt.','لم يشارك أي سائق موقعه اليوم.'],
   notSharing:['No position today','Pas de position aujourd’hui','Heute kein Standort','بلا موقع اليوم'],
   comma:[', ',', ',', ','، '],
