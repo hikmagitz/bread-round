@@ -49,6 +49,12 @@ begin
     ('demo-client-12','Kiosk am Markt','','','','Kleiner Markt, Saarlouis','DE','shop','',.88,0,49.3140,6.7520,4),
     ('demo-client-13','Le Four d’Or','','','','Grand-Rue, Longwy','FR','shop','',.9,0,49.5200,5.7600,4)) c(id,name,contact,phone,email,address,country,kind,note,price,start,lat,lon,d);
   update public.bread_people p set customer=a.customer,updated=now() from demo.accounts a where a.uid=p.uid and a.customer is not null;
+  -- A customer sees the profile of their driver.
+  insert into public.bread_profiles as f(person,phone,vehicle,about) values
+    ('d0000000-0000-4000-8000-000000000002','06 39 98 00 12','Renault Master blanc','Je passe le matin, avant 11 h.'),
+    ('d0000000-0000-4000-8000-000000000003','06 39 98 00 13','Peugeot Boxer bleu','Appelez-moi si votre rideau est fermé.'),
+    ('d0000000-0000-4000-8000-000000000004','06 39 98 00 14','Citroën Jumper gris','')
+    on conflict(person) do update set phone=excluded.phone,vehicle=excluded.vehicle,about=excluded.about,updated=now();
   insert into public.bread_days(date,driver,load)
     select today-n,a.uid,jsonb_build_object('400',180+(n+k)%3*30,'350',120+(n+k)%4*30,'300',60+(n+k)%2*30)
     from generate_series(0,89) n,(select uid,row_number() over(order by uid) k from demo.accounts where price is not null) a where extract(isodow from today-n)<7 or n=0;

@@ -64,12 +64,11 @@ Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
 try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:undefined})}catch{}
 try{delete Navigator.prototype.serviceWorker}catch{}
 
-/* ---- iPhone opens the calendar by itself when a sheet starts with a day. Give the first focus to the sheet instead. ---- */
-const modal=HTMLDialogElement.prototype.showModal;
-HTMLDialogElement.prototype.showModal=function(){
-  const day=this.querySelector('input,select,textarea,button')?.type==='date';this.toggleAttribute('autofocus',day);
-  modal.call(this);if(day&&document.activeElement?.type==='date')document.activeElement.blur();
-};
+/* ---- Links that leave the app open in the phone's browser. The app cancels this navigation itself and stays where it is. ---- */
+if(ios)document.addEventListener('click',e=>{
+  const a=e.target.closest?.('a[target=_blank]');if(!a||!/^https?:/.test(a.href)||a.origin===location.origin)return;
+  e.preventDefault();location.href=a.href;
+},true);
 
 /* ---- The screen stays on only while the way to a customer is shown ---- */
 let lit=false;
@@ -127,5 +126,5 @@ if(!ios)App.addListener('backButton',()=>{
 });
 
 /* ---- The office creates every account. The one-time office setup stays on the web version. ---- */
-document.head.append(Object.assign(document.createElement('style'),{textContent:'.login [data-door]{display:none!important}dialog:focus{outline:0}'}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:'.login [data-door]{display:none!important}'}));
 })();
