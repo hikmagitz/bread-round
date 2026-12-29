@@ -4,7 +4,7 @@
   addEventListener('error',e=>say('error '+e.message));addEventListener('unhandledrejection',e=>say('rejection '+(e.reason?.message||e.reason)));
   document.addEventListener('visibilitychange',e=>e.isTrusted&&say('hidden '+document.hidden));
   // A line every 30 seconds shows whether the page is still running, apart from the positions.
-  setInterval(()=>say('alive hidden='+document.hidden),30000);
+  setInterval(()=>say('alive hidden='+document.hidden+' phone dark='+matchMedia('(prefers-color-scheme:dark)').matches+' app='+document.documentElement.dataset.theme),30000);
   try{
     const $=s=>document.querySelector(s);
     if(await wait(()=>$('#d-login')||$('[data-do=geoAsk],[data-do=geoStop]'))===$('#d-login')&&$('#d-login')){

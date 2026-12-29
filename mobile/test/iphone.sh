@@ -13,4 +13,5 @@ for i in $(seq 60); do grep -q '"points"' out/points.log 2>/dev/null && break; s
 xcrun simctl io $D screenshot out/iphone-open.png
 xcrun simctl launch $D com.apple.Preferences; T0=$(($(date +%s)*1000)); sleep 5; xcrun simctl io $D screenshot out/iphone-other-app.png
 sleep $((MIN*60-5))
+xcrun simctl ui $D appearance dark; xcrun simctl launch $D $ID; sleep 35; xcrun simctl io $D screenshot out/iphone-dark.png
 node check.mjs out/points.log $T0 $MIN

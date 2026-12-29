@@ -16,5 +16,6 @@ adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p
 adb shell am start -a android.settings.SETTINGS; sleep 3
 adb shell dumpsys battery unplug; adb shell input keyevent KEYCODE_SLEEP; T0=$(($(date +%s)*1000))
 sleep $((MIN*60)); adb shell dumpsys power | grep -m1 mWakefulness
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; adb shell cmd uimode night yes; adb shell am start -n $ID/.MainActivity; sleep 35; adb exec-out screencap -p > out/android-dark.png
 adb logcat -d | grep -i 'capacitor\|amadrive' | tail -300 > out/android.log
 node check.mjs out/points.log $T0 $MIN
