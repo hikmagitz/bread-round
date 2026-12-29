@@ -1,0 +1,60 @@
+// Draws the App Store images from the real app, in French, with made-up names and numbers.
+// Usage: npm run -s web && node store/screens.mjs [output folder]. Never talks to the real database.
+import {createRequire} from 'node:module';import {readFileSync,mkdirSync} from 'node:fs';import {extname} from 'node:path';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT||'playwright');
+const out=process.argv[2]||'store/out',www=new URL('../www/',import.meta.url);mkdirSync(out,{recursive:true});
+if(readFileSync(new URL('config.js',www),'utf8').includes("key:'test'"))throw Error('www is a test build: run npm run -s web first');
+process.env.TZ='Europe/Paris';
+const iso=d=>new Date(+d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),T=new Date();T.setHours(11,41,0,0);
+const U=i=>`${String(i).repeat(8)}-${String(i).repeat(4)}-4${String(i).repeat(3)}-8${String(i).repeat(3)}-${String(i).repeat(12)}`;
+const P=[['Bureau','bureau',1],['Karim','karim'],['Lucas','lucas'],['Sofia','sofia'],['Yanis','yanis']].map(([name,login,a],i)=>({uid:U(i+1),name,login,admin:!!a,accountant:false,active:true,price:a?null:.55,updated:T.toISOString()}));
+const C=[['Épicerie du Marché','shop','12 rue du Marché, Metz','FR',.9,46.8],['Restaurant Le Cèdre','restaurant','4 place de la Gare, Thionville','FR',.85,0],['Primeur Bellevue','shop','27 avenue Bellevue, Nancy','FR',.9,112.5],['Snack Riviera','restaurant','8 rue des Lilas, Esch-sur-Alzette','LU',.95,0],['Alimentation Soleil','shop','31 Hauptstraße, Trèves','DE',.88,63.4],['Grill Oasis','restaurant','5 rue Haute, Arlon','BE',.9,18]]
+  .map(([name,kind,address,country,price,m],i)=>({id:'client-000'+i,name,kind,address,country,price,m,price_fixed:false,start:0,active:true,contact:'',phone:'',email:'',note:'',added_by:null,updated:T.toISOString()}));
+const day=n=>{const d=new Date(T);d.setDate(d.getDate()-n);return d},days=[],sales=[];
+for(let n=0;n<6;n++)for(let p=1;p<5;p++){
+  const date=iso(day(n)),k=n*3+p;days.push({date,driver:P[p].uid,load:{400:240+k%3*30,350:180+k%4*30,300:90+k%2*30},updated:T.toISOString()});
+  for(let s=0;s<(n?6:4);s++){const c=C[(s+p-1)%6],q={400:20+(k*7+s*10)%4*10,350:15+(k+s)%3*15,300:s%2?15:0},t=q[400]+q[350]+q[300],at=day(n);at.setHours(7+s,(k*13+s*17)%60);
+    sales.push({id:`sale-${n}-${p}-${s}`,date,driver:P[p].uid,name:c.name,customer:c.id,q,out:Math.ceil(t/15),back:(k+s)%4,paid:s%3===2?0:Math.round(t*c.price*100)/100,rate:c.price,base:.55,gone:false,at:at.toISOString(),updated:T.toISOString()})}
+}
+const month=P.slice(1).map((p,i)=>({driver:p.uid,days:21-i%2,loaded:10900-i*640,bags:10240-i*610,deliveries:126-i*7,customers:34-i*3,money:9133.6-i*548.3,paid:8720.4-i*530.1,km:2184-i*173,hours:149.5-i*6.25,cost:5632-i*335}));
+const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png'};
+// The phone's plugins are replaced by one that agrees and gives a position, so the app shows its phone wording.
+const phone=`const P=n=>new Proxy({},{get:(t,k)=>k==='addWatcher'?async(o,f)=>{setTimeout(()=>f({latitude:49.1193,longitude:6.1757,accuracy:5,speed:9,time:Date.now()}),50);return'w'}:k==='then'?undefined:async()=>({})});
+window.capacitorExports={SystemBars:P()};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',registerPlugin:P};`;
+const W=378,H=764; // the app's own screen inside the drawn phone, status bar not counted
+const b=await chromium.launch();
+async function app(p,go){
+  const x=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:3,locale:'fr-FR',timezoneId:'Europe/Paris',colorScheme:'light',hasTouch:true}),g=await x.newPage(),errs=[];
+  g.on('pageerror',e=>errs.push(e.message));await g.clock.install({time:T});
+  const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url'),exp=Math.floor(T/1000)+3600,user={id:p.uid,aud:'authenticated',role:'authenticated',email:'x@example.com',app_metadata:{},user_metadata:{},created_at:T.toISOString()};
+  await x.addInitScript(([s,me])=>{localStorage.setItem('bread-auth',s);localStorage.setItem('bread-me',me);localStorage.setItem('bread-lang','fr')},
+    [JSON.stringify({access_token:`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:p.uid,exp,role:'authenticated'})}.x`,token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r',user}),JSON.stringify({uid:p.uid,name:p.name,admin:p.admin,acc:false,price:p.price})]);
+  await x.route('**/*',r=>{
+    const u=new URL(r.request().url()),n=u.pathname.split('/').pop(),mine=l=>p.admin?l:l.filter(o=>o.driver===p.uid);
+    if(u.hostname==='app.test'){const f=n||'index.html';if(f==='capacitor.js')return r.fulfill({contentType:'text/javascript',body:phone});try{return r.fulfill({contentType:type[extname(f)]||'text/plain',body:readFileSync(new URL(f,www))})}catch{return r.fulfill({status:404,body:''})}}
+    const a={bread_people:p.admin?P:[p],bread_settings:[],bread_days:mine(days),bread_sales:mine(sales),bread_customers:C.map(({m,...c})=>c),bread_balances:C.map(c=>({customer:c.id,money:c.m,boxes:4+c.name.length%5})),bread_month:month,user}[n];
+    return r.fulfill({status:r.request().method()==='OPTIONS'||a!==undefined?200:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','content-type':'application/json'},body:a===undefined?'':JSON.stringify(u.searchParams.get('offset')>0?[]:a)});
+  });
+  await g.goto('https://app.test/index.html');await g.waitForSelector('nav button');await g.waitForTimeout(400);await g.clock.runFor(1000);await go(g);await g.waitForTimeout(700);await g.clock.runFor(1000);
+  if(errs.length)throw Error(errs.join());const s=await g.screenshot();await x.close();return s.toString('base64');
+}
+const tab=k=>g=>g.click(`nav [data-tab=${k}]`),K=P[1],font=f=>readFileSync(new URL(f,www)).toString('base64');
+const share=async g=>{await g.click('[data-do=geoAsk]');await g.click('#ok');await g.waitForTimeout(400);await g.clock.runFor(500);await g.waitForSelector('.geo.live')};
+const all=[
+ ['1-camion','Votre camion en un coup d’œil','Sachets, caisses et poids restants, à jour après chaque vente.',K,async()=>{}],
+ ['2-vente','Une vente en quelques secondes','Prix, stock et montant à payer se calculent tout seuls.',K,async g=>{await g.click('[data-do=sale]');await g.waitForTimeout(300);await g.fill('#f-name','Épicerie');await g.click('[data-hit]');await g.click('[data-step=b400][data-by="1"]');await g.click('[data-step=b400][data-by="1"]');await g.click('[data-step=b350][data-by="1"]');await g.evaluate(()=>{document.activeElement.blur();document.getElementById('sheet').scrollTop=0})}],
+ ['3-position','La position suit la tournée','Même téléphone verrouillé ou avec le GPS ouvert. Le chauffeur décide.',K,async g=>{await share(g);await g.evaluate(()=>{const c=document.querySelector('.geo');document.getElementById('scroll').scrollTop+=c.getBoundingClientRect().top-150})}],
+ ['4-clients','Chaque compte client est clair','Ce qu’il doit et les caisses qu’il a encore.',P[0],tab('shops')],
+ ['5-equipe','Toute l’équipe sur un écran','Camions sortis, ventes et encaissements du jour.',P[0],tab('days')],
+ ['6-mois','Le compte rendu du mois est prêt','Heures, kilomètres, livraisons et ventes par chauffeur.',P[0],async g=>{await tab('days')(g);await g.click('[data-do=month]')}]];
+const pg=await b.newPage({viewport:{width:440,height:956},deviceScaleFactor:3});
+await Promise.all(all.map(async a=>{a.push(await app(a[3],a[4]))}));
+for(const[n,t,s,,,img]of all){
+  await pg.setContent(`<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font('figtree.woff2')});font-weight:300 900}*{box-sizing:border-box;margin:0}body{width:440px;height:956px;overflow:hidden;background:linear-gradient(#1420a0,#1b2cc1 45%,#4b5cf0);color:#fff;font-family:F;text-align:center}
+  h1{font-size:37px;line-height:1.08;font-weight:800;letter-spacing:-.02em;padding:36px 26px 0;text-wrap:balance}p{font-size:18px;line-height:1.35;font-weight:500;padding:12px 34px 0;text-wrap:balance}
+  .ph{position:absolute;left:21px;top:204px;width:398px;height:826px;background:#0a0c1c;border-radius:54px;padding:10px}.in{border-radius:44px;overflow:hidden;background:#1b2cc1;height:806px}
+  .st{height:42px;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0 34px;font-weight:700;font-size:15px}.st i{width:25px;height:12px;border:1.5px solid #fff;border-radius:4px;padding:1.5px}.st i::after{content:'';display:block;height:100%;width:85%;background:#fff;border-radius:1.5px}img{display:block;width:378px}</style>
+  <h1>${t}</h1><p>${s}</p><div class="ph"><div class="in"><div class="st"><span>11:41</span><i></i></div><img src="data:image/png;base64,${img}"></div></div>`);
+  await pg.evaluate(()=>document.fonts.ready);await pg.screenshot({path:`${out}/${n}.jpg`,type:'jpeg',quality:94});
+}
+await b.close();console.log(all.length+' images in '+out);
