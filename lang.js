@@ -144,6 +144,7 @@ const WORDS={
   mN:['{n} m','{n} m','{n} m','{n} م'],
   kmN:['{n} km','{n} km','{n} km','{n} كم'],
   fixMap:['Fix the map','Corriger la carte','Karte korrigieren','تصحيح الخريطة'],
+  fullMap:['Full screen','Plein écran','Vollbild','ملء الشاشة'],showAll:['Show everything','Tout afficher','Alles anzeigen','إظهار الكل'],
   goThere:['Directions','Itinéraire','Route','الاتجاهات'],
   noPrice:['no price','sans prix','ohne Preis','بلا سعر'],
   shopPrice:['Price for this customer','Prix pour ce client','Preis für diesen Kunden','السعر لهذا الزبون'],
