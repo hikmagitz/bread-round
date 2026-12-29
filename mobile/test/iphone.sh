@@ -1,6 +1,6 @@
 #!/bin/bash
 # Needs a Mac. Runs the app in the iPhone simulator, puts another app in front, and checks that positions keep arriving.
-cd "$(dirname "$0")"; ID=io.github.hikmagitz.amadrive; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log
+cd "$(dirname "$0")"; ID=io.github.hikmagitz.amadrive; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log out/stop
 node server.mjs out/points.log > /dev/null & S=$!; trap 'kill $S' EXIT
 D=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;console.log(Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([,v])=>v).filter(x=>/^iPhone/.test(x.name)).pop().udid)')
 xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
@@ -14,4 +14,5 @@ xcrun simctl io $D screenshot out/iphone-open.png
 xcrun simctl launch $D com.apple.Preferences; T0=$(($(date +%s)*1000)); sleep 5; xcrun simctl io $D screenshot out/iphone-other-app.png
 sleep $((MIN*60-5))
 xcrun simctl ui $D appearance dark; xcrun simctl launch $D $ID; sleep 35; xcrun simctl io $D screenshot out/iphone-dark.png
+touch out/stop; for i in $(seq 60); do grep -q '"stopped"' out/points.log && break; sleep 1; done; sleep 90
 node check.mjs out/points.log $T0 $MIN

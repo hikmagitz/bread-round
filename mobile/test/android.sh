@@ -1,6 +1,6 @@
 #!/bin/bash
 # Needs a running emulator. Screen off, unplugged, another app in front, then the phone must keep sending.
-cd "$(dirname "$0")"; ID=io.github.hikmagitz.amadrive; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log
+cd "$(dirname "$0")"; ID=io.github.hikmagitz.amadrive; MIN=${MIN:-9}; mkdir -p out; rm -f out/points.log out/stop
 node server.mjs out/points.log > /dev/null & S=$!; trap 'kill $S' EXIT
 adb reverse tcp:8787 tcp:8787
 adb install -r ../android/app/build/outputs/apk/debug/app-debug.apk || exit 1
@@ -17,5 +17,7 @@ adb shell am start -a android.settings.SETTINGS; sleep 3
 adb shell dumpsys battery unplug; adb shell input keyevent KEYCODE_SLEEP; T0=$(($(date +%s)*1000))
 sleep $((MIN*60)); adb shell dumpsys power | grep -m1 mWakefulness
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; adb shell cmd uimode night yes; adb shell am start -n $ID/.MainActivity; sleep 35; adb exec-out screencap -p > out/android-dark.png
+touch out/stop; for i in $(seq 60); do grep -q '"stopped"' out/points.log && break; sleep 1; done; sleep 90
+if adb shell dumpsys activity services $ID | grep -q 'isForeground=true'; then echo "FAILED: the location service still runs after stop"; exit 1; fi
 adb logcat -d | grep -i 'capacitor\|amadrive' | tail -300 > out/android.log
 node check.mjs out/points.log $T0 $MIN
