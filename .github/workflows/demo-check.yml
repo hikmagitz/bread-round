@@ -1,0 +1,17 @@
+# Is the demo database for the store reviewers ready? Asks as a visitor, with the public key only. Push to the branch demo-check to run it.
+name: Demo database check
+on: {push: {branches: [demo-check]}}
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: {U: 'https://ncydzocfjsgmdtaccbny.supabase.co', K: 'sb_publishable_dcCP5DkKvuESV7RbUb4C7A_XqbwPMK7'}
+        run: |
+          # A table that exists but refuses visitors answers 42501. A missing one answers PGRST205.
+          for t in bread_people bread_customers bread_sales bread_orders bread_now; do echo "$t $(curl -s "$U/rest/v1/$t?select=*&limit=1" -H "apikey: $K")"; done
+          echo "live $(curl -s "$U/rest/v1/rpc/bread_live" -H "apikey: $K" -H 'content-type: application/json' -d '{"day":"2026-12-29"}')"
+          # The function answers "Only the office can manage accounts." itself. Without it: 404. With the JWT check on: 401.
+          echo "function $(curl -s -w ' %{http_code}' "$U/functions/v1/bread-admin" -H "apikey: $K" -H 'content-type: application/json' -d '{"action":"add"}')"
+          echo "sign-in $(curl -s -w ' %{http_code}' "$U/auth/v1/settings" -H "apikey: $K" | cut -c1-200)"
