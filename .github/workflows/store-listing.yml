@@ -21,3 +21,4 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           DEMO_DRIVER: ${{ secrets.DEMO_DRIVER }}
           DEMO_OFFICE: ${{ secrets.DEMO_OFFICE }}
+          DEMO_CLIENT: ${{ secrets.DEMO_CLIENT }}

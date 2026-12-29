@@ -47,9 +47,9 @@ if(process.argv[2]==='fill'){
     const v=Object.fromEntries(Object.keys(a.attributes).filter(k=>a.attributes[k]===null).map(k=>[k,k==='sharedLocation'?true:none.test(k)?'NONE':no.test(k)?false:undefined]).filter(x=>x[1]!==undefined));
     if(Object.keys(v).length)await set('ageRatingDeclarations',a.id,v);return Object.keys(v).length+' answers'});
   await step('review notes',async()=>{
-    const old=(await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`).catch(()=>({}))).data,{DEMO_DRIVER:d,DEMO_OFFICE:o}=process.env;
+    const old=(await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`).catch(()=>({}))).data,{DEMO_DRIVER:d,DEMO_OFFICE:o,DEMO_CLIENT:c}=process.env;
     if(old&&!d)return 'left as they are: the publisher completes them by hand';
-    const a={notes:L.notes.join('\n').replace('{{OFFICE}}',o?`Administrator account: demo.bureau / ${o}`:'The administrator account is demo.bureau.'),demoAccountRequired:true,demoAccountName:'demo.chauffeur',...(d&&{demoAccountPassword:d})};
+    const a={notes:L.notes.join('\n').replace('{{OFFICE}}',o&&c?`Administrator account: demo.bureau / ${o} Customer account: demo.client / ${c}`:'The administrator account is demo.bureau and the customer account is demo.client.'),demoAccountRequired:true,demoAccountName:'demo.chauffeur',...(d&&{demoAccountPassword:d})};
     old?await set('appStoreReviewDetails',old.id,a):await api('POST','/v1/appStoreReviewDetails',{data:{type:'appStoreReviewDetails',attributes:a,relationships:{appStoreVersion:{data:{type:'appStoreVersions',id:version.id}}}}});return d&&o?'with both passwords':'passwords missing'});
   if(process.argv[3]!=='texts')await step('images',async()=>{
     const dir=new URL('out/',import.meta.url),files=readdirSync(dir).filter(f=>f.endsWith('.jpg')).sort();

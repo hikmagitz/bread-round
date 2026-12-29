@@ -14,6 +14,13 @@
       say('door');await new Promise(r=>setTimeout(r,10000)); // time for a screenshot
       $('#d-login').value='test';$('#d-pass').value='test-test';$('#door .go').click();
     }
+    const rest=t=>new Promise(r=>setTimeout(r,t)),tabTo=async k=>{$(`nav [data-tab=${k}]`).click();await rest(1500)};
+    // A customer: orders and the time left, the month, and never a question about the position.
+    if((await wait(()=>$('[data-do=corder],[data-do=geoAsk],[data-do=geoStop]'))).dataset.do==='corder'){
+      say('client home eta='+$('.track .eta')?.textContent+' tabs='+document.querySelectorAll('nav button').length+' position='+!!$('.geo'));await rest(9000);
+      await tabTo('days');say('client month '+!!$('.bars'));await rest(9000);
+      await tabTo('today');$('[data-do=corder]').click();await rest(1000);say('client order '+!!$('#sheet #f-date'));return;
+    }
     const go=await wait(()=>$('[data-do=geoAsk],[data-do=geoStop]'));
     if(go.dataset.do==='geoAsk'){go.click();(await wait(()=>$('#sheet #ok'))).click()}
     // The phone's own network layer must carry reads, writes and error answers exactly as a browser does.
@@ -27,9 +34,9 @@
     // Open the way to the customer, look at the map, then go back. The way goes on behind the scenes.
     (await wait(()=>$('[data-go]'))).click();
     await wait(()=>$('#goinfo .eta'));await wait(()=>[...document.querySelectorAll('#gomap .leaflet-tile')].filter(i=>i.naturalWidth).length>3).then(()=>say('map tiles shown'),()=>say('no map tiles'));
-    say('route '+$('#goinfo .eta').textContent);const rest=t=>new Promise(r=>setTimeout(r,t));await rest(12000);
+    say('route '+$('#goinfo .eta').textContent);await rest(12000);
     // The map on the whole screen, and back.
-    $('#pill').click();await rest(1500);const m=$('#gomap').getBoundingClientRect(),e=$('#turn').getBoundingClientRect();say('full map='+Math.round(m.top)+'-'+Math.round(m.bottom)+' of '+innerHeight+' turn='+Math.round(e.top)+' bars='+($('nav').offsetHeight+$('#top').offsetHeight));await rest(10000);
-    $('#pill').click();await rest(500);say('bars back='+($('nav').offsetHeight>0));$('[data-do=goback]').click();await rest(800);$('#scroll').scrollTop=220;await rest(500);say('scrolled');await rest(10000);
+    $('#grip').click();await rest(1500);const m=$('#gomap').getBoundingClientRect(),e=$('#turn').getBoundingClientRect();say('full map='+Math.round(m.top)+'-'+Math.round(m.bottom)+' of '+innerHeight+' turn='+Math.round(e.top)+' grip='+Math.round($('#grip').getBoundingClientRect().top)+' peek='+Math.round($('#peek').getBoundingClientRect().bottom)+' bars='+($('nav').offsetHeight+$('#top').offsetHeight));await rest(10000);
+    $('#grip').click();await rest(700);say('bars back='+($('nav').offsetHeight>0));$('[data-do=goback]').click();await rest(800);$('#scroll').scrollTop=220;await rest(500);say('scrolled');await rest(9000);await tabTo('map');say('own map pins='+document.querySelectorAll('#map .pin').length);await rest(9000);await tabTo('days');say('figures '+!!$('.bars'));await rest(9000);await tabTo('today');
   }catch(e){say('failed '+e.message+' '+document.body.innerText.slice(0,300))}
 })();
