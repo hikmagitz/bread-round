@@ -2,6 +2,7 @@ name: Phone app tests
 on:
   workflow_dispatch:
   push:
+    branches: [mobile-app]
     paths: ['mobile/**','index.html','lang.js','.github/workflows/mobile-test.yml']
 permissions: {contents: read}
 defaults: {run: {working-directory: mobile}}
