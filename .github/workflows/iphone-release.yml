@@ -9,13 +9,18 @@ permissions: {contents: read}
 defaults: {run: {working-directory: mobile}}
 jobs:
   send:
-    runs-on: macos-26
+    # Intel Macs have been free when the Apple silicon ones had a long queue.
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: {node-version: 24}
       - run: npm ci && npm run sync
+      # Apple accepts only apps built with Xcode 26 or later.
+      - run: |
+          x=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1); sudo xcode-select -s "$x"; xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
       - name: Build
         run: |
           version=$(node -p 'require("./package.json").version'); build=$GITHUB_RUN_NUMBER
