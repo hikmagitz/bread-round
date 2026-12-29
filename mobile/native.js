@@ -71,7 +71,20 @@ setInterval(()=>{const on=!document.hidden&&!!document.getElementById('gomap');i
 /* ---- OpenStreetMap asks every app to say who it is. A web page inside an app cannot, so these requests go through the phone. ---- */
 const ID={'User-Agent':'AMAdrive/1.0 (+https://hikmagitz.github.io/bread-round/)',Referer:'https://hikmagitz.github.io/bread-round/'};
 const get=(url,more)=>Http.get({url,headers:ID,connectTimeout:12000,readTimeout:12000,...more}),web=window.fetch;
+/* ---- Reviewers at Apple and Google sign in with a demo.… name. Those accounts live in a separate database with made-up data,
+   so nobody outside the company sees a real customer. The choice is made at sign-in and kept until the next one. Both values are public. ---- */
+const DEMO={url:'https://ncydzocfjsgmdtaccbny.supabase.co',key:'sb_publishable_dcCP5DkKvuESV7RbUb4C7A_XqbwPMK7'};
+let demo=false;try{demo=localStorage.getItem('bread-demo')==='1'}catch{}
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='door')return;
+  demo=/^demo\./i.test(document.getElementById('d-login').value.trim());
+  try{demo?localStorage.setItem('bread-demo','1'):localStorage.removeItem('bread-demo')}catch{}
+},true);
 window.fetch=function(u,o){
+  if(demo&&String(u?.url||u).startsWith(BREAD.url+'/')){
+    const h=new Headers(o?.headers||u.headers);h.set('apikey',DEMO.key);if(h.get('authorization')==='Bearer '+BREAD.key)h.set('authorization','Bearer '+DEMO.key);
+    return web.call(window,DEMO.url+String(u?.url||u).slice(BREAD.url.length),{...o,headers:h});
+  }
   let host='';try{host=new URL(u?.url||u,location.href).hostname}catch{}
   if(!/(^|\.)openstreetmap\.(org|de)$/.test(host))return web.call(window,u,o);
   return get(String(u?.url||u)).then(r=>new Response(typeof r.data==='string'?r.data:JSON.stringify(r.data),{status:r.status}));
