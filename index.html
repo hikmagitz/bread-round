@@ -575,7 +575,7 @@ document.addEventListener('touchstart',e=>{const p=e.target.closest('#mapinfo,#g
 document.addEventListener('touchmove',e=>{if(!pull?.touch)return;const y=e.touches[0].clientY,dy=y-pull.y;if(pull.wait){if(Math.abs(dy)<8&&Math.abs(e.touches[0].clientX-pull.x)<8)return;if(dy<Math.abs(e.touches[0].clientX-pull.x)){pull=null;return}pull.wait=false}if(e.cancelable)e.preventDefault();pullMove(y)},{passive:false});
 for(const k of['touchend','touchcancel'])document.addEventListener(k,()=>{if(pull?.touch){if(pull.wait)pull=null;else pullEnd()}});
 const mapPage=()=>`<div class="mapbox"><div class="mapwrap"><div id="map" class="lmap" dir="ltr" data-k="${lang}"></div><button class="fit" data-do="fit" aria-label="${T('fitMap')}" title="${T('fitMap')}">${ICON.fit}</button><button id="pill" data-do="full"></button></div><div class="drawer">${GRIP()}<div id="mapinfo"><p class="soft">${T('opening')}</p></div></div></div>`;
-const OSM='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const OSM='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 /* A marker slides to its next place instead of jumping. */
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 function glide(m,lat,lon,ms){
@@ -593,7 +593,7 @@ async function openGo(){
   if(tab!=='go'||$('gomap')!==box||!nav)return;
   if(gmap)gmap.remove();truck=wayLine=null;nav.drawn=false;
   const c=data.customers[data.orders[nav.id].customer],p=spot||geo.last||c;
-  gmap=L.map(box,{zoomControl:false}).setView([p.lat,p.lon],16);gmap.attributionControl.setPosition('bottomleft').setPrefix('').addAttribution(`<a href="https://routing.openstreetmap.de/about.html">OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">${T('fixMap')}</a>`);L.tileLayer(TILES,{maxZoom:19,attribution:OSM}).addTo(gmap);
+  gmap=L.map(box,{zoomControl:false}).setView([p.lat,p.lon],16);gmap.attributionControl.setPosition('bottomleft').setPrefix('').addAttribution(`<a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">${T('fixMap')}</a>`);L.tileLayer(TILES,{maxZoom:19,attribution:OSM}).addTo(gmap);
   L.marker([c.lat,c.lon],{icon:pin(`${ICON.people}${bdi(c.name)}`,'stop')}).addTo(gmap);
   gmap.on('dragstart',()=>{follow=false;$('gofit').innerHTML=ICON.aim});
   const own=gmap;new ResizeObserver(()=>{if(gmap===own&&box.isConnected)own.invalidateSize({animate:false})}).observe(box);
@@ -627,7 +627,7 @@ async function drawMap(){
   if(map)map.remove();
   map=L.map(box,{zoomControl:false}).setView([49.2,6.6],6);
   L.control.zoom({position:'topright',zoomInTitle:T('plus'),zoomOutTitle:T('less')}).addTo(map);map.attributionControl.setPosition('topleft').setPrefix('');
-  L.tileLayer(TILES,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  L.tileLayer(TILES,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
   layer=L.featureGroup().addTo(map);pins={};drawn='';openPin='';map.on('click',()=>{if(openPin){openPin='';if(!trip&&drawn==='live')showLive();if(drawn==='mine')showMine()}});const own=map;new ResizeObserver(()=>{if(map===own&&box.isConnected)own.invalidateSize({animate:false})}).observe(box);
   if(!trip&&live){showLive();fitMap()} // the last positions first, then the new ones
   fillMap(true);
