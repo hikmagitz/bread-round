@@ -21,5 +21,12 @@
     const w=await db.from('bread_days').upsert({date:'2026-01-02',note:'été + 10 %'}),r=await db.from('bread_days').select('*').gte('updated','2026-01-02T03:04:05.000Z').order('date'),f=await db.functions.invoke('echo',{body:{a:1}});
     say('network write='+(w.error?.message||w.status)+' read='+(r.error?.message||JSON.stringify(r.data))+' refusal='+(await f.error?.context.json())?.error);
     await wait(()=>$('.geo.live'));say('sharing on '+Capacitor.getPlatform());
+    // One real question to each OpenStreetMap service: do they accept the app?
+    for(const u of['https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Saarbr%C3%BCcken','https://routing.openstreetmap.de/routed-car/route/v1/driving/6.99000,49.23000;7.00000,49.24000?overview=false'])
+      await fetch(u).then(async r=>say('service '+r.status+' '+(await r.text()).slice(0,60)),e=>say('service failed '+e.message));
+    // Open the way to the customer, look at the map, then go back. The way goes on behind the scenes.
+    (await wait(()=>$('[data-go]'))).click();
+    await wait(()=>$('#goinfo .eta'));await wait(()=>[...document.querySelectorAll('#gomap .leaflet-tile')].filter(i=>i.naturalWidth).length>3).then(()=>say('map tiles shown'),()=>say('no map tiles'));
+    say('route '+$('#goinfo .eta').textContent);await new Promise(r=>setTimeout(r,12000));$('[data-do=goback]').click();
   }catch(e){say('failed '+e.message+' '+document.body.innerText.slice(0,300))}
 })();

@@ -4,6 +4,13 @@ const uid='11111111-1111-4111-8111-111111111111',out=process.argv[2]||'points.lo
 const user={id:uid,aud:'authenticated',role:'authenticated',email:'test@bread-round.hikmagitz.github.io',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
 // The sign-in lasts two minutes, so the test also proves that it is renewed in the background.
 const session=()=>{const exp=Math.floor(Date.now()/1000)+120;return{access_token:`${b({alg:'HS256',typ:'JWT'})}.${b({sub:uid,exp,role:'authenticated'})}.x`,token_type:'bearer',expires_in:120,expires_at:exp,refresh_token:'r'+exp,user}};
+const shop={id:'client-0001',name:'Test shop',address:'1 Test street',country:'DE',lat:49.35,lon:7.15,active:true,start:0,price:.9,contact:'',phone:'',email:'',kind:'shop',note:''};
+const enc=v=>{let n=v<0?~(v<<1):v<<1,t='';while(n>=32){t+=String.fromCharCode((32|n&31)+63);n>>=5}return t+String.fromCharCode(n+63)};
+function road([a,b]){
+  const n=50,m=Math.hypot((b[0]-a[0])*72600,(b[1]-a[1])*110540),fix=(v)=>Math.round(v*1e5);let t='',y=0,x=0;
+  for(let i=0;i<=n;i++){const v=fix(a[1]+(b[1]-a[1])*i/n),w=fix(a[0]+(b[0]-a[0])*i/n);t+=enc(v-y)+enc(w-x);y=v;x=w}
+  return{code:'Ok',routes:[{geometry:t,duration:m/12,distance:m,legs:[{annotation:{duration:Array(n).fill(m/12/n),distance:Array(n).fill(m/n)},steps:[{distance:m*.4,name:'Test road',maneuver:{type:'depart'}},{distance:m*.6,name:'Second road',maneuver:{type:'turn',modifier:'right'}},{distance:0,name:'',maneuver:{type:'arrive'}}]}]}]};
+}
 http.createServer((q,r)=>{
   let s='';q.on('data',d=>s+=d);q.on('end',()=>{
     const u=new URL(q.url,'http://x'),say=(o,c=200)=>{r.writeHead(c,{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':q.headers['access-control-request-headers']||'*','access-control-allow-methods':'*'});r.end(o===null?'':JSON.stringify(o))};
@@ -13,8 +20,15 @@ http.createServer((q,r)=>{
     if(u.pathname==='/auth/v1/token'){line({auth:u.search});return say(session())}
     if(u.pathname==='/auth/v1/user')return say(user);
     if(u.pathname==='/rest/v1/rpc/bread_send_points'){line({points:JSON.parse(s).points});return say(null,204)}
+    if(u.pathname==='/rest/v1/rpc/bread_send_now'){const b=JSON.parse(s);line({spot:b.at,left:b.left_m,lat:b.lat});return say(null,204)}
+    if(u.pathname==='/rest/v1/rpc/bread_order_go'){line({going:JSON.parse(s).order_id});return say(null,204)}
     if(u.pathname==='/rest/v1/rpc/bread_stop_sharing'){line({told:'stop'});return say(null,204)}
     if(u.pathname==='/rest/v1/bread_people')return say([{uid,name:'Test driver',login:'test',admin:false,acc:false,accountant:false,active:true,updated:'2026-01-01T00:00:00Z'}]);
+    // One order, and a made-up straight road to it, so that the real routing service is not used for a whole test.
+    if(q.method==='GET'&&u.pathname==='/rest/v1/bread_settings')return say([{id:'main',box_kg:1.5,per:{400:10,350:15,300:15,router:`http://${q.headers.host}/route/`}}]);
+    if(q.method==='GET'&&u.pathname==='/rest/v1/bread_customers')return say([{...shop,updated:'2026-01-01T00:00:00Z'}]);
+    if(q.method==='GET'&&u.pathname==='/rest/v1/bread_orders')return say([{id:'order-0001',date:new Date().toISOString().slice(0,10),driver:uid,customer:shop.id,q:{400:20},note:'',state:'new',made_by:uid,updated:'2026-01-01T00:00:00Z'}]);
+    if(u.pathname.startsWith('/route/'))return say(road(decodeURIComponent(u.pathname.slice(7)).split(';').map(p=>p.split(',').map(Number))));
     if(u.pathname==='/functions/v1/echo')return say({error:'nope'},400);
     if(q.method!=='GET'&&u.pathname==='/rest/v1/bread_days')line({write:q.method,url:q.url,prefer:q.headers.prefer,type:q.headers['content-type'],body:s});
     if(u.searchParams.has('updated'))line({read:q.url});

@@ -3,6 +3,13 @@
   "appName": "AMAdrive",
   "webDir": "www",
   "backgroundColor": "#1b2cc1",
-  "android": { "useLegacyBridge": true },
-  "plugins": { "CapacitorHttp": { "enabled": true } }
+  "android": {
+    "useLegacyBridge": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  },
+  "appendUserAgent": "AMAdrive/1.0"
 }

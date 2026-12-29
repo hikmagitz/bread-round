@@ -9,7 +9,7 @@ xcrun simctl privacy $D grant location $ID
 xcrun simctl location $D start --speed=12 --interval=2 49.2300,6.9900 49.2900,7.0600 49.3500,7.1500
 xcrun simctl launch $D $ID
 for i in $(seq 60); do grep -q '"door"' out/points.log 2>/dev/null && break; sleep 1; done; sleep 2; xcrun simctl io $D screenshot out/iphone-door.png
-for i in $(seq 60); do grep -q '"points"' out/points.log 2>/dev/null && break; sleep 2; done
+for i in $(seq 60); do grep -q 'map tiles\|route ' out/points.log 2>/dev/null && break; sleep 2; done; sleep 3
 xcrun simctl io $D screenshot out/iphone-open.png
 xcrun simctl launch $D com.apple.Preferences; T0=$(($(date +%s)*1000)); sleep 5; xcrun simctl io $D screenshot out/iphone-other-app.png
 sleep $((MIN*60-245)); xcrun simctl location $D set 49.3500,7.1500; sleep 240 # parked for the last four minutes

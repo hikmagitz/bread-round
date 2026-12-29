@@ -4,7 +4,7 @@
 const C=window.Capacitor;
 if(!C?.isNativePlatform())return;
 const ios=C.getPlatform()==='ios';
-const plug=n=>C.registerPlugin(n),Geo=plug('BackgroundGeolocation'),App=plug('App'),Files=plug('Filesystem'),Share=plug('Share'),Notice=plug('Notice');
+const plug=n=>C.registerPlugin(n),Geo=plug('BackgroundGeolocation'),App=plug('App'),Files=plug('Filesystem'),Share=plug('Share'),Notice=plug('Notice'),Screen=plug('KeepAwake'),Http=plug('CapacitorHttp');
 
 /* ---- Words that differ from the web version ---- */
 Object.assign(WORDS,{
@@ -20,8 +20,9 @@ const drop=i=>i&&Geo.removeWatcher({id:i}).catch(()=>{});
 const awake=on=>{if(!ios)Notice.awake({on}).catch(()=>{})};
 function halt(){run++;seen=null;drop(id);id=null;awake(false)}
 function got(p,bg){
-  const now=Date.now();if(!ok||now-given<5000)return;given=now;
-  ok({coords:{latitude:p.latitude,longitude:p.longitude,accuracy:p.accuracy??999},timestamp:p.time});
+  // Every second on the screen, for the way to a customer. Every 5 seconds behind it, to spare the battery.
+  const now=Date.now();if(!ok||now-given<(document.hidden?4800:900))return;given=now;
+  ok({coords:{latitude:p.latitude,longitude:p.longitude,accuracy:p.accuracy??999,speed:p.speed??null,heading:p.bearing??null},timestamp:p.time});
   // In the background the phone slows down the app's own timers, so each position also gives the app its turn to send.
   if(bg&&document.hidden&&now-sent>30000){sent=now;document.dispatchEvent(new Event('visibilitychange'))}
 }
@@ -59,9 +60,29 @@ Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
   clearWatch(){ok=bad=null;clearTimeout(off);off=setTimeout(()=>{off=0;halt()},300)},
   getCurrentPosition(a,b){b?.({code:2})}
 }});
-// The screen no longer has to stay on, and the app's files are already on the phone.
+// Sharing does not need the screen to stay on, and the app's files are already on the phone.
 try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:undefined})}catch{}
 try{delete Navigator.prototype.serviceWorker}catch{}
+
+/* ---- The screen stays on only while the way to a customer is shown ---- */
+let lit=false;
+setInterval(()=>{const on=!document.hidden&&!!document.getElementById('gomap');if(on!==lit){lit=on;(on?Screen.keepAwake():Screen.allowSleep()).catch(()=>{})}},2000);
+
+/* ---- OpenStreetMap asks every app to say who it is. A web page inside an app cannot, so these requests go through the phone. ---- */
+const ID={'User-Agent':'AMAdrive/1.0 (+https://hikmagitz.github.io/bread-round/)',Referer:'https://hikmagitz.github.io/bread-round/'};
+const get=(url,more)=>Http.get({url,headers:ID,connectTimeout:12000,readTimeout:12000,...more}),web=window.fetch;
+window.fetch=function(u,o){
+  let host='';try{host=new URL(u?.url||u,location.href).hostname}catch{}
+  if(!/(^|\.)openstreetmap\.(org|de)$/.test(host))return web.call(window,u,o);
+  return get(String(u?.url||u)).then(r=>new Response(typeof r.data==='string'?r.data:JSON.stringify(r.data),{status:r.status}));
+};
+// Map pictures: Android sends the name with each one by itself (see appendUserAgent in capacitor.config.json).
+let lib;
+if(ios)Object.defineProperty(window,'L',{configurable:true,get:()=>lib,set(v){lib=v;v.TileLayer.include({createTile(at,done){
+  const img=document.createElement('img');img.alt='';img.onload=()=>done(null,img);img.onerror=()=>done(Error('tile'),img);
+  get(this.getTileUrl(at),{responseType:'blob'}).then(r=>{if(r.status!==200)throw Error(r.status);img.src='data:image/png;base64,'+r.data}).catch(e=>done(e,img));
+  return img;
+}})}});
 
 // The top of every screen is blue, so the clock and battery are white.
 capacitorExports.SystemBars.setStyle({style:'DARK',bar:'StatusBar'}).catch(()=>{});

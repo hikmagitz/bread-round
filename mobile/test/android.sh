@@ -10,7 +10,7 @@ adb shell settings put secure location_mode 3
 ( i=0; while kill -0 $S 2>/dev/null; do adb emu geo fix $(awk -v i=$i 'BEGIN{printf "%.5f %.5f",6.99+i*.0008,49.23+i*.0005}') >/dev/null; [ -e out/still ] || i=$((i+1)); sleep 5; done ) &
 adb shell am start -n $ID/.MainActivity
 for i in $(seq 60); do grep -q '"door"' out/points.log 2>/dev/null && break; sleep 1; done; sleep 2; adb exec-out screencap -p > out/android-door.png; sleep 5; adb exec-out screencap -p > out/android-door-later.png
-for i in $(seq 60); do grep -q '"points"' out/points.log 2>/dev/null && break; sleep 2; done
+for i in $(seq 60); do grep -q 'map tiles\|route ' out/points.log 2>/dev/null && break; sleep 2; done; sleep 3
 adb exec-out screencap -p > out/android-open.png
 adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > out/android-notice.png; adb shell cmd statusbar collapse
 adb shell am start -a android.settings.SETTINGS; sleep 3
