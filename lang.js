@@ -106,6 +106,7 @@ const WORDS={
   driverPriceHelp:['Counted on the bags sold. A new price counts for the next sales only.','Compté sur les sachets vendus. Un nouveau prix ne compte que pour les prochaines ventes.','Wird für die verkauften Beutel berechnet. Ein neuer Preis gilt nur für die nächsten Verkäufe.','يُحسب على الأكياس المباعة. السعر الجديد يسري على المبيعات القادمة فقط.'],
   toCompany:['To pay to the company','À payer à l’entreprise','An die Firma zu zahlen','المستحق للشركة'],
   priceAsk:['Enter the price for this customer. It is kept for next time.','Saisissez le prix pour ce client. Il sera gardé pour la prochaine fois.','Geben Sie den Preis für diesen Kunden ein. Er wird für das nächste Mal gespeichert.','أدخل السعر لهذا الزبون. سيُحفظ للمرة القادمة.'],
+  goThere:['Directions','Itinéraire','Route','الاتجاهات'],
   noPrice:['no price','sans prix','ohne Preis','بلا سعر'],
   shopPrice:['Price for this customer','Prix pour ce client','Preis für diesen Kunden','السعر لهذا الزبون'],
   shopPriceHelp:['Price of one bag. Leave empty to let the driver enter it at the sale.','Prix d’un sachet. Laissez vide pour que le chauffeur le saisisse à la vente.','Preis eines Beutels. Leer lassen, damit der Fahrer ihn beim Verkauf eingibt.','سعر الكيس الواحد. اتركه فارغًا ليُدخله السائق عند البيع.'],
