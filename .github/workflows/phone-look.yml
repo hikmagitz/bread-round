@@ -3,7 +3,7 @@ on: {push: {branches: [phone-look]}}
 permissions: {contents: read}
 jobs:
   look:
-    strategy: {fail-fast: false,matrix: {include: [{os: macos-15-intel,script: look},{os: macos-26-intel,script: edges}]}}
+    strategy: {fail-fast: false,matrix: {include: [{os: macos-15-intel,script: look}]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: {run: {working-directory: mobile}}

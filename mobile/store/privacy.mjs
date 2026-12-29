@@ -51,17 +51,26 @@ ar:{n:'العربية',t:'الخصوصية',i:'يُستخدم AMAdrive لمتا�
 c:['المساعدة والاتصال',b=>`<p>نسيت كلمة المرور، أو لا يظهر الموقع، أو لديك سؤال آخر: اكتب إلى ${v('email',b[2])}.</p>`]}};
 const run=(x,k)=>typeof x==='function'?x(B[k]):x;
 writeFileSync(new URL('../../privacy.html',import.meta.url),`<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMAdrive : confidentialité</title><link rel="icon" href="icon.svg">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AMAdrive : confidentialité</title><link rel="icon" href="icon.svg">
 <style>@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900}@font-face{font-family:Readex;src:url(readex-arabic.woff2) format("woff2");font-weight:160 700;unicode-range:U+60C,U+61B,U+61F,U+621-63A,U+640-656,U+660-671}
-:root{color-scheme:light dark}body{margin:0;background:light-dark(#f5f4f1,#0a0c1c);color:light-dark(#12142b,#f4f4fb);font:17px/1.6 Figtree,Readex,system-ui,sans-serif}
+:root{color-scheme:light dark}html{background:#111a5c}body{margin:0;background:light-dark(#f5f4f1,#0a0c1c);color:light-dark(#12142b,#f4f4fb);font:17px/1.6 Figtree,Readex,system-ui,sans-serif}
 header{background:#111a5c;color:#fff;padding:22px 0}header>div,section{max-width:680px;margin:0 auto;padding-inline:18px}header p{margin:0;font-size:26px;font-weight:800}header b{color:#f0bc4e}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a{color:#fff;background:#ffffff26;border-radius:12px;padding:9px 14px;text-decoration:none;font-weight:700}
+#back{position:sticky;top:0;z-index:1;background:#111a5c;padding-top:env(safe-area-inset-top)}.home #back{padding-top:calc(14px + env(safe-area-inset-top))}#back a{display:flex;align-items:center;gap:8px;max-width:680px;min-height:56px;margin:0 auto;padding-inline:18px;color:#fff;font-weight:700;text-decoration:none}#back svg{width:24px;height:24px;fill:none;stroke:#f0bc4e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}[dir=rtl] svg{transform:scaleX(-1)}#back+header{padding-top:6px}section{scroll-margin-top:calc(56px + env(safe-area-inset-top))}
 section{padding-block:30px;border-bottom:1px solid light-dark(#dcd9d1,#2b3056)}section:last-child{border:0}h1{font-size:30px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;line-height:1.3;margin:26px 0 6px}p,ul{margin:0 0 10px}ul{padding-inline-start:22px}li{margin-bottom:5px}address{font-style:normal}a{color:light-dark(#111a5c,#9eabff)}time{color:light-dark(#5b5e75,#b1b6d3)}mark{background:#f0bc4e;color:#12142b;padding:1px 5px;border-radius:5px}</style></head><body>
+<div id="back"><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Retour à AMAdrive</span></a></div>
 <header><div><p>AMA<b>drive</b></p><nav>${Object.entries(L).map(([k,l])=>`<a href="#${k}" lang="${k}">${l.n}</a>`).join('')}</nav></div></header>
 ${Object.entries(L).map(([k,l])=>`<section id="${k}" lang="${k}"${k==='ar'?' dir="rtl"':''}><h1>${l.t}</h1><time datetime="2026-12-29">${day(k)}</time><p>${l.i.replace('{NAME}',()=>v('company',B[k][0]))}</p>
 ${l.s.map(([t,x])=>`<h2>${t}</h2>${run(x,k)}`).join('\n')}
 <h2 id="${k==='fr'?'contact':'contact-'+k}">${l.c[0]}</h2>${run(l.c[1],k)}</section>`).join('\n')}
-</body></html>
+<script>
+// The way back speaks the language chosen in the app, and the page opens on that language.
+let l;try{l=localStorage.getItem('bread-lang')}catch{}
+const w={fr:'Retour à AMAdrive',en:'Back to AMAdrive',de:'Zurück zu AMAdrive',ar:'العودة إلى AMAdrive'},b=document.getElementById('back');
+l=w[l]?l:(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>w[x])||'en';
+if(navigator.standalone===true)document.documentElement.classList.add('home');
+b.lang=l;b.dir=l==='ar'?'rtl':'ltr';b.querySelector('span').textContent=w[l];if(!location.hash&&l!=='fr')document.getElementById(l).scrollIntoView();
+</script></body></html>
 `);
 const blank=Object.keys(FILL).filter(k=>!FILL[k]);
 console.log(blank.length?'NOT READY TO PUBLISH, still blank: '+blank.join(', '):'privacy.html is ready');

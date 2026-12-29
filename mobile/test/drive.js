@@ -19,7 +19,9 @@
     if((await wait(()=>$('[data-do=corder],[data-do=geoAsk],[data-do=geoStop]'))).dataset.do==='corder'){
       say('client home eta='+$('.track .eta')?.textContent+' tabs='+document.querySelectorAll('nav button').length+' position='+!!$('.geo'));await rest(9000);
       await tabTo('days');say('client month '+!!$('.bars'));await rest(9000);
-      await tabTo('today');$('[data-do=corder]').click();await rest(1000);say('client order '+!!$('#sheet #f-date')+' focus='+document.activeElement.tagName);return;
+      await tabTo('today');$('[data-do=corder]').click();await rest(1000);say('client order '+!!$('#sheet #f-date')+' focus='+document.activeElement.tagName);await rest(9000);
+      // A link outside opens the phone's own browser, and the app is still where it was.
+      $('#sheet').close();await tabTo('setup');$('a[href$="privacy.html"]').click();await rest(9000);say('outside link, app still open='+!!$('#view .wrap'));return;
     }
     const go=await wait(()=>$('[data-do=geoAsk],[data-do=geoStop]'));
     if(go.dataset.do==='geoAsk'){go.click();(await wait(()=>$('#sheet #ok'))).click()}
