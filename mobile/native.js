@@ -18,13 +18,17 @@ let ok=null,bad=null,run=0,id=null,off=0,given=0,sent=0,tries=0;
 const OK='bread-loc-ok',may=v=>{try{if(v===undefined)return localStorage.getItem(OK)==='1';v?localStorage.setItem(OK,'1'):localStorage.removeItem(OK)}catch{return false}};
 const drop=i=>i&&Geo.removeWatcher({id:i}).catch(()=>{});
 const awake=on=>{if(!ios)Notice.awake({on}).catch(()=>{})};
-function halt(){run++;drop(id);id=null;awake(false)}
+function halt(){run++;seen=null;drop(id);id=null;awake(false)}
 function got(p,bg){
   const now=Date.now();if(!ok||now-given<5000)return;given=now;
   ok({coords:{latitude:p.latitude,longitude:p.longitude,accuracy:p.accuracy??999},timestamp:p.time});
   // In the background the phone slows down the app's own timers, so each position also gives the app its turn to send.
   if(bg&&document.hidden&&now-sent>30000){sent=now;document.dispatchEvent(new Event('visibilitychange'))}
 }
+// A parked iPhone can stay silent: it reports a position only when something changes. With no news for 45 seconds and
+// the last speed near zero, the van is still there, so say so again. While moving, silence means lost signal: say nothing.
+let seen=null,heard=0;
+setInterval(()=>{if(id&&ok&&seen&&Date.now()-heard>45000&&!(seen.speed>=3))got({...seen,time:Date.now()},true)},20000);
 async function start(){
   const mine=++run,live=()=>mine===run;
   if(!ios)await Notice.ask().catch(()=>{});
@@ -44,7 +48,7 @@ async function start(){
       bad?.({code:2});if(tries++<20)setTimeout(()=>live()&&start(),2000);return;
     }
     if(!p)return;
-    tries=0;may(true);got(p,!ask);
+    tries=0;may(true);seen=p;heard=Date.now();got(p,!ask);
     if(ask){end();start()}
   });
   if(done||!live())drop(own);else id=own;
