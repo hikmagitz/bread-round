@@ -25,3 +25,37 @@ if(process.argv[2]==='probe'){
   await safe('uploads',async()=>(await get(`/v1/apps/${app.id}/buildUploads?limit=10`)).data.map(x=>[x.attributes.cfBundleVersion,x.attributes.uploadedDate,JSON.stringify(x.attributes.state)]));
   process.exit();
 }
+if(process.argv[2]==='fill'){
+  const L=JSON.parse(readFileSync(new URL('listing.json',import.meta.url),'utf8')),set=(type,id,attributes,relationships)=>api('PATCH',`/v1/${type}/${id}`,{data:{type,id,...(attributes&&{attributes}),...(relationships&&{relationships})}});
+  let bad=0;const step=async(n,f)=>{try{console.log('OK',n,(await f())??'')}catch(e){bad++;console.log('FAILED',n,e.message)}};
+  // Released by hand, so the app never appears in the store before Apple has made it unlisted.
+  await step('version',()=>set('appStoreVersions',version.id,{versionString:L.version,copyright:L.copyright,releaseType:'MANUAL'}).then(()=>{}));
+  const text=(await get(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data.find(x=>x.attributes.locale==='fr-FR');
+  await step('texts',()=>set('appStoreVersionLocalizations',text.id,{description:L.description.join('\n'),keywords:L.keywords,promotionalText:L.promo,supportUrl:L.support}).then(()=>{}));
+  const it=(await get(`/v1/appInfos/${info.id}/appInfoLocalizations`)).data.find(x=>x.attributes.locale==='fr-FR');
+  await step('name and privacy page',()=>set('appInfoLocalizations',it.id,{subtitle:L.subtitle,privacyPolicyUrl:L.privacy}).then(()=>{}));
+  await step('category',()=>set('appInfos',info.id,null,{primaryCategory:{data:{type:'appCategories',id:L.category}}}).then(()=>{}));
+  await step('price',async()=>{
+    const free=(await get(`/v1/apps/${app.id}/appPricePoints?filter[territory]=FRA&limit=5`)).data.find(x=>+x.attributes.customerPrice===0);
+    await api('POST','/v1/appPriceSchedules',{data:{type:'appPriceSchedules',relationships:{app:{data:{type:'apps',id:app.id}},baseTerritory:{data:{type:'territories',id:'FRA'}},manualPrices:{data:[{type:'appPrices',id:'${free}'}]}}},included:[{type:'appPrices',id:'${free}',attributes:{startDate:null},relationships:{appPricePoint:{data:{type:'appPricePoints',id:free.id}}}}]});return 'free'});
+  await step('countries',async()=>{
+    const had=await get(`/v1/apps/${app.id}/appAvailabilityV2`).catch(()=>null);if(had?.data)return 'already set';
+    await api('POST','/v2/appAvailabilities',{data:{type:'appAvailabilities',attributes:{availableInNewTerritories:false},relationships:{app:{data:{type:'apps',id:app.id}},territoryAvailabilities:{data:L.countries.map(c=>({type:'territoryAvailabilities',id:'${'+c+'}'}))}}},included:L.countries.map(c=>({type:'territoryAvailabilities',id:'${'+c+'}',attributes:{available:true},relationships:{territory:{data:{type:'territories',id:c}}}}))});return L.countries.join()});
+  await step('review notes',async()=>{
+    const old=(await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`).catch(()=>({}))).data,{DEMO_DRIVER:d,DEMO_OFFICE:o}=process.env;
+    const a={notes:L.notes.join('\n').replace('{{OFFICE}}',o?`Administrator account: demo.bureau / ${o}`:'The administrator account is demo.bureau.'),demoAccountRequired:true,demoAccountName:'demo.chauffeur',...(d&&{demoAccountPassword:d})};
+    old?await set('appStoreReviewDetails',old.id,a):await api('POST','/v1/appStoreReviewDetails',{data:{type:'appStoreReviewDetails',attributes:a,relationships:{appStoreVersion:{data:{type:'appStoreVersions',id:version.id}}}}});return d&&o?'with both passwords':'passwords missing'});
+  await step('images',async()=>{
+    const dir=new URL('out/',import.meta.url),files=readdirSync(dir).filter(f=>f.endsWith('.jpg')).sort();
+    for(const s of (await get(`/v1/appStoreVersionLocalizations/${text.id}/appScreenshotSets`)).data)await api('DELETE',`/v1/appScreenshotSets/${s.id}`);
+    const box=(await api('POST','/v1/appScreenshotSets',{data:{type:'appScreenshotSets',attributes:{screenshotDisplayType:'APP_IPHONE_67'},relationships:{appStoreVersionLocalization:{data:{type:'appStoreVersionLocalizations',id:text.id}}}}})).data,ids=[];
+    for(const f of files){
+      const bytes=readFileSync(new URL(f,dir)),shot=(await api('POST','/v1/appScreenshots',{data:{type:'appScreenshots',attributes:{fileName:f,fileSize:bytes.length},relationships:{appScreenshotSet:{data:{type:'appScreenshotSets',id:box.id}}}}})).data;ids.push(shot.id);
+      for(const u of shot.attributes.uploadOperations){const r=await fetch(u.url,{method:u.method,headers:Object.fromEntries(u.requestHeaders.map(x=>[x.name,x.value])),body:bytes.subarray(u.offset,u.offset+u.length)});if(!r.ok)throw Error('upload '+f+' '+r.status)}
+      await set('appScreenshots',shot.id,{uploaded:true,sourceFileChecksum:createHash('md5').update(bytes).digest('hex')});
+    }
+    for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,5000));const l=(await get(`/v1/appScreenshotSets/${box.id}/appScreenshots`)).data.map(x=>x.attributes.assetDeliveryState);if(l.some(x=>x.state==='FAILED'))throw Error(JSON.stringify(l));if(l.every(x=>x.state==='COMPLETE'))return l.length+' images ready'}
+    throw Error('images still being checked');
+  });
+  process.exit(bad?1:0);
+}
