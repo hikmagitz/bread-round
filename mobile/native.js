@@ -127,5 +127,5 @@ if(!ios)App.addListener('backButton',()=>{
 });
 
 /* ---- The office creates every account. The one-time office setup stays on the web version. ---- */
-document.head.append(Object.assign(document.createElement('style'),{textContent:'.login [data-door]{display:none!important}'}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:'.login [data-door]{display:none!important}dialog:focus{outline:0}'}));
 })();
