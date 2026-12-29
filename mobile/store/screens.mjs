@@ -27,7 +27,7 @@ const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff
 // The phone's plugins are replaced by one that agrees and gives a position, so the app shows its phone wording.
 const phone=`const net=fetch.bind(window),P=n=>new Proxy({},{get:(t,k)=>k==='get'?async o=>{const a=await net(o.url),blob=o.responseType==='blob';if(!blob)return{status:a.status,data:await a.json()};const b=new Uint8Array(await a.arrayBuffer());let t='';for(const c of b)t+=String.fromCharCode(c);return{status:a.status,data:btoa(t)}}:k==='addWatcher'?async(o,f)=>{setTimeout(()=>f({latitude:49.1193,longitude:6.1757,accuracy:5,speed:9,time:Date.now()}),50);return'w'}:k==='then'?undefined:async()=>({})});
 window.capacitorExports={SystemBars:P()};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',registerPlugin:P};`;
-const W=378,H=764; // the app's own screen inside the drawn phone, status bar not counted
+const W=378,H=700; // the app's own screen inside the drawn phone, status bar not counted
 const b=await chromium.launch();
 async function app(p,go,order){
   const x=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:3,locale:'fr-FR',timezoneId:'Europe/Paris',colorScheme:'light',hasTouch:true}),g=await x.newPage(),errs=[];
