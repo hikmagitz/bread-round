@@ -111,6 +111,7 @@ const WORDS={
   fitMap:['Show everything on the map','Tout voir sur la carte','Alles auf der Karte zeigen','عرض الكل على الخريطة'],
   onRoad:['{n} live','{n} en direct','{n} live','{n} مباشر'],sharedFor:['Time shared','Durée partagée','Geteilte Zeit','مدة المشاركة'],
   prevDay:['Previous day','Jour précédent','Vorheriger Tag','اليوم السابق'],nextDay:['Next day','Jour suivant','Nächster Tag','اليوم التالي'],
+  privacy:['Privacy','Confidentialité','Datenschutz','الخصوصية'],
   goThere:['Directions','Itinéraire','Route','الاتجاهات'],
   noPrice:['no price','sans prix','ohne Preis','بلا سعر'],
   shopPrice:['Price for this customer','Prix pour ce client','Preis für diesen Kunden','السعر لهذا الزبون'],
