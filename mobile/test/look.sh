@@ -8,7 +8,7 @@ begin(){ rm -f out/points.log; LOADED=1 CLIENT=$1 node server.mjs out/points.log
 finish(){ grep '"log"' out/points.log; kill $S; sleep 2; }
 APP=$1
 begin ''; xcrun simctl privacy $D grant location $ID; xcrun simctl launch $D $ID
-shoot '"route ' route; shoot '"full map' full; shoot '"scrolled"' list; shoot '"own map' map; shoot '"figures' figures; finish
+shoot '"route ' route; shoot '"full map' full; shoot '"scrolled"' list; shoot '"menu open' menu; shoot '"own map' map; shoot '"figures' figures; finish
 # No permission is given here: a customer must never be asked for one.
 begin 1; xcrun simctl privacy $D reset location $ID; xcrun simctl launch $D $ID
 shoot '"client home' client; shoot '"client month' month; shoot '"client order' order; finish

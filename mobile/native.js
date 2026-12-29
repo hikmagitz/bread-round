@@ -64,6 +64,13 @@ Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
 try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:undefined})}catch{}
 try{delete Navigator.prototype.serviceWorker}catch{}
 
+/* ---- iPhone opens the calendar by itself when a sheet starts with a day. Give the first focus to the sheet instead. ---- */
+const modal=HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal=function(){
+  const day=this.querySelector('input,select,textarea,button')?.type==='date';this.toggleAttribute('autofocus',day);
+  modal.call(this);if(day&&document.activeElement?.type==='date')document.activeElement.blur();
+};
+
 /* ---- The screen stays on only while the way to a customer is shown ---- */
 let lit=false;
 setInterval(()=>{const on=!document.hidden&&!!document.getElementById('gomap');if(on!==lit){lit=on;(on?Screen.keepAwake():Screen.allowSleep()).catch(()=>{})}},2000);
@@ -112,7 +119,10 @@ HTMLAnchorElement.prototype.click=function(){
 /* ---- Android back button: close the open sheet, or put the app aside without stopping it ---- */
 if(!ios)App.addListener('backButton',()=>{
   const s=document.getElementById('sheet');if(s?.open)return s.close();
-  const b=document.querySelector('#view .back');if(b)return b.click();
+  const on=c=>document.body.classList.contains(c);
+  if(on('menu'))return document.getElementById('shut').click();
+  if(on('full')){const g=document.getElementById('grip');if(g)return g.click()}
+  const b=document.querySelector('#view :is(.back,.back2,[data-do=goback])');if(b)return b.click();
   App.minimizeApp();
 });
 

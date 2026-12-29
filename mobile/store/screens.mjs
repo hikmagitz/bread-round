@@ -44,10 +44,10 @@ async function app(p,go,order){
     const a={bread_people:(p.admin?P:[p]).map(x=>({customer:null,...x})),bread_settings:[],bread_days:mine(days),bread_sales:mine(sales),bread_customers:C.map(({m,...c},i)=>({...c,driver:P[1+i%4].uid,...(i===1?{lat:49.3545,lon:6.1690}:{})})),bread_orders:!order?[]:[{id:'order-0001',date:iso(T),driver:p.uid,customer:C[1].id,q:{400:30,350:15},note:'Livrer avant 12 h',state:'new',made_by:P[0].uid,updated:T.toISOString()}],bread_balances:C.map(c=>({customer:c.id,money:c.m,boxes:4+c.name.length%5})),bread_report:report,bread_statement:statement,bread_client_home:home,user}[n];
     return r.fulfill({status:r.request().method()==='OPTIONS'||a!==undefined?200:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','content-type':'application/json'},body:a===undefined?'':JSON.stringify(u.searchParams.get('offset')>0?[]:a)});
   });
-  await g.goto('https://app.test/index.html');await g.waitForSelector('nav button');await g.waitForTimeout(400);await g.clock.runFor(1000);await go(g);await g.waitForTimeout(700);await g.clock.runFor(1000);
+  await g.goto('https://app.test/index.html');await g.waitForSelector('#nav:not([hidden]) button[data-tab]',{state:'attached'});await g.waitForTimeout(400);await g.clock.runFor(1000);await go(g);await g.waitForTimeout(700);await g.clock.runFor(1000);
   if(errs.length)throw Error(errs.join());const s=await g.screenshot();await x.close();return s.toString('base64');
 }
-const tab=k=>g=>g.click(`nav [data-tab=${k}]`),K=P[1],font=f=>readFileSync(new URL(f,www)).toString('base64');
+const tab=k=>g=>g.evaluate(k=>document.querySelector(`nav [data-tab=${k}]`).click(),k),K=P[1],font=f=>readFileSync(new URL(f,www)).toString('base64');
 const share=async g=>{await g.click('[data-do=geoAsk]');await g.click('#ok');await g.waitForTimeout(400);await g.clock.runFor(500);await g.waitForSelector('.geo.live')};
 const all=[
  ['1-camion','Votre camion en un coup d’œil','Sachets, caisses et poids restants, à jour après chaque vente.',K,async()=>{}],

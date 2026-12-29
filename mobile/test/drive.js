@@ -19,7 +19,7 @@
     if((await wait(()=>$('[data-do=corder],[data-do=geoAsk],[data-do=geoStop]'))).dataset.do==='corder'){
       say('client home eta='+$('.track .eta')?.textContent+' tabs='+document.querySelectorAll('nav button').length+' position='+!!$('.geo'));await rest(9000);
       await tabTo('days');say('client month '+!!$('.bars'));await rest(9000);
-      await tabTo('today');$('[data-do=corder]').click();await rest(1000);say('client order '+!!$('#sheet #f-date'));return;
+      await tabTo('today');$('[data-do=corder]').click();await rest(1000);say('client order '+!!$('#sheet #f-date')+' focus='+document.activeElement.tagName);return;
     }
     const go=await wait(()=>$('[data-do=geoAsk],[data-do=geoStop]'));
     if(go.dataset.do==='geoAsk'){go.click();(await wait(()=>$('#sheet #ok'))).click()}
@@ -36,7 +36,7 @@
     await wait(()=>$('#goinfo .eta'));await wait(()=>[...document.querySelectorAll('#gomap .leaflet-tile')].filter(i=>i.naturalWidth).length>3).then(()=>say('map tiles shown'),()=>say('no map tiles'));
     say('route '+$('#goinfo .eta').textContent);await rest(12000);
     // The map on the whole screen, and back.
-    $('#grip').click();await rest(1500);const m=$('#gomap').getBoundingClientRect(),e=$('#turn').getBoundingClientRect();say('full map='+Math.round(m.top)+'-'+Math.round(m.bottom)+' of '+innerHeight+' turn='+Math.round(e.top)+' grip='+Math.round($('#grip').getBoundingClientRect().top)+' peek='+Math.round($('#peek').getBoundingClientRect().bottom)+' bars='+($('nav').offsetHeight+$('#top').offsetHeight));await rest(10000);
-    $('#grip').click();await rest(700);say('bars back='+($('nav').offsetHeight>0));$('[data-do=goback]').click();await rest(800);$('#scroll').scrollTop=220;await rest(500);say('scrolled');await rest(9000);await tabTo('map');say('own map pins='+document.querySelectorAll('#map .pin').length);await rest(9000);await tabTo('days');say('figures '+!!$('.bars'));await rest(9000);await tabTo('today');
+    $('#grip').click();await rest(1500);const m=$('#gomap').getBoundingClientRect(),e=$('#turn').getBoundingClientRect();say('full map='+Math.round(m.top)+'-'+Math.round(m.bottom)+' of '+innerHeight+' turn='+Math.round(e.top)+' grip='+Math.round($('#grip').getBoundingClientRect().top)+' peek='+Math.round($('#peek').getBoundingClientRect().bottom)+' bars='+$('#top').offsetHeight);await rest(10000);
+    $('#grip').click();await rest(700);say('bars back='+($('#top').offsetHeight>0));$('[data-do=goback]').click();await rest(800);$('#scroll').scrollTop=220;await rest(500);say('scrolled');await rest(12000);$('#menu').click();await rest(1000);const n=$('nav').getBoundingClientRect();say('menu open='+Math.round(n.left)+'-'+Math.round(n.right));await rest(12000);await tabTo('map');say('own map pins='+document.querySelectorAll('#map .pin').length+' menu closed='+!document.body.classList.contains('menu'));await rest(12000);await tabTo('days');say('figures '+!!$('.bars'));await rest(12000);say('figures still '+!!$('.bars'));await tabTo('today');
   }catch(e){say('failed '+e.message+' '+document.body.innerText.slice(0,300))}
 })();
