@@ -28,7 +28,8 @@ jobs:
         if: always()
         with: {name: android,path: mobile/test/out}
   iphone:
-    runs-on: macos-26
+    # Intel Macs have been free when the Apple silicon ones had a long queue.
+    runs-on: macos-15-intel
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v5
@@ -37,6 +38,7 @@ jobs:
       - run: npm ci
       - run: npm run sync
         env: {TEST: '1',TEST_URL: 'http://localhost:8787'}
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)"
       # Test build only: allow the test server, which has no HTTPS.
       - run: /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true' ios/App/App/Info.plist
       - run: xcodebuild -version && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet

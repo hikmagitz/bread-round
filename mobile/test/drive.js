@@ -8,6 +8,7 @@
   try{
     const $=s=>document.querySelector(s);
     if(await wait(()=>$('#d-login')||$('[data-do=geoAsk],[data-do=geoStop]'))===$('#d-login')&&$('#d-login')){
+      say('door');await new Promise(r=>setTimeout(r,10000)); // time for a screenshot
       $('#d-login').value='test';$('#d-pass').value='test-test';$('#door .go').click();
     }
     const go=await wait(()=>$('[data-do=geoAsk],[data-do=geoStop]'));
