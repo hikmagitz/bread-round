@@ -59,6 +59,9 @@ Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
 try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:undefined})}catch{}
 try{delete Navigator.prototype.serviceWorker}catch{}
 
+// The top of every screen is blue, so the clock and battery are white.
+capacitorExports.SystemBars.setStyle({style:'DARK',bar:'StatusBar'}).catch(()=>{});
+
 /* ---- Files: open the phone's share sheet instead of a browser download ---- */
 const click=HTMLAnchorElement.prototype.click;
 HTMLAnchorElement.prototype.click=function(){

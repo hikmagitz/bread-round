@@ -12,7 +12,8 @@
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:background">@null</item>
+        <!-- Shows behind the status bar on phones with an old web view. -->
+        <item name="android:windowBackground">@color/brand</item>
     </style>
 
 
