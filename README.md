@@ -12,6 +12,7 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/005_sales_reps.sql`: fuller customer files, and drivers who can correct the customers they added. Run it after `004_positions.sql`
 - `db/006_prices.sql`: a price per driver and per customer, and the customer’s country. Run it after `005_sales_reps.sql`
 - `db/007_company_price.sql`: the driver’s price is what the driver pays the company per bag sold, shown apart from what customers owe. Run it after `006_prices.sql`
+- `db/008_stop_sharing.sql`: the map shows at once that a driver stopped sharing. Run it after `007_company_price.sql`
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 
