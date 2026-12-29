@@ -57,7 +57,7 @@ const all=[
  ['5-clients','Chaque compte client est clair','Ce qu’il doit et les caisses qu’il a encore.',P[0],tab('shops')],
  ['6-equipe','Tous vos chiffres sur un écran','Par jour, semaine, mois ou année.',P[0],async()=>{}],
  ['7-client','Vos clients commandent ici','Ils voient le temps restant avant la livraison.',{...P[1],name:C[1].name,customer:C[1].id,price:null},async()=>{}],
- ['8-mois','Le compte rendu est prêt','Heures, kilomètres, livraisons et ventes par chauffeur.',P[0],async g=>{await g.click('[data-do=month]');await g.waitForTimeout(500);await g.evaluate(()=>{const h=[...document.querySelectorAll('h2')].at(-4);document.getElementById('scroll').scrollTop+=h.getBoundingClientRect().top-90})}]];
+ ['8-mois','Des comptes rendus en images','Un graphique clair, puis le détail de chaque chauffeur.',P[0],async g=>{await g.waitForTimeout(500);await g.click('[data-do=month]');for(const k of['week','month']){await g.click(`[data-per=${k}]`);await g.waitForTimeout(400)}await g.evaluate(()=>{const h=document.querySelector('.fig');document.getElementById('scroll').scrollTop+=h.getBoundingClientRect().top-150})}]];
 const pg=await b.newPage({viewport:{width:440,height:956},deviceScaleFactor:3});
 await Promise.all(all.map(async a=>{a.push(await app(a[3],a[4],a[0]==='4-trajet'))}));
 for(const[n,t,s,,,img]of all){
