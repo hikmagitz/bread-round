@@ -27,6 +27,9 @@
     // Open the way to the customer, look at the map, then go back. The way goes on behind the scenes.
     (await wait(()=>$('[data-go]'))).click();
     await wait(()=>$('#goinfo .eta'));await wait(()=>[...document.querySelectorAll('#gomap .leaflet-tile')].filter(i=>i.naturalWidth).length>3).then(()=>say('map tiles shown'),()=>say('no map tiles'));
-    say('route '+$('#goinfo .eta').textContent);await new Promise(r=>setTimeout(r,12000));$('[data-do=goback]').click();
+    say('route '+$('#goinfo .eta').textContent);const rest=t=>new Promise(r=>setTimeout(r,t));await rest(12000);
+    // The map on the whole screen, and back.
+    $('#pill').click();await rest(1500);const m=$('#gomap').getBoundingClientRect(),e=$('#turn').getBoundingClientRect();say('full map='+Math.round(m.top)+'-'+Math.round(m.bottom)+' of '+innerHeight+' turn='+Math.round(e.top)+' bars='+($('nav').offsetHeight+$('#top').offsetHeight));await rest(10000);
+    $('#pill').click();await rest(500);say('bars back='+($('nav').offsetHeight>0));$('[data-do=goback]').click();await rest(800);$('#scroll').scrollTop=220;await rest(500);say('scrolled');await rest(10000);
   }catch(e){say('failed '+e.message+' '+document.body.innerText.slice(0,300))}
 })();
