@@ -221,6 +221,7 @@ const WORDS={
   boxSize:['Box size','Taille d’une caisse','Größe einer Kiste','حجم الصندوق'],
   changeThese:['Change these numbers','Modifier ces chiffres','Diese Zahlen ändern','تعديل هذه الأرقام'],
   accounts:['Accounts','Comptes','Konten','الحسابات'],
+  menu:['Menu','Menu','Menü','القائمة'],closeMenu:['Close the menu','Fermer le menu','Menü schließen','إغلاق القائمة'],
   role:['Role','Rôle','Rolle','الدور'],
   driver:['Driver','Chauffeur','Fahrer','سائق'],accountant:['Accountant','Comptable','Buchhalter','محاسب'],admin:['Administrator','Administrateur','Administrator','مدير'],
   driverCan:['Records their own loads, sales and payments','Saisit ses chargements, ses ventes et ses paiements','Trägt eigene Ladungen, Verkäufe und Zahlungen ein','يسجّل حمولاته ومبيعاته ودفعاته'],
