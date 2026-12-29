@@ -1,0 +1,16 @@
+# Draws the App Store images with the real map. Push to the branch store-images; the pictures are printed in the log.
+name: Store images
+on: {push: {branches: [store-images]}}
+permissions: {contents: read}
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: {run: {working-directory: mobile}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 24}
+      - run: npm ci && npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run -s web && node store/screens.mjs store/out
+      - run: for f in store/out/*.jpg; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
