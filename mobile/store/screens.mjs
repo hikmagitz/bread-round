@@ -19,11 +19,11 @@ for(let n=0;n<6;n++)for(let p=1;p<5;p++){
 const month=P.slice(1).map((p,i)=>({driver:p.uid,days:21-i%2,loaded:10900-i*640,bags:10240-i*610,deliveries:126-i*7,customers:34-i*3,money:9133.6-i*548.3,paid:8720.4-i*530.1,km:2184-i*173,hours:149.5-i*6.25,cost:5632-i*335}));
 const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png'};
 // The phone's plugins are replaced by one that agrees and gives a position, so the app shows its phone wording.
-const phone=`const P=n=>new Proxy({},{get:(t,k)=>k==='get'?async o=>{const a=await fetch(o.url),blob=o.responseType==='blob';if(!blob)return{status:a.status,data:await a.json()};const b=new Uint8Array(await a.arrayBuffer());let t='';for(const c of b)t+=String.fromCharCode(c);return{status:a.status,data:btoa(t)}}:k==='addWatcher'?async(o,f)=>{setTimeout(()=>f({latitude:49.1193,longitude:6.1757,accuracy:5,speed:9,time:Date.now()}),50);return'w'}:k==='then'?undefined:async()=>({})});
+const phone=`const net=fetch.bind(window),P=n=>new Proxy({},{get:(t,k)=>k==='get'?async o=>{const a=await net(o.url),blob=o.responseType==='blob';if(!blob)return{status:a.status,data:await a.json()};const b=new Uint8Array(await a.arrayBuffer());let t='';for(const c of b)t+=String.fromCharCode(c);return{status:a.status,data:btoa(t)}}:k==='addWatcher'?async(o,f)=>{setTimeout(()=>f({latitude:49.1193,longitude:6.1757,accuracy:5,speed:9,time:Date.now()}),50);return'w'}:k==='then'?undefined:async()=>({})});
 window.capacitorExports={SystemBars:P()};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',registerPlugin:P};`;
 const W=378,H=764; // the app's own screen inside the drawn phone, status bar not counted
 const b=await chromium.launch();
-async function app(p,go){
+async function app(p,go,order){
   const x=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:3,locale:'fr-FR',timezoneId:'Europe/Paris',colorScheme:'light',hasTouch:true}),g=await x.newPage(),errs=[];
   g.on('pageerror',e=>errs.push(e.message));await g.clock.install({time:T});
   const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url'),exp=Math.floor(T/1000)+3600,user={id:p.uid,aud:'authenticated',role:'authenticated',email:'x@example.com',app_metadata:{},user_metadata:{},created_at:T.toISOString()};
@@ -35,7 +35,7 @@ async function app(p,go){
     if(/(^|\.)openstreetmap\.(org|de)$/.test(u.hostname))try{const a=await r.fetch({headers:{'user-agent':'AMAdrive/1.0 (+https://hikmagitz.github.io/bread-round/)',referer:'https://hikmagitz.github.io/bread-round/'}});return await r.fulfill({response:a,headers:{...a.headers(),'access-control-allow-origin':'*'}})}catch(e){console.log('no '+u.hostname);return r.abort()}
     const n=u.pathname.split('/').pop(),mine=l=>p.admin?l:l.filter(o=>o.driver===p.uid);
     if(u.hostname==='app.test'){const f=n||'index.html';if(f==='capacitor.js')return r.fulfill({contentType:'text/javascript',body:phone});try{return r.fulfill({contentType:type[extname(f)]||'text/plain',body:readFileSync(new URL(f,www))})}catch{return r.fulfill({status:404,body:''})}}
-    const a={bread_people:p.admin?P:[p],bread_settings:[],bread_days:mine(days),bread_sales:mine(sales),bread_customers:C.map(({m,...c},i)=>({...c,...(i===1?{lat:49.3545,lon:6.1690}:{})})),bread_orders:p.admin?[]:[{id:'order-0001',date:iso(T),driver:p.uid,customer:C[1].id,q:{400:30,350:15},note:'Livrer avant 12 h',state:'new',made_by:P[0].uid,updated:T.toISOString()}],bread_balances:C.map(c=>({customer:c.id,money:c.m,boxes:4+c.name.length%5})),bread_month:month,user}[n];
+    const a={bread_people:p.admin?P:[p],bread_settings:[],bread_days:mine(days),bread_sales:mine(sales),bread_customers:C.map(({m,...c},i)=>({...c,...(i===1?{lat:49.3545,lon:6.1690}:{})})),bread_orders:!order?[]:[{id:'order-0001',date:iso(T),driver:p.uid,customer:C[1].id,q:{400:30,350:15},note:'Livrer avant 12 h',state:'new',made_by:P[0].uid,updated:T.toISOString()}],bread_balances:C.map(c=>({customer:c.id,money:c.m,boxes:4+c.name.length%5})),bread_month:month,user}[n];
     return r.fulfill({status:r.request().method()==='OPTIONS'||a!==undefined?200:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','content-type':'application/json'},body:a===undefined?'':JSON.stringify(u.searchParams.get('offset')>0?[]:a)});
   });
   await g.goto('https://app.test/index.html');await g.waitForSelector('nav button');await g.waitForTimeout(400);await g.clock.runFor(1000);await go(g);await g.waitForTimeout(700);await g.clock.runFor(1000);
@@ -47,12 +47,12 @@ const all=[
  ['1-camion','Votre camion en un coup d’œil','Sachets, caisses et poids restants, à jour après chaque vente.',K,async()=>{}],
  ['2-vente','Une vente en quelques secondes','Prix, stock et montant à payer se calculent tout seuls.',K,async g=>{await g.click('[data-do=sale]');await g.waitForTimeout(300);await g.fill('#f-name','Épicerie');await g.click('[data-hit]');await g.click('[data-step=b400][data-by="1"]');await g.click('[data-step=b400][data-by="1"]');await g.click('[data-step=b350][data-by="1"]');await g.evaluate(()=>{document.activeElement.blur();document.getElementById('sheet').scrollTop=0})}],
  ['3-position','La position suit la tournée','Même téléphone verrouillé ou avec le GPS ouvert. Le chauffeur décide.',K,async g=>{await share(g);await g.evaluate(()=>{const c=document.querySelector('.geo');document.getElementById('scroll').scrollTop+=c.getBoundingClientRect().top-150})}],
- ['4-trajet','Le trajet jusqu’au client','Temps et kilomètres restants, mis à jour en roulant.',K,async g=>{await share(g);await g.click('[data-go]');for(let i=0;i<30&&!await g.locator('#goinfo .eta').count();i++){await g.waitForTimeout(500);await g.clock.runFor(500)}await g.waitForLoadState('networkidle');await g.clock.runFor(2000);await g.waitForTimeout(3000);await g.clock.runFor(1000)}],
+ ['4-trajet','Le trajet jusqu’au prochain client','Temps et kilomètres restants, mis à jour en roulant.',K,async g=>{await share(g);await g.click('[data-go]');for(let i=0;i<30&&!await g.locator('#goinfo .eta').count();i++){await g.waitForTimeout(500);await g.clock.runFor(500)}await g.waitForLoadState('networkidle');await g.clock.runFor(2000);await g.waitForTimeout(3000);await g.clock.runFor(1000)}],
  ['5-clients','Chaque compte client est clair','Ce qu’il doit et les caisses qu’il a encore.',P[0],tab('shops')],
  ['6-equipe','Toute l’équipe sur un écran','Camions sortis, ventes et encaissements du jour.',P[0],tab('days')],
  ['7-mois','Le compte rendu du mois est prêt','Heures, kilomètres, livraisons et ventes par chauffeur.',P[0],async g=>{await tab('days')(g);await g.click('[data-do=month]')}]];
 const pg=await b.newPage({viewport:{width:440,height:956},deviceScaleFactor:3});
-await Promise.all(all.map(async a=>{a.push(await app(a[3],a[4]))}));
+await Promise.all(all.map(async a=>{a.push(await app(a[3],a[4],a[0]==='4-trajet'))}));
 for(const[n,t,s,,,img]of all){
   await pg.setContent(`<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font('figtree.woff2')});font-weight:300 900}*{box-sizing:border-box;margin:0}body{width:440px;height:956px;overflow:hidden;background:linear-gradient(#121c74,#1a2796 45%,#4a5ad8);color:#fff;font-family:F;text-align:center}
   h1{font-size:37px;line-height:1.08;font-weight:800;letter-spacing:-.02em;padding:36px 26px 0;text-wrap:balance}p{font-size:18px;line-height:1.35;font-weight:500;padding:12px 34px 0;text-wrap:balance}
