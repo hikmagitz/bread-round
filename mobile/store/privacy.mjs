@@ -1,9 +1,9 @@
 // Writes ../../privacy.html, the page the App Store and Google Play link to.
 // Fill in the four values below first. While one is null the page shows a yellow blank and must not go online.
 import {writeFileSync} from 'node:fs';
-const FILL={company:'ennearock',address:null,email:'ennearock@gmail.com',region:null};
+const FILL={company:'ennearock',address:null,email:'ennearock@gmail.com',region:{fr:'Irlande, Union européenne',en:'Ireland, European Union',de:'Irland, Europäische Union',ar:'أيرلندا، الاتحاد الأوروبي'}};
 const h=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const v=(k,blank)=>k==='email'&&FILL.email?`<a href="mailto:${h(FILL.email)}">${h(FILL.email)}</a>`:FILL[k]?`<bdi>${h(FILL[k])}</bdi>`:`<mark>[${blank}]</mark>`;
+const v=(k,blank)=>k==='email'&&FILL.email?`<a href="mailto:${h(FILL.email)}">${h(FILL.email)}</a>`:FILL[k]?.fr?`<bdi>${h(Object.entries(B).map(([l,b])=>b.includes(blank)&&FILL[k][l]).find(Boolean))}</bdi>`:FILL[k]?`<bdi>${h(FILL[k])}</bdi>`:`<mark>[${blank}]</mark>`;
 const day=d=>new Date('2026-12-29T12:00').toLocaleDateString(d,{day:'numeric',month:'long',year:'numeric'});
 const who=b=>`<address>${v('company',b[0])}<br>${v('address',b[1])}<br>${v('email',b[2])}</address>`;
 const B={fr:['nom légal de l’entreprise','adresse','e-mail de contact','région du serveur'],en:['legal name of the company','address','contact email','server region'],de:['Firmenname','Adresse','Kontakt-E-Mail','Serverregion'],ar:['الاسم القانوني للشركة','العنوان','البريد الإلكتروني','منطقة الخادم']};
