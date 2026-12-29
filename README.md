@@ -1,6 +1,6 @@
 # AMAdrive
 
-A web app for bread delivery drivers: load the van, record sales and plastic boxes, see the day. It installs on phones and keeps working with no signal.
+A web app for bread delivery drivers: load the van, record sales and plastic boxes, see the day. Customers can sign in to order and see the time left before delivery. It installs on phones and keeps working with no signal.
 
 - `index.html`, `sw.js`, `manifest.webmanifest`: the app, served by GitHub Pages with no build step
 - `lang.js`: every word in the app, in English, French, German and Arabic
@@ -14,6 +14,7 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/007_company_price.sql`: the driver’s price is what the driver pays the company per bag sold, shown apart from what customers owe. Run it after `006_prices.sql`
 - `db/008_stop_sharing.sql`: the map shows at once that a driver stopped sharing. Run it after `007_company_price.sql`
 - `db/009_orders.sql`: orders for drivers, the way to the customer with the time and distance left, and a position every 5 seconds. Run it after `008_stop_sharing.sql`. Routes come from routing.openstreetmap.de and addresses are looked up once with nominatim.openstreetmap.org; `router` and `finder` in `bread_settings.per` can replace them or switch them `"off"`
+- `db/010_clients.sql`: each customer belongs to one driver, customers can sign in to order and follow their orders by remaining time only (the database never sends them a position, distance or route), and reports by day, week, month and year. Run it after `009_orders.sql`
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 
