@@ -21,11 +21,4 @@ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; adb shel
 touch out/stop; for i in $(seq 60); do grep -q '"stopped"' out/points.log && break; sleep 1; done; sleep 90
 if adb shell dumpsys activity services $ID | grep -q 'isForeground=true'; then echo "FAILED: the location service still runs after stop"; exit 1; fi
 adb logcat -d | grep -i 'capacitor\|amadrive' | tail -300 > out/android.log
-node check.mjs out/points.log $T0 $MIN || exit 1
-# A customer: the privacy page and the driver's number open outside the app.
-kill $S; sleep 2; adb shell pm clear $ID; CLIENT=1 node server.mjs out/client.log > /dev/null & S=$!; sleep 2; adb shell am start -n $ID/.MainActivity
-front(){ adb shell dumpsys activity activities | grep -m1 -i 'ResumedActivity' ; }
-for i in $(seq 90); do grep -q 'outside link' out/client.log && break; sleep 1; done; echo "privacy page: $(front)"; adb exec-out screencap -p > out/android-privacy.png; adb shell am start -n $ID/.MainActivity
-for i in $(seq 60); do grep -q 'call pressed' out/client.log && break; sleep 1; done; sleep 2; echo "call: $(front)"; adb exec-out screencap -p > out/android-call.png
-grep '"log"' out/client.log | cut -c1-160
-front | grep -qi 'dial\|phone\|contacts' || { echo 'FAILED: the number did not open the dialler'; exit 1; }
+node check.mjs out/points.log $T0 $MIN

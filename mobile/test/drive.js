@@ -22,7 +22,8 @@
       await tabTo('today');$('[data-do=corder]').click();await rest(1000);say('client order '+!!$('#sheet #f-date')+' focus='+document.activeElement.tagName);await rest(9000);
       // A link outside opens the phone's own browser, and the app is still where it was.
       $('#sheet').close();await tabTo('setup');$('a[href$="privacy.html"]').click();await rest(9000);say('outside link, app still open='+!!$('#view .wrap'));await rest(9000);
-      await tabTo('me');say('driver card '+!!$('.who a[href^="tel:"]'));await rest(9000);$('.who a[href^="tel:"]')?.click();await rest(2000);say('call pressed');return;
+      while(document.hidden)await rest(500); // a phone refuses a call asked by an app that is not in front
+      await tabTo('me');say('driver card '+!!$('.who a[href^="tel:"]'));await rest(9000);await say('call next');$('.who a[href^="tel:"]')?.click();return;
     }
     const go=await wait(()=>$('[data-do=geoAsk],[data-do=geoStop]'));
     if(go.dataset.do==='geoAsk'){go.click();(await wait(()=>$('#sheet #ok'))).click()}
