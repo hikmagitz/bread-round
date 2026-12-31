@@ -1,2 +1,2 @@
-"NSLocationWhenInUseUsageDescription" = "Your position is shared with your company’s administrators during the round, after you press “Share my position”. It continues when the phone is locked, until you stop it.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "Your position is shared with your company’s administrators during the round, after you press “Share my position”. It continues when the phone is locked, until you stop it.";
+"NSLocationWhenInUseUsageDescription" = "Your position is shared with your company’s administrators and coordinator during the round, after you press “Share my position”. It continues when the phone is locked, until you stop it.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Your position is shared with your company’s administrators and coordinator during the round, after you press “Share my position”. It continues when the phone is locked, until you stop it.";

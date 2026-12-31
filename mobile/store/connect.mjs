@@ -48,8 +48,13 @@ if(process.argv[2]==='fill'){
     if(Object.keys(v).length)await set('ageRatingDeclarations',a.id,v);return Object.keys(v).length+' answers'});
   await step('review notes',async()=>{
     const old=(await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`).catch(()=>({}))).data,{DEMO_DRIVER:d,DEMO_OFFICE:o,DEMO_CLIENT:c}=process.env;
-    // Only the outdated sentence changes: the publisher types the passwords and the contact by hand.
-    if(old&&!d){const was=old.attributes.notes||'',now=was.replace(/^ACCOUNT DELETION:.*$/m,()=>L.notes.at(-1));if(now===was)return 'left as they are';await set('appStoreReviewDetails',old.id,{notes:now});return 'account deletion updated, the rest left as it was'}
+    // The publisher types the passwords and the contact by hand: the sentence about the accounts stays as they wrote it.
+    if(old&&!d){
+      const was=old.attributes.notes||'',mark='The driver account is in the sign-in fields. ',kept=was.split('\n').find(l=>l.includes(mark))?.split(mark)[1];
+      if(kept===undefined)return 'left as they are: rewritten by hand';
+      const now=L.notes.join('\n').replace('{{OFFICE}}',()=>kept);if(now===was)return 'already up to date';
+      if(!old.attributes.contactFirstName)return 'waiting: Apple needs the contact details first';
+      await set('appStoreReviewDetails',old.id,{notes:now});return 'updated, the accounts as typed by hand'}
     const a={notes:L.notes.join('\n').replace('{{OFFICE}}',o&&c?`Administrator account: demo.bureau / ${o} Customer account: demo.client / ${c}`:'The administrator account is demo.bureau and the customer account is demo.client.'),demoAccountRequired:true,demoAccountName:'demo.chauffeur',...(d&&{demoAccountPassword:d})};
     old?await set('appStoreReviewDetails',old.id,a):await api('POST','/v1/appStoreReviewDetails',{data:{type:'appStoreReviewDetails',attributes:a,relationships:{appStoreVersion:{data:{type:'appStoreVersions',id:version.id}}}}});return d&&o?'with both passwords':'passwords missing'});
   if(process.argv[3]!=='texts')await step('images',async()=>{

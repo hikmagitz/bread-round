@@ -13,7 +13,7 @@ const stop=(test,why)=>`do $$ begin
   end if;
 end $$;`;
 writeFileSync(out,`-- AMAdrive démo : à coller une seule fois dans l'éditeur SQL du projet de DÉMONSTRATION.
--- ${fresh?`Comptes pour Apple :  demo.bureau / ${office}   demo.chauffeur / ${driver}   demo.client / ${client}`:`Nouveau compte pour Apple :  demo.client / ${client}`}
+-- ${fresh?`Comptes pour Apple :  demo.bureau / ${office}   demo.chauffeur / ${driver}   demo.client / ${client}   demo.coordinateur / ${client}`:`Nouveaux comptes pour Apple :  demo.client / ${client}   demo.coordinateur / ${client}`}
 begin;
 ${fresh?stop("to_regclass('public.bread_people') is not null","ce projet contient déjà AMAdrive. Ce fichier est seulement pour un projet de démonstration vide."):stop("to_regclass('demo.accounts') is null","ce projet n''est pas la base de démonstration.")}
 ${readdirSync(db).filter(f=>/^\d+.*\.sql$/.test(f)&&f>=from).sort().map(f=>`-- ${f}\n`+read(new URL(f,db))).join('\n')}

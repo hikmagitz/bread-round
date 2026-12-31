@@ -5,6 +5,7 @@ create schema if not exists demo;
 revoke all on schema demo from public;
 create table if not exists demo.accounts(uid uuid primary key,login text not null,name text not null,admin boolean not null,price numeric,pass text not null);
 alter table demo.accounts add column if not exists customer text;
+alter table demo.accounts add column if not exists coordinator boolean not null default false;
 insert into demo.accounts(uid,login,name,admin,price,pass,customer)
   select uid::uuid,login,name,admin,price,extensions.crypt(pass,extensions.gen_salt('bf')),customer from(values
   ('d0000000-0000-4000-8000-000000000001','demo.bureau','Bureau démo',true,null,'{{OFFICE}}',null),
@@ -13,6 +14,9 @@ insert into demo.accounts(uid,login,name,admin,price,pass,customer)
   ('d0000000-0000-4000-8000-000000000004','demo.sofia','Sofia',false,.6,gen_random_uuid()::text,null),
   ('d0000000-0000-4000-8000-000000000005','demo.client','Restaurant Le Cèdre',false,null,'{{CLIENT}}','demo-client-2')) a(uid,login,name,admin,price,pass,customer)
   on conflict do nothing;
+-- The coordinator has the same password as the customer.
+insert into demo.accounts(uid,login,name,admin,pass,coordinator)
+  select 'd0000000-0000-4000-8000-000000000006','demo.coordinateur','Coordinateur démo',false,pass,true from demo.accounts where login='demo.client' on conflict do nothing;
 
 -- Puts everything back as it was, with dates that end today. It runs once a day, so a reviewer never finds an empty or broken app.
 create or replace function demo.refill() returns void language plpgsql security definer set search_path='' as $$
@@ -30,7 +34,7 @@ begin
     where not exists(select 1 from auth.identities i where i.user_id=a.uid);
   insert into public.bread_people(uid,name,login,admin,price) select uid,name,login,admin,price from demo.accounts on conflict(uid) do update set login=excluded.login,closed=null,delete_asked=null;
   update auth.users u set encrypted_password=a.pass from demo.accounts a where a.uid=u.id;
-  update public.bread_people p set name=a.name,admin=a.admin,accountant=false,active=true,price=a.price,updated=now() from demo.accounts a where a.uid=p.uid;
+  update public.bread_people p set name=a.name,admin=a.admin,accountant=false,coordinator=a.coordinator,active=true,price=a.price,updated=now() from demo.accounts a where a.uid=p.uid;
   update public.bread_settings set box_kg=1.5,per='{"400":10,"350":15,"300":15}' where id='main';
   -- Each customer has their own driver.
   insert into public.bread_customers(id,name,contact,phone,email,address,country,kind,note,price,start,lat,lon,driver)
@@ -75,6 +79,8 @@ begin
     ('demo-order-3',today,null,'demo-client-4','{"350":45}','','new','d0000000-0000-4000-8000-000000000001'),
     ('demo-order-4',today,null,'demo-client-2','{"400":30,"300":15}','','going','d0000000-0000-4000-8000-000000000005'),
     ('demo-order-5',today+1,null,'demo-client-2','{"400":20,"350":30}','','new','d0000000-0000-4000-8000-000000000005');
+  -- The last one waits: the coordinator or the administrator accepts it.
+  update public.bread_orders set accepted=now(),accepted_by='d0000000-0000-4000-8000-000000000001' where id<>'demo-order-5';
 end$$;
 
 -- Two made-up trucks drive up and down between Metz and Thionville, one step a minute, so the map shows something live.
