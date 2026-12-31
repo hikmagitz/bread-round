@@ -40,6 +40,7 @@
   ],
   "notes": [
     "AMAdrive is a work tool published by Abdelkader Machta for the bread delivery teams of the company Amareine and for its business customers. Amareine’s administrator creates every account, so there is no sign-up in the app.",
+    "This app is intended for unlisted distribution: people get the link from Amareine. The request is sent to Apple together with this submission.",
     "",
     "There are four demo accounts. The driver account is in the sign-in fields. {{OFFICE}}",
     "The demo accounts use made-up data that is reset every day. Two made-up trucks are always moving on the administrator’s map (Map tab).",

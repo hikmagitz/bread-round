@@ -71,3 +71,17 @@ if(process.argv[2]==='fill'){
   });
   process.exit(bad?1:0);
 }
+// `build 11` chooses the build of the version. `submit 11` does the same, then sends the version to App Review. Only when the publisher asks.
+if(/^(build|submit)$/.test(process.argv[2])){
+  const n=process.argv[3],build=(await get(`/v1/builds?filter[app]=${app.id}&filter[version]=${n}&limit=1`)).data[0];
+  if(build?.attributes.processingState!=='VALID')throw Error('build '+n+' is not ready');
+  await api('PATCH',`/v1/appStoreVersions/${version.id}/relationships/build`,{data:{type:'builds',id:build.id}});console.log('OK build',n);
+  if(process.argv[2]==='submit'){
+    const r=(await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`)).data.attributes,blank=['contactFirstName','contactLastName','contactPhone','contactEmail','demoAccountName','demoAccountPassword','notes'].filter(k=>!r[k]);
+    if(blank.length)throw Error('still blank: '+blank.join(', '));
+    const open=(await get(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`)).data[0];
+    const sub=open||(await api('POST','/v1/reviewSubmissions',{data:{type:'reviewSubmissions',attributes:{platform:'IOS'},relationships:{app:{data:{type:'apps',id:app.id}}}}})).data;
+    if(!(await get(`/v1/reviewSubmissions/${sub.id}/items`)).data.length)await api('POST','/v1/reviewSubmissionItems',{data:{type:'reviewSubmissionItems',relationships:{reviewSubmission:{data:{type:'reviewSubmissions',id:sub.id}},appStoreVersion:{data:{type:'appStoreVersions',id:version.id}}}}});
+    const done=(await api('PATCH',`/v1/reviewSubmissions/${sub.id}`,{data:{type:'reviewSubmissions',id:sub.id,attributes:{submitted:true}}})).data;console.log('OK sent to App Review',done.attributes.state);
+  }
+}
