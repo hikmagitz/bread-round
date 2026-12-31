@@ -30,7 +30,7 @@ svg:not(.leaflet-zoom-animated){width:24px;height:24px;fill:none;stroke:currentC
 #scroll{flex:1;overflow-y:auto;background:var(--bg)}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 #top{background:var(--sea);color:#fff}
-@media(max-width:400px){#top .wrap{gap:7px}#top #day{padding:4px 9px;font-size:14px}#menu{width:42px}}
+@media(max-width:400px){#top .wrap{gap:7px}#top #day{padding:4px 9px;font-size:14px}#menu{width:42px}[dir=rtl] #top #day{font-size:12px;padding-inline:8px}}
 /* From the iPhone home screen, iOS fades whatever sits just under the clock, so the header keeps clear of it */.home :is(#top .wrap,nav){padding-top:calc(14px + env(safe-area-inset-top))}
 #top .wrap{display:flex;align-items:center;gap:10px;min-height:58px;padding-top:env(safe-area-inset-top)}
 #who{unicode-bidi:plaintext;background:none;padding:0;font-weight:800;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -110,7 +110,7 @@ label{display:grid;gap:5px;font-weight:600}.tick{display:flex;align-items:center
 .pair label,.lab{font-size:15px;line-height:1.3}.lab>span{display:block;margin-bottom:4px}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;direction:ltr}.step button{padding:0;font-size:24px}.step input{text-align:center;padding:0 2px;font-weight:800;font-variant-numeric:tabular-nums}
 .sum{background:light-dark(#fbf3de,#3a2f10);border-radius:18px;padding:12px 16px}.sum p{display:flex;justify-content:space-between;gap:12px}.sum p:first-child{font-size:21px;font-weight:800}.sum b{text-align:end}
-.foot{display:flex;gap:10px;position:sticky;bottom:0;background:var(--card);padding-block:10px}.foot button{flex:1;min-height:56px}.foot .main{flex:2;font-size:18px;font-weight:800}
+.foot{display:flex;gap:10px;position:sticky;bottom:0;background:var(--card);padding-block:10px}.foot button{flex:1;min-height:56px;padding-inline:8px}.foot button:nth-last-child(3){font-size:15px;padding-inline:4px}.van .turn{margin-top:0}.van .turn button{background:#ffffff1c;color:#fff}.van .turn button:disabled{opacity:.35}.sec>.orders{padding-top:0}.foot .main{flex:2;font-size:18px;font-weight:800}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 16px;display:flex;align-items:center;gap:8px;min-height:54px;font-weight:600}
 #toast span{flex:1}#toast button{background:none;text-decoration:underline;padding:0 8px}
 .orders{padding-block:18px 0}.orders h2{margin-top:0}.order{margin-bottom:12px;padding-bottom:14px}.order.going{outline:3px solid var(--honey)}.order .row{border:0}.order .two{margin-top:4px}.order p{margin-top:8px}a.btn{display:flex;align-items:center;justify-content:center;flex:1 1 44%;min-height:56px;border-radius:14px;background:var(--field);color:inherit;font-weight:700;text-decoration:none}
@@ -183,7 +183,7 @@ const pl=(n,w)=>{const f=NOUNS[w][lang];if(lang==='ar'&&n===1)return f.other+' �
 const bdi=v=>`<bdi>${h(v)}</bdi>`;
 const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const PRIVACY='https://hikmagitz.github.io/bread-round/privacy.html';
-const ICON={user:icon('<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'),dash:icon('<path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/>'),grow:icon('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'),up:icon('<path d="M6 15l6-6 6 6"/>'),shield:icon('<path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM9 12l2.200 2.200L15.500 10"/>'),flag:icon('<path d="M5 21V4h13l-2.500 4.500L18 13H5"/>'),round:icon('<path d="M12 21v-5M12 16a5 5 0 1 1 4.300-7.500M18.500 4v5h-5"/>'),aim:icon('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),light:icon('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>'),dark:icon('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'),auto:icon('<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M11 18.500h2"/>'),fit:icon('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>'),cash:icon('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.6a4.2 4.2 0 1 0 0 6.8M7.5 11h5M7.5 13.4h4.5"/>'),wallet:icon('<path d="M3 7.5A2.5 2.5 0 0 1 5.500 5H18v3M3 7.500V17a2.500 2.500 0 0 0 2.500 2.500H21V8H5.500M16.500 13.800h.01"/>'),office:icon('<path d="M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2M17 13v0M17 17v0"/>'),bag:icon('<path d="M6 8h12l1.200 12.500H4.800zM9 8V6a3 3 0 0 1 6 0v2"/>'),out:icon('<path d="M4 12v8h16v-8M12 15V3M7.500 7.500 12 3l4.500 4.500"/>'),back:icon('<path d="M4 12v8h16v-8M12 3v12M7.500 10.500 12 15l4.500-4.500"/>'),box:icon('<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>'),map:icon('<path d="M12 21.500C8 16.500 5 13.500 5 9.800a7 7 0 0 1 14 0c0 3.700-3 6.700-7 11.700z"/><circle cx="12" cy="9.800" r="2.500"/>'),report:icon('<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>'),phone:icon('<path d="M5 3h4l1.800 5-2.300 1.700a12 12 0 0 0 5.800 5.800L16 13.200l5 1.800v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),mail:icon('<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'),clock:icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),price:icon('<path d="M12 3h9v9l-9 9-9-9zM16.500 7.500h.01"/>'),lock:icon('<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/>'),leave:icon('<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>'),edit:icon('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'),truck:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',days:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 14h3M8 17h6"/></svg>',people:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg>',set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-width="3"/></svg>'};
+const ICON={bread:icon('<ellipse cx="12" cy="13" rx="9" ry="6"/><path d="M8 11l1.500 3M12 10l1 3.500M15.500 10.500l1 3"/>'),user:icon('<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'),dash:icon('<path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/>'),grow:icon('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'),up:icon('<path d="M6 15l6-6 6 6"/>'),shield:icon('<path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM9 12l2.200 2.200L15.500 10"/>'),flag:icon('<path d="M5 21V4h13l-2.500 4.500L18 13H5"/>'),round:icon('<path d="M12 21v-5M12 16a5 5 0 1 1 4.300-7.500M18.500 4v5h-5"/>'),aim:icon('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),light:icon('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>'),dark:icon('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'),auto:icon('<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M11 18.500h2"/>'),fit:icon('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>'),cash:icon('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.6a4.2 4.2 0 1 0 0 6.8M7.5 11h5M7.5 13.4h4.5"/>'),wallet:icon('<path d="M3 7.5A2.5 2.5 0 0 1 5.500 5H18v3M3 7.500V17a2.500 2.500 0 0 0 2.500 2.500H21V8H5.500M16.500 13.800h.01"/>'),office:icon('<path d="M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2M17 13v0M17 17v0"/>'),bag:icon('<path d="M6 8h12l1.200 12.500H4.800zM9 8V6a3 3 0 0 1 6 0v2"/>'),out:icon('<path d="M4 12v8h16v-8M12 15V3M7.500 7.500 12 3l4.500 4.500"/>'),back:icon('<path d="M4 12v8h16v-8M12 3v12M7.500 10.500 12 15l4.500-4.500"/>'),box:icon('<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>'),map:icon('<path d="M12 21.500C8 16.500 5 13.500 5 9.800a7 7 0 0 1 14 0c0 3.700-3 6.700-7 11.700z"/><circle cx="12" cy="9.800" r="2.500"/>'),report:icon('<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>'),phone:icon('<path d="M5 3h4l1.800 5-2.300 1.700a12 12 0 0 0 5.800 5.800L16 13.200l5 1.800v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),mail:icon('<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'),clock:icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),price:icon('<path d="M12 3h9v9l-9 9-9-9zM16.500 7.500h.01"/>'),lock:icon('<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/>'),leave:icon('<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>'),edit:icon('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'),truck:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',days:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 14h3M8 17h6"/></svg>',people:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg>',set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-width="3"/></svg>'};
 const langs=(bar='')=>`<div class="langs${bar}" role="group" aria-label="${T('language')}">${Object.entries(LANGS).map(([k,[n]])=>`<button type="button" data-lang="${k}" lang="${k}" aria-pressed="${k===lang}">${n}</button>`).join('')}</div>`;
 const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const nice=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'})};
@@ -197,8 +197,8 @@ const sb=supabase.createClient(BREAD.url,BREAD.key,{auth:{storageKey:'bread-auth
 const EMPTY=()=>({orders:null,drivers:{},days:{},settings:{},customers:{},bal:{}});
 let data=EMPTY(),ready=false,me=LS.get('bread-me')?.uid?{...LS.get('bread-me'),all:!!(LS.get('bread-me').admin||LS.get('bread-me').acc)}:null,outbox=[],since={days:'',sales:''},busy=false,again=false,stale=false,relog=false,oldDb=false,dbOk=LS.get('bread-db')===6;
 // Four roles. A customer ("client") only ever talks to the functions made for customers. "all" means the person sees every driver: administrators and accountants. Accountants change nothing.
-const person=p=>({uid:p.uid,name:p.name,admin:p.admin,acc:!!p.accountant,all:p.admin||!!p.accountant,price:+p.price||null,client:p.customer||null,asked:p.delete_asked||null});
-const roleOf=p=>p.client?'customer':p.admin?'admin':p.acc?'accountant':'driver';
+const person=p=>({uid:p.uid,name:p.name,admin:p.admin,acc:!!p.accountant,coord:!!p.coordinator,all:p.admin||!!p.accountant,office:p.admin||!!p.coordinator,price:+p.price||null,client:p.customer||null,asked:p.delete_asked||null});
+const roleOf=p=>p.client?'customer':p.admin?'admin':p.acc?'accountant':p.coord?'coordinator':'driver';
 const conf=()=>merge(DEFAULTS,data.settings.main||{});
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const dayOf=r=>data.days[r.date+'_'+r.driver]??={date:r.date,driver:r.driver,load:{},sales:{}};
@@ -229,6 +229,13 @@ function status(){
   const bad=outbox.filter(o=>o.err).length,n=outbox.length;
   note(relog?T('nAgain'):oldDb?T('nDb'):bad?T('nRefused',{n:pl(bad,'change')}):n&&stale?T('nWaiting',{n:pl(n,'change')}):stale?T('nOffline'):'');
 }
+/* "accepted" is new: a database without it is asked again without it. */
+let noYes=false;
+async function getOrders(n){
+  const q=()=>sb.from('bread_orders').select('id,date,driver,customer,q,note,state,made_by,updated'+(noYes?'':',accepted')).gte('date',ago(60)).or(`date.gte.${ago(n)},state.in.(new,going)`).neq('state','off').order('id');
+  let r=await q();if(r.status===400&&!noYes){noYes=true;r=await q()}
+  if(!r.error&&noYes)for(const o of r.data)o.accepted=o.updated;return r;
+}
 async function pages(make){const all=[];for(let i=0;;i+=1000){const{data:d,error,status:st}=await make().range(i,i+999);if(error)throw{...error,status:st};all.push(...d);if(d.length<1000)return all}}
 /* Send what is waiting, then fetch what changed. */
 async function sync(){
@@ -250,24 +257,25 @@ async function sync(){
     const mine=people.find(p=>p.uid===who);
     if(!mine||!mine.active){if(me?.uid===who)await leave('eOff');return}
     if(mine.customer){await clientSync(mine);return}
+    if(mine.coordinator){await boardSync(mine);return}
     const set=await pages(()=>sb.from('bread_settings').select('*').order('id'));
     const get=async(t,k,o)=>{const a=await pages(()=>{let q=sb.from(t).select('*').gte('date',ago(me.all?31:62));if(since[k])q=q.gte('updated',new Date(new Date(since[k])-60000).toISOString());for(const c of o)q=q.order(c);return q});for(const r of a)if(r.updated>since[k])since[k]=r.updated;return a};
     const d=await get('bread_days','days',['date','driver']),x=await get('bread_sales','sales',['id']);
     let shops,bal;
     try{shops=await pages(()=>sb.from('bread_customers').select('*').order('id'));bal=await pages(()=>sb.rpc('bread_balances').order('customer'));oldDb=oldCol||!dbOk}catch(e){if(e.status!==404)throw e;oldDb=true}
     // Orders are optional: a database without them simply has none.
-    const od=me.acc?{data:[]}:await sb.from('bread_orders').select('id,date,driver,customer,q,note,state,made_by,updated').gte('date',ago(60)).or(`date.gte.${ago(me.all?7:0)},state.in.(new,going)`).neq('state','off').order('id');
+    const od=me.acc?{data:[]}:await getOrders(me.all?7:0);
     if(od.error&&od.status!==404)throw{...od.error,status:od.status};
     if(me?.uid!==who)return;
     const role=roleOf(me);me=person(mine);LS.set('bread-me',me);
     if(roleOf(me)!==role){data.days={};since={days:'',sales:''};home();again=true;keep();render();return}
-    data.drivers=Object.fromEntries(people.map(p=>[p.uid,{name:p.name,login:p.login,admin:p.admin,acc:!!p.accountant,gone:!p.active,price:+p.price||null,client:p.customer||null,asked:p.delete_asked||null,closed:!!p.closed}]));data.portal='customer'in mine;
+    data.drivers=Object.fromEntries(people.map(p=>[p.uid,{name:p.name,login:p.login,admin:p.admin,acc:!!p.accountant,coord:!!p.coordinator,gone:!p.active,price:+p.price||null,client:p.customer||null,asked:p.delete_asked||null,closed:!!p.closed}]));data.portal='customer'in mine;data.coords='coordinator'in mine;
     if(set[0])data.settings={main:{boxKg:+set[0].box_kg,per:set[0].per}};
     if(shops){data.customers=Object.fromEntries(shops.map(r=>[r.id,{...r,start:+r.start}]));data.bal=Object.fromEntries(bal.map(r=>[r.customer,{m:+r.money,b:+r.boxes}]))}
     d.forEach(putDay);x.forEach(r=>putSale({...r,rate:+r.rate}));outbox.forEach(put);
     const had=data.orders;data.orders=od.error?null:Object.fromEntries(od.data.map(o=>[o.id,o]));
     for(const o of outbox)if(o.row.order_id&&data.orders?.[o.row.order_id])data.orders[o.row.order_id].state=o.row.gone?'new':'done';
-    if(had&&!me.acc){const n=(me.all?Object.values(data.orders||{}).filter(o=>o.state==='new'&&data.drivers[o.made_by]?.client):todo()).find(o=>!had[o.id]&&o.date>=iso());if(n)toast(T('newOrder',{n:orderName(n)}))}
+    if(had&&!me.acc){const n=(me.office?Object.values(data.orders||{}).filter(o=>o.state==='new'&&data.drivers[o.made_by]?.client):todo()).find(o=>!had[o.id]&&o.date>=iso());if(n)toast(T('newOrder',{n:orderName(n)}))}
     stale=relog=false;keep();navCheck();render();
   }catch(e){stale=true;if(e?.status===401)relog=true}
   finally{busy=false;if(again)setTimeout(sync);if(me)status()}
@@ -325,7 +333,7 @@ async function leave(msg){
   try{await sb.auth.signOut({scope:'local'})}catch{}
   data=EMPTY();oldDb=false;since={days:'',sales:''};outbox=[];stale=relog=false;login.mode='in';$('view').innerHTML='';door(msg);
 }
-function home(){driver=me.all?null:me.uid;date=null;shop=null;find='';tab='today';stat=null;trip=null;month=null}
+function home(){driver=me.all||me.coord?null:me.uid;date=null;shop=null;find='';tab='today';stat=null;trip=null;month=null}
 function begin(){
   data=merge(EMPTY(),LS.get('bread-cache-'+me.uid)||{});outbox=LS.get('bread-outbox-'+me.uid)||[];since={days:'',sales:''};
   data.drivers[me.uid]??={name:me.name,admin:me.admin,acc:me.acc,price:me.price};outbox.forEach(put);home();ready=true;$('nav').hidden=false;geoLoad();render();sync();if(!me.acc&&!me.client)setTimeout(()=>script('leaflet.js').catch(()=>{}),2500);
@@ -458,7 +466,7 @@ const gmaps=c=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURICo
 /* ---- State ---- */
 let tab='today',date=null,driver=null,draft=null,shop=null,find='',trip=null,month=null,from='today';
 const theDate=()=>date||iso(),key=()=>theDate()+'_'+driver,dayDoc=()=>data.days[key()];
-const drivers=()=>Object.entries(data.drivers).filter(([,d])=>!d.gone&&!d.acc&&!d.client).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
+const drivers=()=>Object.entries(data.drivers).filter(([,d])=>!d.gone&&!d.acc&&!d.coord&&!d.client).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
 const shops=()=>Object.values(data.customers).filter(c=>c.active);
 const low=v=>String(v||'').trim().toLowerCase();
 const shopRow=c=>({id:c.id,name:c.name,contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',kind:c.kind||'',note:c.note||'',country:c.country||'',price:+c.price||null,price_fixed:!!c.price_fixed,start:c.start||0,active:c.active??true,...(me.admin&&data.portal?{driver:c.driver||null}:{})});
@@ -489,17 +497,17 @@ function render(){if(tab!=='map'&&tab!=='go')full=false;drawPill();
   $('day').textContent=nice(theDate());
   const at=tab==='go'?'today':tab==='month'||tab==='map'&&trip&&!trip.live?from:tab;$('mode').setAttribute('aria-label',T('look')+': '+T('look_'+(THEME.now==='dark'?'light':'dark')));
   $('menu').setAttribute('aria-label',T('menu'));$('nav').setAttribute('aria-label',T('menu'));$('shut').setAttribute('aria-label',T('closeMenu'));$('nav').querySelector(".mine").innerHTML=`<b>${bdi(data.home?.name||data.drivers[me.uid]?.name||me.name)}</b><span>${T(roleOf(me))}</span>`;
-  const items=(me.client?[['today','box','navOrders'],['days','report','navMonth'],['me','user','navMe'],['setup','set','navSet']]:[me.all?['today','dash','navDash']:['today','truck','navToday'],['days','days',me.all?'navDrivers':'navDays'],...(me.acc?[]:[['map','map','navMap']]),['shops','people','navShops'],['me','user','navMe'],['setup','set','navSet']]).map(([k,i,w])=>`<button data-tab="${k}"${k===at?' aria-current="page"':''}>${ICON[i]}${T(w)}</button>`).join('')+`<button class="off" data-do="out">${ICON.leave}${T('signOut')}</button>`,list=$('nav').querySelector('.wrap');if(list.was!==items)list.innerHTML=list.was=items; // left alone while nothing changed, so that a press on it is never lost
+  const items=(me.client?[['today','box','navOrders'],['days','report','navMonth'],['me','user','navMe'],['setup','set','navSet']]:me.coord?[['today','bread','navProd'],['days','box','navOrders'],['map','map','navMap'],['me','user','navMe'],['setup','set','navSet']]:[me.all?['today','dash','navDash']:['today','truck','navToday'],...(me.admin&&data.orders?[['prod','bread','navProd']]:[]),['days','days',me.all?'navDrivers':'navDays'],...(me.acc?[]:[['map','map','navMap']]),['shops','people','navShops'],['me','user','navMe'],['setup','set','navSet']]).map(([k,i,w])=>`<button data-tab="${k}"${k===at?' aria-current="page"':''}>${ICON[i]}${T(w)}</button>`).join('')+`<button class="off" data-do="out">${ICON.leave}${T('signOut')}</button>`,list=$('nav').querySelector('.wrap');if(list.was!==items)list.innerHTML=list.was=items; // left alone while nothing changed, so that a press on it is never lost
   if(tab==='go'){if(!nav){tab='today'}else{if($('gomap')?.dataset.k!==lang+nav.id){v.innerHTML=goPage();openGo()}else drawGo();return}}
   if(tab==='map'){if($('map')?.dataset.k!==lang){v.innerHTML=mapPage();drawMap()}return}
-  v.innerHTML=tab==='me'?profile():me.client&&tab!=='setup'?tab==='days'?clientMonth():clientHome():tab==='month'?monthPage():tab==='setup'?setup():tab==='days'?days():tab==='shops'?(data.customers[shop]?shopPage():shopList()):cur?today():dash();
+  v.innerHTML=tab==='me'?profile():tab==='prod'&&me.admin||me.coord&&tab==='today'?prod():me.coord&&tab!=='setup'?ordersPage():me.client&&tab!=='setup'?tab==='days'?clientMonth():clientHome():tab==='month'?monthPage():tab==='setup'?setup():tab==='days'?days():tab==='shops'?(data.customers[shop]?shopPage():shopList()):cur?today():dash();
 }
 /* ---- Dashboard: the figures of a day, a week, a month or a year ---- */
 const pick=()=>{const l=drivers();return l.length?`<h2>${T('whose')}</h2><div class="acts picks">${l.map(([id,d])=>`<button data-driver="${h(id)}">${bdi(d.name)}</button>`).join('')}</div>`:''};
 const askedList=()=>{const l=me.admin?Object.entries(data.drivers).filter(([id,d])=>d.asked&&!d.closed):[];return l.length?`<section class="fig"><h3>${T('askedTitle')}</h3>${l.map(([id,d])=>`<button class="row" data-erase="${h(id)}"${id===me.uid?' disabled':''}>${av(d.name)}<span><b>${bdi(data.customers[d.client]?.name||d.name)}</b><span class="soft">${T(roleOf(d))} · ${T('askedOn',{d:nice(String(d.asked).slice(0,10))})}${id===me.uid?' · '+T('otherAdmin'):''}</span></span></button>`).join('')}</section>`:''};
 function dash(){
   const open=Object.values(data.orders||{}).filter(isOpen);
-  return `<div class="wrap sec"><h1>${T('navDash')}</h1>${askedList()}<div style="margin-top:14px">${figures(true)}</div>${me.admin?`<div class="two"><button class="main" data-do="month">${ICON.report}${T('monthBtn')}</button>${data.orders?`<button class="add" data-do="order">${ICON.box}${T('addOrder')}</button>`:''}</div>`:''}${open.length?orderList():''}${pick()}</div>`;
+  return `<div class="wrap sec"><h1>${T('navDash')}</h1>${askedList()}${me.admin?toAccept():''}<div style="margin-top:14px">${figures(true)}</div>${me.admin?`<div class="two"><button class="main" data-do="month">${ICON.report}${T('monthBtn')}</button>${data.orders?`<button class="add" data-do="order">${ICON.box}${T('addOrder')}</button>`:''}</div>`:''}${open.length?orderList():''}${pick()}</div>`;
 }
 const num4=l=>`<div class="nums">${l.map(([a,b,i])=>`<div>${i?ICON[i]:''}<b style="--n:${String(a).replace(/[\u200e\u200f\u061c]/g,'').length}">${a}</b><span>${b}</span></div>`).join('')}</div>`;
 const av=n=>{const t=String(n||'?').trim(),w=t.split(/\s+/).filter(x=>/^[\p{L}\p{N}]/u.test(x));return `<i class="av a${[...t].reduce((a,c)=>a+c.codePointAt(0),0)%3}" data-i="${h((w.slice(0,/[\u0600-\u06ff]/.test(t)?1:2).map(x=>[...x][0]).join('')||'?').toUpperCase())}" aria-hidden="true"></i>`};
@@ -520,7 +528,7 @@ function shopPage(){
   ${me.acc?'':`<div class="acts"><button${me.admin?' class="go"':''} data-do="pay">${ICON.wallet}${T('payBtn')}</button>${!me.acc&&data.orders?`<button data-do="orderHere">${ICON.box}${T('addOrder')}</button>`:''}${canEdit(c)?`<button data-do="editShop">${ICON.edit}${T('edit')}</button>${data.portal?`<button data-spot="${h(c.id)}">${ICON.map}${T(c.lat?'movePlace':'setPlace')}</button>`:''}`:''}${me.admin&&data.portal?`<button data-do="access">${ICON.lock}${T('access')}</button>`:''}</div>`}</div></div>
   <div class="wrap sec">${data.portal?`<h2>${T('navMonth')}</h2>${statement(shop)}`:''}<h2>${T('shopLog')}</h2><p class="soft" style="margin-bottom:10px">${T(me.all?'shopLogAll':'shopLogMine')}</p>${l.length?`<div class="card">${l.map(x=>`<button class="row" data-open="${h(x.date)}|${h(x.driver)}"><span><b>${nice(x.date)}</b><span class="soft">${what(x)}${me.all&&data.drivers[x.driver]?' · '+bdi(data.drivers[x.driver].name):''}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span></span></button>`).join('')}</div>`:none('bag','noSales')}</div>${me.all?'':dock('saleHere')}`;
 }
-const orderCards=()=>{const l=todo(theDate()),mine=!me.all&&data.orders&&theDate()===iso();return me.acc||!l.length&&!mine?'':`<div class="wrap sec orders"><h2>${T('toDeliver')}</h2>${l.map(o=>{const c=data.customers[o.customer]||{},on=nav?.id===o.id&&nav.left;return `<div class="card order${o.state==='going'?' going':''}"><div class="row">${av(c.name)}<span><b>${bdi(c.name||T('unknown'))}</b><span class="soft">${sumQ(o.q)?what(o):''}</span>${c.address?`<span class="soft">${bdi(c.address)}</span>`:''}${o.note?`<span class="soft">${bdi(o.note)}</span>`:''}</span><span class="n">${on?`<b>${mins(nav.left.s)}</b><span class="soft">${dist(nav.left.m)}</span>`:late(o)?`<b class="due">${T('late')}</b><span class="soft">${nice(o.date)}</span>`:o.date!==iso()?`<b>${nice(o.date)}</b>`:''}</span></div>${me.all?'':`<div class="two"><button class="main" data-go="${h(o.id)}"${c.lat?'':' disabled'}>${ICON.map}${T(nav?.id===o.id?'goOn':'goStart')}</button><button data-deliver="${h(o.id)}">${ICON.out}${T('deliver')}</button></div>${c.lat?'':`<p class="soft small">${T('noPin')}</p><button class="link" data-spot="${h(o.customer)}">${ICON.map}${T('setPlace')}</button><p class="soft small">${c.address?` <a href="${h(gmaps(c))}" target="_blank" rel="noopener noreferrer">Google Maps</a>`:''}</p>`}${late(o)&&o.made_by===me.uid?`<button class="link" data-was="${h(o.id)}">${T('wasDone')}</button>`:''}${o.made_by===me.uid?`<button class="link" data-order="${h(o.id)}">${ICON.edit}${T('editOrder')}</button>`:''}`}</div>`}).join('')}${mine?`<button class="add" data-do="order">${ICON.box}${T('addOrder')}</button>`:''}</div>`};
+const orderCards=()=>{const l=todo(theDate()),mine=!me.all&&data.orders&&theDate()===iso();return me.acc||!l.length&&!mine?'':`<div class="wrap sec orders"><h2>${T('toDeliver')}</h2>${l.map(o=>{const c=data.customers[o.customer]||{},on=nav?.id===o.id&&nav.left;return `<div class="card order${o.state==='going'?' going':''}"><div class="row">${av(c.name)}<span><b>${bdi(c.name||T('unknown'))}</b><span class="soft">${sumQ(o.q)?what(o):''}</span>${c.address?`<span class="soft">${bdi(c.address)}</span>`:''}${o.note?`<span class="soft">${bdi(o.note)}</span>`:''}</span><span class="n">${on?`<b>${mins(nav.left.s)}</b><span class="soft">${dist(nav.left.m)}</span>`:late(o)?`<b class="due">${T('late')}</b><span class="soft">${nice(o.date)}</span>`:o.date!==iso()?`<b>${nice(o.date)}</b>`:''}${waits(o)?`<span class="count">${T('o_wait')}</span>`:''}</span></div>${me.all?'':`<div class="two"><button class="main" data-go="${h(o.id)}"${c.lat?'':' disabled'}>${ICON.map}${T(nav?.id===o.id?'goOn':'goStart')}</button><button data-deliver="${h(o.id)}">${ICON.out}${T('deliver')}</button></div>${c.lat?'':`<p class="soft small">${T('noPin')}</p><button class="link" data-spot="${h(o.customer)}">${ICON.map}${T('setPlace')}</button><p class="soft small">${c.address?` <a href="${h(gmaps(c))}" target="_blank" rel="noopener noreferrer">Google Maps</a>`:''}</p>`}${late(o)&&o.made_by===me.uid?`<button class="link" data-was="${h(o.id)}">${T('wasDone')}</button>`:''}${o.made_by===me.uid?`<button class="link" data-order="${h(o.id)}">${ICON.edit}${T('editOrder')}</button>`:''}`}</div>`}).join('')}${mine?`<button class="add" data-do="order">${ICON.box}${T('addOrder')}</button>`:''}</div>`};
 const dock=k=>`<div class="dock"><div class="wrap"><button data-do="${k}">${ICON.plus}${T('saleBtn')}</button></div></div>`;
 function today(){
   const c=conf(),d=dayDoc(),t=totals(d,c),loaded=sumQ(d?.load);
@@ -548,9 +556,50 @@ function days(){
     const l=by[k],n=l.reduce((t,x)=>t+x[2].nSold,0),m=l.reduce((t,x)=>t+x[2].money,0),paid=l.reduce((t,x)=>t+x[2].paid,0);
     return `<h2>${nice(k)}</h2><p style="margin-bottom:10px">${T('sold',{n:pl(n,'bag')})} · <b>${cash(m)}</b> · ${T('paidN',{n:cash(paid)})}</p><div class="card">${l.map(([id,d,t])=>`<button class="row" data-open="${h(d.date)}|${h(d.driver)}">${av(data.drivers[d.driver]?.name)}<span><b>${data.drivers[d.driver]?bdi(data.drivers[d.driver].name):T('unknown')}</b><span class="soft">${T('dayLine',{a:num(sumQ(d.load)),b:num(t.nLeft)})}</span></span><span class="n"><b>${cash(t.money)}</b><span class="soft">${T('sold',{n:num(t.nSold)})}</span></span></button>`).join('')}</div>`}).join('')||`<div style="margin-top:14px">${none('days','noDays')}</div>`}</div>`;
 }
+/* ---- Orders that wait for an answer, and the bread a day needs. For the administrator and the coordinator. ---- */
+const waits=o=>o.state==='new'&&!o.accepted;
+function toAccept(){
+  const l=Object.values(data.orders||{}).filter(waits).sort((a,b)=>a.date.localeCompare(b.date));
+  return l.length?`<section class="orders"><h2>${T('toAccept')} <span class="count on">${num(l.length)}</span></h2>${l.map(o=>`<div class="card order"><button class="row" data-order="${h(o.id)}">${av(orderName(o))}<span><b>${bdi(orderName(o))}</b><span class="soft">${what(o)}</span><span class="soft">${o.date===iso()?T('navToday'):late(o)?`<b class="due">${T('late')} · ${nice(o.date)}</b>`:nice(o.date)} · ${data.drivers[o.driver]?bdi(data.drivers[o.driver].name):`<b class="due">${T('noDriver')}</b>`}</span>${o.note?`<span class="soft">${bdi(o.note)}</span>`:''}</span></button><div class="two"><button class="main" data-answer="yes" data-id="${h(o.id)}">${T('accept')}</button><button data-answer="no" data-id="${h(o.id)}">${T('refuse')}</button></div></div>`).join('')}</section>`:'';
+}
+async function answer(id,a,b){
+  const o=data.orders?.[id];if(!o)return;if(b)b.disabled=true;
+  const say=(x,then)=>sb.rpc('bread_order_answer',{order_id:id,answer:x}).then(({error,status:st})=>{if(error){if(b)b.disabled=false;toast(T(st===404?'nDb':st===400?'eAnswer':'eNet'));sync();return}then()},()=>{if(b)b.disabled=false;toast(T('eNet'))});
+  await say(a,()=>{if(a==='yes')o.accepted=new Date().toISOString();else delete data.orders[id];keep();render();if(draft?.kind==='order'&&draft.id===id)close();toast(T(a==='yes'?'accepted':'refused',{n:orderName(o)}),()=>say('wait',()=>{o.accepted=null;o.state='new';data.orders[id]=o;keep();render()}))});
+}
+let prodDay=null;
+const addQ=(a,q)=>{for(const s of SIZES)a[s]=(a[s]||0)+(q?.[s]||0);return a};
+function prod(){
+  const day=prodDay||iso(),now=day===iso(),c=conf(),l=Object.values(data.orders||{}).filter(o=>o.date===day||now&&late(o)),all=l.reduce((a,o)=>addQ(a,o.q),{}),n=sumQ(all),wait=sumQ(l.filter(waits).reduce((a,o)=>addQ(a,o.q),{})),done=sumQ(l.filter(o=>o.state==='done').reduce((a,o)=>addQ(a,o.q),{}));
+  const loadOf=d=>Object.values(data.days).filter(x=>x.date===d).reduce((a,x)=>addQ(a,x.load),{}),week=plus(day,-7),was=week<=iso()&&week>=ago(8)?sumQ(loadOf(week)):0,out=day<=iso()?sumQ(loadOf(day)):0;
+  const by={};for(const o of l)(by[o.driver||'']??=[]).push(o);
+  const names=q=>SIZES.filter(s=>q[s]).map(s=>`<bdi>${num(q[s])} × ${s} ${T('g')}</bdi>`).join(' + ');
+  return `<div class="van"><div class="wrap"><div class="turn"><button data-prod="-1" aria-label="${T('prevDay')}"${day<=ago(7)?' disabled':''}>‹</button><b>${now?T('navToday')+' · ':''}${long(day)}</b><button data-prod="1" aria-label="${T('nextDay')}"${day>=plus(iso(),60)?' disabled':''}>›</button></div>
+  <h1><span class="big">${num(n)}</span></h1><p style="font-size:19px;font-weight:600">${T('toMake')}</p><p>${T('makeSum',{p:num(n*5),kg:kg(breadKg(all)),b:pl(boxesFor(all,c),'box')})}</p>
+  <div class="sizes">${SIZES.map(s=>`<div class="size k${s}"><span>${s} ${T('g')}</span><b>${num(all[s]||0)}</b><span>${pl(Math.ceil((all[s]||0)/c.per[s]),'box')}</span></div>`).join('')}</div></div></div>
+  <div class="wrap sec">${toAccept()}<h2>${T('dayState')}</h2>${num4([[num(l.length),T('orders'),'box'],[num(wait),T('bagsWait'),'clock'],...(day<=iso()?[[num(out),T('bagsLoaded'),'truck'],[num(done),T('bagsDone'),'out']]:[]),...(was?[[num(was),T('lastWeek'),'days']]:[])])}
+  <p class="soft small" style="margin-top:10px">${T('makeHelp')}</p>
+  <h2>${T('byDriver')}</h2>${l.length?Object.entries(by).sort((a,b)=>!a[0]-!b[0]||String(data.drivers[a[0]]?.name).localeCompare(String(data.drivers[b[0]]?.name))).map(([id,x])=>{const q=x.reduce((a,o)=>addQ(a,o.q),{}),d=data.drivers[id];return `<div class="card" style="margin-bottom:12px"><div class="row">${av(d?.name)}<span><b>${d?bdi(d.name):T('noDriver')}</b><span class="soft">${names(q)}</span></span><span class="n"><b>${pl(sumQ(q),'bag')}</b><span class="soft">${pl(boxesFor(q,c),'box')}</span></span></div>${x.sort((a,b)=>orderName(a).localeCompare(orderName(b))).map(o=>orderRow(o,true)).join('')}${d?.phone?`<div class="row">${callTo(d.phone)}</div>`:''}</div>`}).join(''):none('box','noDay')}
+  <button class="add wide" data-do="order">${ICON.box}${T('addOrder')}</button></div>`;
+}
+const ordersPage=()=>`<div class="wrap sec"><h1>${T('navOrders')}</h1><button class="add wide" data-do="order" style="margin-top:14px">${ICON.box}${T('addOrder')}</button>${toAccept()}${orderList()||`<div style="margin-top:14px">${none('box','noOpen2')}</div>`}</div>`;
+const tag=o=>`<span class="count${waits(o)?'':' on'}">${T(waits(o)?'o_wait':o.state==='new'?'o_yes':'o_'+o.state)}</span>`;
+const orderRow=(o,inDay)=>`<button class="row" data-order="${h(o.id)}">${inDay?'':av(orderName(o))}<span><b>${bdi(orderName(o))}</b>${inDay&&!late(o)?'':`<span class="soft">${inDay?'':data.drivers[o.driver]?bdi(data.drivers[o.driver].name):`<b class="due">${T('noDriver')}</b>`}${late(o)?`${inDay?'':' · '}<b class="due">${T('late')} · ${nice(o.date)}</b>`:o.date===iso()?'':' · '+nice(o.date)}${!inDay&&data.drivers[o.made_by]?.client?' · '+T('byClient'):''}</span>`}<span class="soft">${sumQ(o.q)?what(o):''}</span></span><span class="n">${tag(o)}</span></button>`;
+/* A coordinator gets one answer without any amount of money, and the orders. */
+async function boardSync(mine){
+  const[{data:b,error,status:st},od]=await Promise.all([sb.rpc('bread_board'),getOrders(8)]);if(error)throw{...error,status:st};if(od.error)throw{...od.error,status:od.status};if(!me||me.uid!==mine.uid)return;
+  const first=!me.coord,had=data.orders;me=person(mine);LS.set('bread-me',me);if(first){data=EMPTY();outbox=[];home()}
+  data.portal=true;data.settings={main:{boxKg:+b.box_kg,per:b.per}};data.bal={};
+  data.drivers=Object.fromEntries(b.people.map(p=>[p.uid,{name:p.name,admin:p.admin,acc:p.accountant,coord:p.coordinator,gone:!p.active,client:p.client,phone:p.phone||''}]));
+  data.customers=Object.fromEntries(b.customers.map(c=>[c.id,c]));
+  data.days=Object.fromEntries(b.days.map(d=>[d.date+'_'+d.driver,{date:d.date,driver:d.driver,load:d.load,sales:{all:{q:d.sold,out:0,back:0,paid:0,rate:0,at:0}}}]));
+  data.orders=Object.fromEntries(od.data.map(o=>[o.id,o]));
+  if(had&&!first){const n=od.data.find(o=>!had[o.id]&&waits(o));if(n)toast(T('newOrder',{n:orderName(n)}))}
+  stale=relog=false;keep();navCheck();render();
+}
 function orderList(){
   const l=Object.values(data.orders||{}).filter(o=>o.date>=iso()||late(o)).sort((a,b)=>a.date.localeCompare(b.date)||'going new done'.indexOf(a.state)-'going new done'.indexOf(b.state));
-  return l.length?`<h2>${T('orders')}</h2><div class="card">${l.map(o=>`<button class="row" data-order="${h(o.id)}">${av(orderName(o))}<span><b>${bdi(orderName(o))}</b><span class="soft">${data.drivers[o.driver]?bdi(data.drivers[o.driver].name):`<b class="due">${T('noDriver')}</b>`}${late(o)?` · <b class="due">${T('late')} · ${nice(o.date)}</b>`:o.date===iso()?'':' · '+nice(o.date)}${data.drivers[o.made_by]?.client?' · '+T('byClient'):''}</span><span class="soft">${sumQ(o.q)?what(o):''}</span></span><span class="n"><span class="count${o.state==='new'?'':' on'}">${T('o_'+o.state)}</span></span></button>`).join('')}</div>`:'';
+  return l.length?`<h2>${T('orders')}</h2><div class="card">${l.map(o=>orderRow(o)).join('')}</div>`:'';
 }
 /* ---- Map ---- */
 let map=null,layer=null,mapSeq=0,mapBusy=false,live=null,nowRows={},pins={},stopPins={},drawn='';
@@ -639,7 +688,7 @@ const panel=t=>{const p=$('mapinfo');if(p.was===t&&p.firstChild)return;const y=p
 /* Every 5 seconds while the map is open: only where the trucks are now. */
 let nowGet=false,noNow=false;
 async function fillNow(){
-  if(noNow||nowGet||document.hidden||tab!=='map'||!me?.admin||!map||!live)return;nowGet=true;
+  if(noNow||nowGet||document.hidden||tab!=='map'||!me?.office||!map||!live)return;nowGet=true;
   try{
     const{data:r,error,status:st}=await sb.from('bread_now').select('*').gte('at',new Date(new Date().setHours(0,0,0,0)).toISOString());if(st===404)noNow=true;if(error||!me)return;
     const was=nowRows;nowRows=Object.fromEntries(r.map(x=>[x.driver,{...x,at:+new Date(x.at)}]));
@@ -672,12 +721,12 @@ function showLive(){
   for(const x of l){
     const up=openPin===x.driver,k=[x.name,fresh(x),up,...(up?[time(x.at),x.stopped,x.left?.left_s,x.left?.left_m]:[])].join();let m=pins[x.driver];
     if(!m){m=pins[x.driver]=L.marker([x.lat,x.lon],{title:x.name}).on('click',e=>{if(e.originalEvent?.target.closest?.('[data-track]'))return;openPin=openPin===x.driver?'':x.driver;showLive();if(openPin)map.panInside(m.getLatLng(),{paddingTopLeft:[130,70],paddingBottomRight:[130,130]})}).addTo(layer)}
-    if(m.at&&x.at>m.at)glide(m,x.lat,x.lon,Math.min(30000,Math.max(1000,x.at-m.at)));else if(!m.at)m.setLatLng([x.lat,x.lon]);m.at=x.at;m.setZIndexOffset(up?900:fresh(x)?500:0);if(m.k!==k){m.k=k;m.setIcon(pin(up?`<b>${bdi(x.name)}</b><small>${T(x.stopped?'liveStop':fresh(x)?'liveNow':'liveOld')} · ${time(x.at)}</small>${fresh(x)&&x.left?`<small>${toward(x.left)}</small>`:''}<button data-track="${h(x.driver)}">${T('seeTrip')}</button>`:h(short(x.name)),(fresh(x)?'now':'old')+(up?' up':' dot')))}
+    if(m.at&&x.at>m.at)glide(m,x.lat,x.lon,Math.min(30000,Math.max(1000,x.at-m.at)));else if(!m.at)m.setLatLng([x.lat,x.lon]);m.at=x.at;m.setZIndexOffset(up?900:fresh(x)?500:0);if(m.k!==k){m.k=k;m.setIcon(pin(up?`<b>${bdi(x.name)}</b><small>${T(x.stopped?'liveStop':fresh(x)?'liveNow':'liveOld')} · ${time(x.at)}</small>${fresh(x)&&x.left?`<small>${toward(x.left)}</small>`:''}${me.admin?`<button data-track="${h(x.driver)}">${T('seeTrip')}</button>`:''}`:h(short(x.name)),(fresh(x)?'now':'old')+(up?' up':' dot')))}
   }
   for(const id in pins)if(!l.some(x=>x.driver===id)){layer.removeLayer(pins[id]);delete pins[id]}
   const off=drivers().filter(([id,d])=>!d.admin&&!l.some(x=>x.driver===id)),c=conf(),n=l.filter(fresh).length;
-  panel(`<header><div><h1>${T('navMap')}</h1><p class="soft small">${T('liveHelp')}</p></div><span class="count${n?' on':''}">${T('onRoad',{n:num(n)})}</span></header>
-  ${l.map(x=>{const d=data.days[iso()+'_'+x.driver],t=totals(d,c);return `<button class="row" data-track="${h(x.driver)}">${av(x.name)}<span><b>${bdi(x.name)}</b><span class="soft state${fresh(x)?' on':''}">${T(x.stopped?'liveStop':fresh(x)?'liveNow':'liveOld')} · ${time(x.at)}</span>${fresh(x)&&x.left?`<span class="toward">${ICON.flag}<span>${toward(x.left)}</span></span>`:''}</span><span class="n"><b>${pl(Math.max(0,t.nLeft),'bag')}</b><span class="soft">${cash(t.money)}</span></span></button>`}).join('')||none('map','liveNone')}
+  panel(`<header><div><h1>${T('navMap')}</h1><p class="soft small">${T(me.admin?'liveHelp':'liveHelp2')}</p></div><span class="count${n?' on':''}">${T('onRoad',{n:num(n)})}</span></header>
+  ${l.map(x=>{const d=data.days[iso()+'_'+x.driver],t=totals(d,c);return `<button class="row" ${me.admin?'data-track':'data-truck'}="${h(x.driver)}">${av(x.name)}<span><b>${bdi(x.name)}</b><span class="soft state${fresh(x)?' on':''}">${T(x.stopped?'liveStop':fresh(x)?'liveNow':'liveOld')} · ${time(x.at)}</span>${fresh(x)&&x.left?`<span class="toward">${ICON.flag}<span>${toward(x.left)}</span></span>`:''}</span><span class="n"><b>${pl(Math.max(0,t.nLeft),'bag')}</b><span class="soft">${me.admin?cash(t.money):T('inTruck2')}</span></span></button>`}).join('')||none('map','liveNone')}
   ${off.length?`<h2>${T('notSharing')}</h2><p class="soft">${off.map(([,d])=>bdi(d.name)).join(T('comma'))}</p>`:''}`);
 }
 /* The driver's map: their customers, the orders to deliver, and themselves. */
@@ -720,7 +769,7 @@ function showTrip(pts,km){
 /* fit: move the map to what is shown. The refresh every 30 seconds leaves the map where the person put it. */
 async function fillMap(fit){
   if(tab!=='map'||!map||!layer||mapBusy&&!fit)return;
-  if(!me.admin){showMine();if(fit)fitMap();return}
+  if(!me.office){showMine();if(fit)fitMap();return}
   const n=++mapSeq,t=trip&&{...trip},here=()=>n===mapSeq&&tab==='map'&&$('map');mapBusy=true;
   if(fit&&(t||!live)){$('mapinfo').scrollTop=0;if(!t)panel(`<p class="soft">${T('opening')}</p>`)}
   try{
@@ -820,7 +869,7 @@ async function clientSync(mine){
   const{data:r,error,status:st}=await sb.rpc('bread_client_home');if(error)throw{...error,status:st};if(!me||me.uid!==mine.uid)return;
   const was=data.home,first=!me.client;me=person(mine);LS.set('bread-me',me);data.home=r;data.portal=true;data.drivers={[me.uid]:{name:me.name,client:me.client}};data.settings={main:{per:r.per}};
   if(first)home();
-  if(was)for(const o of r.orders){const b=was.orders.find(x=>x.id===o.id);if(b&&b.state!==o.state)toast(T({going:'cGoing',done:'cDone',off:'orderOff',new:'cNew'}[o.state]))}
+  if(was)for(const o of r.orders){const b=was.orders.find(x=>x.id===o.id);if(b&&b.state===o.state&&o.accepted&&b.accepted===false)toast(T('cYes'));else if(b&&b.state!==o.state)toast(T(o.refused?'cNo':{going:'cGoing',done:'cDone',off:'orderOff',new:'cNew'}[o.state]))}
   stale=relog=false;keep();render();if(first||!data.prof||Date.now()-profAt>300000){profAt=Date.now();loadProfile()}
 }
 let profAt=0;
@@ -828,10 +877,10 @@ const etaOf=o=>o.eta?Math.max(0,(new Date(o.eta)-Date.now())/1000):null;
 function clientHome(){
   const c=data.home;if(!c)return `<div class="wrap sec"><p class="soft">${T('opening')}</p></div>`;
   const l=c.orders,open=l.filter(o=>o.state==='new'||o.state==='going').sort((a,b)=>(b.state==='going')-(a.state==='going')||late(a)-late(b)||a.date.localeCompare(b.date)),old=l.filter(o=>!open.includes(o)).reverse().slice(0,10);
-  const steps=o=>`<div class="stepper">${['cNew','cGoing','cDone'].map((k,i)=>`<span class="${i<=(o.state==='going'?1:0)?'on':''}">${T(k+'S')}</span>`).join('')}</div>`;
-  const card=o=>{const s=etaOf(o);return `<div class="track"${o===open[0]?' id="next"':''}><h2>${T(o.state==='going'?'cGoing':late(o)?'cLate':'cNew')}</h2>${o.state==='going'?s===null?`<p class="soft">${T('noEta')}</p>`:`<p><span class="eta">${s<60?T('soon'):mins(s)}</span></p><p class="soft">${T('arriveAt',{t:time(+new Date(o.eta))})}</p>`:''}<p style="margin-top:6px"><b>${o.date===iso()?T('navToday'):long(o.date)}</b> · ${what(o)}</p>${o.note?`<p class="soft">${bdi(o.note)}</p>`:''}${steps(o)}${o.state==='new'&&o.mine?`<button class="wide" data-corder="${h(o.id)}">${T('editOrder')}</button>`:''}</div>`};
+  const steps=o=>`<div class="stepper">${(o.accepted===undefined?['cNew','cGoing','cDone']:['cNew','cYes','cGoing','cDone']).map((k,i,a)=>`<span class="${i<=(o.state==='going'?a.length-2:o.accepted?1:0)?'on':''}">${T(k+'S')}</span>`).join('')}</div>`;
+  const card=o=>{const s=etaOf(o);return `<div class="track"${o===open[0]?' id="next"':''}><h2>${T(o.state==='going'?'cGoing':late(o)?'cLate':o.accepted?'cYes':'cNew')}</h2>${o.state==='going'?s===null?`<p class="soft">${T('noEta')}</p>`:`<p><span class="eta">${s<60?T('soon'):mins(s)}</span></p><p class="soft">${T('arriveAt',{t:time(+new Date(o.eta))})}</p>`:''}<p style="margin-top:6px"><b>${o.date===iso()?T('navToday'):long(o.date)}</b> · ${what(o)}</p>${o.note?`<p class="soft">${bdi(o.note)}</p>`:''}${steps(o)}${o.state==='new'&&o.mine&&!o.accepted?`<button class="wide" data-corder="${h(o.id)}">${T('editOrder')}</button>`:''}</div>`};
   return `<div class="van"><div class="wrap"><h1 style="padding-top:8px">${bdi(c.name)}</h1>${num4([[cash(Math.abs(c.money)),T(c.money<0?'creditLabel':'youOwe'),'cash'],[num(c.boxes),T('boxesHeld'),'box']])}${open.map(card).join('')||`<p style="margin-top:16px">${T('noOpen')}</p>`}</div></div>
-  <div class="wrap sec">${data.prof?.driver?`<h2>${T('yourDriver')}</h2>${driverCard(data.prof.driver)}`:''}<h2>${T('pastOrders')}</h2>${old.length?`<div class="card">${old.map(o=>`<div class="row"><span><b>${nice(o.date)}</b><span class="soft">${what(o)}</span></span><span class="n"><span class="count${o.state==='done'?' on':''}">${T(o.state==='done'?'o_done':'o_off')}</span></span></div>`).join('')}</div>`:none('box','noPast')}</div>${c.active?`<div class="dock"><div class="wrap"><button data-do="corder">${ICON.plus}${T('makeOrder')}</button></div></div>`:''}`;
+  <div class="wrap sec">${data.prof?.driver?`<h2>${T('yourDriver')}</h2>${driverCard(data.prof.driver)}`:''}<h2>${T('pastOrders')}</h2>${old.length?`<div class="card">${old.map(o=>`<div class="row"><span><b>${nice(o.date)}</b><span class="soft">${what(o)}</span></span><span class="n"><span class="count${o.state==='done'?' on':''}">${T(o.state==='done'?'o_done':o.refused?'o_no':'o_off')}</span></span></div>`).join('')}</div>`:none('box','noPast')}</div>${c.active?`<div class="dock"><div class="wrap"><button data-do="corder">${ICON.plus}${T('makeOrder')}</button></div></div>`:''}`;
 }
 const clientMonth=()=>`<div class="wrap sec"><h1>${T('navMonth')}</h1>${statement(me.client)}</div>`;
 const hm=v=>{const m=Math.round(v*60);return T('hm',{h:num(Math.floor(m/60)),m:String(m%60).padStart(2,'0')})};
@@ -893,10 +942,10 @@ const qty=(info,big,all)=>SIZES.map(s=>{const l=T('fullBoxes',{n:pl(conf().per[s
 const foot=(ok,del)=>`<p class="bad" id="err" role="alert"></p><div class="foot">${del?`<button type="button" data-do="remove">${del}</button>`:''}<button type="button" data-do="close">${T('cancel')}</button><button class="main" id="ok">${ok}</button></div>`;
 const DEC='inputmode="decimal" dir="ltr"',INT='inputmode="numeric" dir="ltr"';
 const SHEETS={
-  driver:()=>{const d=data.drivers[draft.id];return `<h2>${T(draft.f.role==='customer'?'access':d?'editDriver':'addDriver')}</h2>${draft.f.role==='customer'?`<p class="soft">${T('accessHelp',{n:bdi(data.customers[draft.f.client]?.name||'')})}</p>${d?`<p>${T('loginName')} : <b><bdi dir="ltr">${h(d.login)}</bdi></b></p>`:''}`:d?'':`<p class="soft">${T('giveHelp')}</p>`}${text('name',T('name'),'maxlength="40"')}${d?'':text('login',T('loginName'),PLAIN+' maxlength="30"',T('loginHint'))}${text('password',T(d?'newPassKeep':'password'),PLAIN,T('passHint'))}${d?`<p class="soft">${T('offHelp')}</p>`:''}${draft.id===me.uid||draft.f.role==='customer'?'':`<fieldset><legend>${T('role')}</legend>${['driver','accountant','admin'].map(k=>`<label class="tick"><input type="radio" name="role" id="f-role-${k}" data-k="role" value="${k}"${draft.f.role===k?' checked':''}><span>${T(k)}<span class="soft small">${T(k+'Can')}</span></span></label>`).join('')}</fieldset>`}<div id="own">${text('price',T('driverPrice')+' (€)',DEC,T('driverPriceHelp'))}</div>${d&&!d.client&&data.portal?`<button type="button" class="wide" data-profile="${h(draft.id)}">${T('seeProfile')}</button>`:''}${foot(T('save'),d&&draft.id!==me.uid&&T(d.gone?'turnOn':'turnOff'))}`},
+  driver:()=>{const d=data.drivers[draft.id];return `<h2>${T(draft.f.role==='customer'?'access':d?'editDriver':'addDriver')}</h2>${draft.f.role==='customer'?`<p class="soft">${T('accessHelp',{n:bdi(data.customers[draft.f.client]?.name||'')})}</p>${d?`<p>${T('loginName')} : <b><bdi dir="ltr">${h(d.login)}</bdi></b></p>`:''}`:d?'':`<p class="soft">${T('giveHelp')}</p>`}${text('name',T('name'),'maxlength="40"')}${d?'':text('login',T('loginName'),PLAIN+' maxlength="30"',T('loginHint'))}${text('password',T(d?'newPassKeep':'password'),PLAIN,T('passHint'))}${d?`<p class="soft">${T('offHelp')}</p>`:''}${draft.id===me.uid||draft.f.role==='customer'?'':`<fieldset><legend>${T('role')}</legend>${['driver',...(data.coords?['coordinator']:[]),'accountant','admin'].map(k=>`<label class="tick"><input type="radio" name="role" id="f-role-${k}" data-k="role" value="${k}"${draft.f.role===k?' checked':''}><span>${T(k)}<span class="soft small">${T(k+'Can')}</span></span></label>`).join('')}</fieldset>`}<div id="own">${text('price',T('driverPrice')+' (€)',DEC,T('driverPriceHelp'))}</div>${d&&!d.client&&data.portal?`<button type="button" class="wide" data-profile="${h(draft.id)}">${T('seeProfile')}</button>`:''}${foot(T('save'),d&&draft.id!==me.uid&&T(d.gone?'turnOn':'turnOff'))}`},
   profile:()=>`<h2>${T('editProfile')}</h2>${text('phone',T('phone'),'type="tel" inputmode="tel" maxlength="30" dir="ltr"')}${draft.f.drives?text('vehicle',T('vehicle'),'maxlength="60" dir="auto"',T('vehicleHint'))+text('about',T('about'),'maxlength="200" dir="auto"',T('aboutHint')):''}${foot(T('save'))}`,
   order:()=>{const o=data.orders[draft.id],shopsL=shops().sort((a,b)=>a.name.localeCompare(b.name)),pick=(k,l,opts)=>`<label>${l}<select id="f-${k}" data-k="${k}"><option value="">–</option>${opts.map(([v,n])=>`<option value="${h(v)}"${draft.f[k]===v?' selected':''}>${h(n)}</option>`).join('')}</select></label>`;
-    return `<h2>${T(o?'editOrder':'addOrder')}</h2>${pick('customer',T('customer'),shopsL.map(c=>[c.id,c.name]))}<div class="placebox"><div id="spot" class="lmap" dir="ltr"></div><p class="soft small" id="spothelp" role="status"></p></div>${!me.admin?'':data.drivers[data.customers[draft.f.customer]?.driver]?`<p class="soft">${T('driver')} : <b>${bdi(data.drivers[data.customers[draft.f.customer].driver].name)}</b></p>`:pick('driver',T(data.portal?'driverFor':'driver'),drivers().filter(([,d])=>!d.admin).map(([id,d])=>[id,d.name]))}<label>${T('day')}<input type="date" id="f-date" data-k="date" value="${h(draft.f.date)}"></label>${qty(()=>'',[5,10])}${text('note',T('memo'),'maxlength="300" dir="auto"')}${o&&o.date<=iso()?`<button type="button" class="wide" data-was="${h(o.id)}">${T('wasDone')}</button>`:''}${foot(T('save'),o&&T('cancelOrder'))}`},
+    return `<h2>${T(o?'editOrder':'addOrder')}</h2>${pick('customer',T('customer'),shopsL.map(c=>[c.id,c.name]))}<div class="placebox"><div id="spot" class="lmap" dir="ltr"></div><p class="soft small" id="spothelp" role="status"></p></div>${!me.office?'':data.drivers[data.customers[draft.f.customer]?.driver]?`<p class="soft">${T('driver')} : <b>${bdi(data.drivers[data.customers[draft.f.customer].driver].name)}</b></p>`:pick('driver',T(data.portal?'driverFor':'driver'),drivers().filter(([,d])=>!d.admin).map(([id,d])=>[id,d.name]))}${o&&me.office&&waits(o)?`<div class="two"><button type="button" class="main" data-answer="yes" data-id="${h(o.id)}">${T('accept')}</button><button type="button" data-answer="no" data-id="${h(o.id)}">${T('refuse')}</button></div>`:''}<label>${T('day')}<input type="date" id="f-date" data-k="date" value="${h(draft.f.date)}"></label>${qty(()=>'',[5,10])}${text('note',T('memo'),'maxlength="300" dir="auto"')}${o&&o.date<=iso()?`<button type="button" class="wide" data-was="${h(o.id)}">${T('wasDone')}</button>`:''}${foot(T('save'),o&&T('cancelOrder'))}`},
   ask:()=>`<h2>${T('askTitle')}</h2><p>${T('askGone')}</p><p>${T('askKept')}</p><p>${T('askWho')}</p>${me.admin&&!Object.entries(data.drivers).some(([id,d])=>id!==me.uid&&d.admin&&!d.gone)?`<p class="warn">${T('soleAdmin')}</p>`:''}${foot(T('askSend'))}`,
   erase:()=>{const d=data.drivers[draft.id];return `<h2>${T('eraseTitle')}</h2><p><b>${bdi(data.customers[d.client]?.name||d.name)}</b> · ${T(roleOf(d))} · <bdi dir="ltr">${h(d.login)}</bdi></p><p>${T(d.client?'eraseClient':'eraseMember')}</p><p>${T('askKept')}</p><p class="warn">${T('eraseNoBack')}</p>${foot(T('eraseYes'))}`},
   was:()=>{const o=data.orders[draft.id];return `<h2>${T('wasDone')}</h2><p><b>${bdi(orderName(o))}</b> · ${nice(o.date)} · ${what(o)}</p><p class="soft">${T('wasHelp')}</p>${foot(T('wasYes'))}`},
@@ -991,10 +1040,10 @@ async function submit(){
     const q=draftQ();if(!f.date)return fail(T('eDay'));if(f.date<iso())return fail(T('eDayPast'));if(!sumQ(q))return fail(T('eNothing'));
     go=async()=>{const{error,status:st}=await sb.rpc('bread_client_order',{order_id:id||draft.nid,day:f.date,bags:q,words:f.note.trim()});if(error)throw{k:st===403?'eTooLate':'eSave'};await sync()};msg=T(id?'tSaved':'orderSent');
   }else if(kind==='order'){
-    const q=draftQ();if(!f.customer)return fail(T('eCustomer'));const own=data.customers[f.customer]?.driver;if(me.admin&&own)f.driver=own;if(!f.driver)return fail(T('eDriver'));if(!f.date)return fail(T('eDay'));
+    const q=draftQ();if(!f.customer)return fail(T('eCustomer'));const own=data.customers[f.customer]?.driver;if(me.office&&own)f.driver=own;if(!f.driver)return fail(T('eDriver'));if(!f.date)return fail(T('eDay'));
     go=async()=>{
       if(f.lat&&draft.moved){const{error}=await sb.rpc('bread_place',{shop:f.customer,lat:+f.lat.toFixed(6),lon:+f.lon.toFixed(6)});if(error)throw{};Object.assign(data.customers[f.customer],{lat:f.lat,lon:f.lon})}
-      const row={id:id||draft.nid,date:f.date,driver:f.driver,customer:f.customer,q,note:f.note.trim(),state:data.orders[id]?.driver===f.driver?data.orders[id].state:'new'},{error}=await sb.from('bread_orders').upsert(row);if(error)throw{};data.orders[row.id]={made_by:me.uid,...data.orders[row.id],...row};if(!me.admin){tab='today';date=null}keep()};msg=T('tSaved');
+      const row={id:id||draft.nid,date:f.date,driver:f.driver,customer:f.customer,q,note:f.note.trim(),state:data.orders[id]?.driver===f.driver?data.orders[id].state:'new'},{error}=await sb.from('bread_orders').upsert(row);if(error)throw{};data.orders[row.id]={made_by:me.uid,accepted:new Date().toISOString(),...data.orders[row.id],...row};if(!me.office){tab='today';date=null}keep()};msg=T('tSaved');
   }else
   if(kind==='driver'){
     if(!f.name.trim())return fail(T('eName'));
@@ -1004,13 +1053,13 @@ async function submit(){
       const now=draft.id;
       if(now)await account({action:'edit',uid:now,name:f.name,password:f.password||'',active:!data.drivers[now].gone});
       else{
-        // The account function knows drivers and administrators. An accountant starts as a driver and gets the role just after.
+        // The account function knows drivers and administrators. The others start as a driver and get the role just after.
         await account({action:'add',name:f.name,login:f.login,password:f.password||'',admin:f.role==='admin'});
-        if(f.role!=='accountant'&&f.role!=='customer'&&!price){await sync();return}
+        if(f.role!=='accountant'&&f.role!=='coordinator'&&f.role!=='customer'&&!price){await sync();return}
       }
       const login=f.login?.trim().toLowerCase(),q=sb.from('bread_people').select('*'),{data:p,error:e1}=await(now?q.eq('uid',now):q.eq('login',login)).maybeSingle();
       if(e1||!p)throw{k:now?'eSave':'eRole'};
-      draft.id=p.uid;data.drivers[p.uid]??={name:p.name,login:p.login,admin:p.admin,acc:!!p.accountant,gone:!p.active};
+      draft.id=p.uid;data.drivers[p.uid]??={name:p.name,login:p.login,admin:p.admin,acc:!!p.accountant,coord:!!p.coordinator,gone:!p.active};
       if(f.role==='customer'){
         if(p.customer!==f.client){const{error}=await sb.rpc('bread_set_client',{person:p.uid,shop:f.client});if(error){await account({action:'edit',uid:p.uid,name:p.name,active:false}).catch(()=>{});throw{k:'eRole'}}}
         await sync();return;
@@ -1110,9 +1159,12 @@ document.addEventListener('click',e=>{
   else if(s.do==='geoAsk')open('geo',{});
   else if(s.do==='geoStop'){geoSend();geoStop()}
   else if(s.do==='track')openTrip(driver,theDate());
+  else if(s.truck){openPin=s.truck;showLive();const m=pins[s.truck];if(m)map.setView(m.getLatLng(),Math.max(map.getZoom(),14))}
+  else if(s.answer)answer(s.id,s.answer,b);
+  else if(s.prod){prodDay=plus(prodDay||iso(),+s.prod);render()}
   else if(s.track)openTrip(s.track,iso());
   else if(s.do==='fit')fitMap();
-  else if(s.do==='order'||s.do==='orderHere'||s.do==='orderPin')open('order',{customer:s.do==='orderHere'?shop:s.do==='orderPin'?s.id:'',driver:me.admin?'':me.uid,date:iso(),note:'',...split()});
+  else if(s.do==='order'||s.do==='orderHere'||s.do==='orderPin')open('order',{customer:s.do==='orderHere'?shop:s.do==='orderPin'?s.id:'',driver:me.office?'':me.uid,date:tab==='prod'||me.coord&&tab==='today'?prodDay||iso():iso(),note:'',...split()});
   else if(s.order){const o=data.orders[s.order];if(o.state==='done')toast(T('o_done'));else open('order',{customer:o.customer,driver:o.driver,date:o.date,note:o.note,...split(o.q)},s.order)}
   else if(s.go)navStart(s.go);
   else if(s.deliver){const o=data.orders[s.deliver];date=null;open('sale',{cust:o.customer,name:orderName(o),order:o.id,out:0,back:0,paid:'',...split(o.q)})}
