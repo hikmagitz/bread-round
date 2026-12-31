@@ -14,14 +14,6 @@ insert into demo.accounts(uid,login,name,admin,price,pass,customer)
   ('d0000000-0000-4000-8000-000000000005','demo.client','Restaurant Le Cèdre',false,null,'{{CLIENT}}','demo-client-2')) a(uid,login,name,admin,price,pass,customer)
   on conflict do nothing;
 
-insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new)
-  select '00000000-0000-0000-0000-000000000000',uid,'authenticated','authenticated',login||'@bread-round.hikmagitz.github.io',pass,now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','' from demo.accounts a
-  where not exists(select 1 from auth.users u where u.id=a.uid);
-insert into auth.identities(id,user_id,provider_id,provider,identity_data,last_sign_in_at,created_at,updated_at)
-  select gen_random_uuid(),uid,uid::text,'email',jsonb_build_object('sub',uid,'email',login||'@bread-round.hikmagitz.github.io','email_verified',true),now(),now(),now() from demo.accounts a
-  where not exists(select 1 from auth.identities i where i.user_id=a.uid);
-insert into public.bread_people(uid,name,login,admin,price) select uid,name,login,admin,price from demo.accounts on conflict do nothing;
-
 -- Puts everything back as it was, with dates that end today. It runs once a day, so a reviewer never finds an empty or broken app.
 create or replace function demo.refill() returns void language plpgsql security definer set search_path='' as $$
 declare today date=(now() at time zone 'UTC')::date;
@@ -29,6 +21,14 @@ begin
   delete from public.bread_sales where true; delete from public.bread_orders where true; delete from public.bread_days where true;
   delete from public.bread_points where true; delete from public.bread_trips where true; delete from public.bread_now where true;
   update public.bread_people set customer=null where customer is not null; delete from public.bread_customers where true;
+  -- An account that a reviewer had deleted comes back with its first password.
+  insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new)
+    select '00000000-0000-0000-0000-000000000000',uid,'authenticated','authenticated',login||'@bread-round.hikmagitz.github.io',pass,now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','' from demo.accounts a
+    where not exists(select 1 from auth.users u where u.id=a.uid);
+  insert into auth.identities(id,user_id,provider_id,provider,identity_data,last_sign_in_at,created_at,updated_at)
+    select gen_random_uuid(),uid,uid::text,'email',jsonb_build_object('sub',uid,'email',login||'@bread-round.hikmagitz.github.io','email_verified',true),now(),now(),now() from demo.accounts a
+    where not exists(select 1 from auth.identities i where i.user_id=a.uid);
+  insert into public.bread_people(uid,name,login,admin,price) select uid,name,login,admin,price from demo.accounts on conflict(uid) do update set login=excluded.login,closed=null,delete_asked=null;
   update auth.users u set encrypted_password=a.pass from demo.accounts a where a.uid=u.id;
   update public.bread_people p set name=a.name,admin=a.admin,accountant=false,active=true,price=a.price,updated=now() from demo.accounts a where a.uid=p.uid;
   update public.bread_settings set box_kg=1.5,per='{"400":10,"350":15,"300":15}' where id='main';
