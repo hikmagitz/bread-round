@@ -31,7 +31,7 @@ svg:not(.leaflet-zoom-animated){width:24px;height:24px;fill:none;stroke:currentC
 #scroll{flex:1;overflow-y:auto;background:var(--bg)}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 #top{background:var(--sea);color:#fff}
-@media(max-width:400px){#top .wrap{gap:7px}#top #day{padding:4px 9px;font-size:14px}#menu{width:42px}[dir=rtl] #top #day{font-size:12px;padding-inline:8px}}
+#top #day{flex:none;white-space:nowrap}@media(max-width:400px){#top .wrap{gap:7px}#top #day{padding:4px 9px;font-size:14px}#menu{width:42px}[dir=rtl] #top #day{font-size:12px;padding-inline:8px}}
 /* From the iPhone home screen, iOS fades whatever sits just under the clock, so the header keeps clear of it */.home :is(#top .wrap,nav){padding-top:calc(14px + env(safe-area-inset-top))}
 #top .wrap{display:flex;align-items:center;gap:10px;min-height:58px;padding-top:env(safe-area-inset-top)}
 #who{unicode-bidi:plaintext;background:none;padding:0;font:600 21px/1.25 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
