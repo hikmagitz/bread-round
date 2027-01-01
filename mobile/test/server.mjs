@@ -34,6 +34,7 @@ http.createServer((q,r)=>{
     if(u.pathname==='/rest/v1/rpc/bread_boxes')return say({before:12});
     if(u.pathname==='/rest/v1/rpc/bread_catalog')return say([{id:'product-0001',name:'Test hummus',detail:'250 g',active:true,priced:true,price:2.9}]);
     if(u.pathname==='/rest/v1/rpc/bread_my_pass')return say({gate:false});
+    if(u.pathname==='/rest/v1/rpc/bread_chats')return say([]);
     if(u.pathname==='/rest/v1/rpc/bread_dues_list')return say({subs:[],dues:[]});
     if(u.pathname==='/rest/v1/rpc/bread_ask_deletion')return say(new Date().toISOString());
     if(u.pathname==='/rest/v1/rpc/bread_profile')return say({name:shop.name,login:'test',phone:'+33 6 39 98 00 12',vehicle:'White van',about:'',contact:'',email:'',address:shop.address,country:'DE',driver:{name:'Test driver',phone:'+33 6 39 98 00 12',vehicle:'White van',about:'Before 11'}});

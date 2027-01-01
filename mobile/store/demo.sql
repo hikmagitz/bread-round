@@ -18,6 +18,10 @@ insert into demo.accounts(uid,login,name,admin,price,pass,customer)
 insert into demo.accounts(uid,login,name,admin,pass,coordinator)
   select 'd0000000-0000-4000-8000-000000000006','demo.coordinateur','Coordinateur démo',false,pass,true from demo.accounts where login='demo.client' on conflict do nothing;
 
+-- A second customer, for the messages of demo.chauffeur. Nobody knows this password.
+insert into demo.accounts(uid,login,name,admin,pass,customer)
+  values('d0000000-0000-4000-8000-000000000007','demo.epicerie','Épicerie du Marché',false,extensions.crypt(gen_random_uuid()::text,extensions.gen_salt('bf')),'demo-client-1') on conflict do nothing;
+
 -- Puts everything back as it was, with dates that end today. It runs once a day, so a reviewer never finds an empty or broken app.
 create or replace function demo.refill() returns void language plpgsql security definer set search_path='' as $$
 declare today date=(now() at time zone 'UTC')::date;
@@ -105,6 +109,12 @@ begin
   update public.bread_stock set started=now()-interval '3 hours',gone=false,low=case when size is null then low else 30 end where true;
   insert into public.bread_stock_moves(id,item,at,kind,delta,n,made_by) select 'demo-count-'||item,item,now()-interval '3 hours','count',n,n,'d0000000-0000-4000-8000-000000000001'::uuid
     from(values('bread400',80),('bread350',45),('bread300',60),('demo-stock-1',34),('demo-stock-2',5),('demo-stock-3',26),('demo-stock-4',11800),('demo-stock-5',7)) c(item,n);
+  -- Two conversations. Who tries the app accepts the rules first, as everyone does.
+  delete from public.bread_chat_reports where true; delete from public.bread_chat_blocks where true; delete from public.bread_chat_terms where true; delete from public.bread_messages where true;
+  insert into public.bread_messages(id,customer,driver,sender,body,at,seen)
+    select 'demo-message-'||n,'demo-client-'||c,('d0000000-0000-4000-8000-00000000000'||d)::uuid,('d0000000-0000-4000-8000-00000000000'||w)::uuid,body,now()-make_interval(mins=>m),case when m>60 then now()-make_interval(mins=>m-5) end from(values
+    (1,2,3,5,'Bonjour, pouvez-vous passer avant 11 h aujourd’hui ?',190),(2,2,3,3,'Bonjour, oui. Je commence par Thionville ce matin.',180),(3,2,3,5,'Merci. Les caisses vides sont prêtes.',170),(4,2,3,3,'Je charge le camion, à tout à l’heure.',25),
+    (5,1,2,7,'Bonjour, il me reste 7 caisses vides à vous rendre.',150),(6,1,2,2,'Merci, je les prends à la prochaine livraison.',140),(7,1,2,7,'Entrez par la cour, la rue est en travaux.',20)) x(n,c,d,w,body,m);
 end$$;
 
 -- Two made-up trucks drive up and down between Metz and Thionville, one step a minute, so the map shows something live.
