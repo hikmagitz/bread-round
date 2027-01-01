@@ -30,5 +30,6 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 - `functions/bread-stripe`: Supabase Edge Function for the payment on the site. Deploy it with JWT verification off, with the secrets `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`
+- `functions/bread-store`: Supabase Edge Function that checks purchases made in the App Store and on Google Play. Deploy it with JWT verification off, with the secret `GOOGLE_PLAY_KEY` for Android
 
 The first office account needs a one-time code whose SHA-256 hash is stored in `bread.setup`.
