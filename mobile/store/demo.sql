@@ -9,11 +9,12 @@ alter table demo.accounts add column if not exists coordinator boolean not null 
 insert into demo.accounts(uid,login,name,admin,price,pass,customer)
   select uid::uuid,login,name,admin,price,extensions.crypt(pass,extensions.gen_salt('bf')),customer from(values
   ('d0000000-0000-4000-8000-000000000001','demo.bureau','Bureau démo',true,null,'{{OFFICE}}',null),
-  ('d0000000-0000-4000-8000-000000000002','demo.chauffeur','Chauffeur démo',false,.55,'{{DRIVER}}',null),
+  ('d0000000-0000-4000-8000-000000000002','demo.chauffeur','Livreur démo',false,.55,'{{DRIVER}}',null),
   ('d0000000-0000-4000-8000-000000000003','demo.lucas','Lucas',false,.55,gen_random_uuid()::text,null),
   ('d0000000-0000-4000-8000-000000000004','demo.sofia','Sofia',false,.6,gen_random_uuid()::text,null),
   ('d0000000-0000-4000-8000-000000000005','demo.client','Restaurant Le Cèdre',false,null,'{{CLIENT}}','demo-client-2')) a(uid,login,name,admin,price,pass,customer)
   on conflict do nothing;
+update demo.accounts set name='Livreur démo' where login='demo.chauffeur';
 -- The coordinator has the same password as the customer.
 insert into demo.accounts(uid,login,name,admin,pass,coordinator)
   select 'd0000000-0000-4000-8000-000000000006','demo.coordinateur','Coordinateur démo',false,pass,true from demo.accounts where login='demo.client' on conflict do nothing;
