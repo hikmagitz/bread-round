@@ -15,4 +15,7 @@ xcrun simctl launch $D com.apple.Preferences; T0=$(($(date +%s)*1000)); sleep 5;
 sleep $((MIN*60-245)); xcrun simctl location $D set 49.3500,7.1500; sleep 240 # parked for the last four minutes
 xcrun simctl ui $D appearance dark; xcrun simctl launch $D $ID; sleep 35; xcrun simctl io $D screenshot out/iphone-dark.png
 touch out/stop; for i in $(seq 60); do grep -q '"stopped"' out/points.log && break; sleep 1; done; sleep 90
+# Why the page was started again, if it was: what iOS says about the web view's processes, and how busy the Mac is.
+uptime; xcrun simctl spawn $D log show --last 30m --style compact --predicate '(process CONTAINS "WebKit" OR process == "App" OR process CONTAINS "runningboard") AND (eventMessage CONTAINS[c] "ProcessDidTerminate" OR eventMessage CONTAINS[c] "unresponsive" OR eventMessage CONTAINS[c] "processDidTerminate" OR eventMessage CONTAINS[c] "memory limit" OR eventMessage CONTAINS[c] "didBecomeUnresponsive" OR eventMessage CONTAINS[c] "jetsam")' 2>/dev/null | cut -c1-260 | tail -25
+find ~/Library/Logs/DiagnosticReports -name '*.ips' -mmin -40 2>/dev/null | grep -i "webkit\|App" | head -3 | while read f; do echo "CRASH $f"; head -c 1500 "$f"; done
 node check.mjs out/points.log $T0 $MIN

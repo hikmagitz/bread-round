@@ -31,7 +31,8 @@ jobs:
   iphone:
     # Intel Macs have been free when the Apple silicon ones had a long queue.
     runs-on: macos-15-intel
-    timeout-minutes: 50
+    timeout-minutes: 60
+    strategy: {fail-fast: false,matrix: {try: [1,2]}}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -48,4 +49,4 @@ jobs:
         if: always()
       - uses: actions/upload-artifact@v5
         if: always()
-        with: {name: iphone,path: mobile/test/out}
+        with: {name: 'iphone-${{ matrix.try }}',path: mobile/test/out}
