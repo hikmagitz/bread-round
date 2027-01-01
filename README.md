@@ -19,6 +19,9 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/011_profiles.sql`: a profile for each member. A customer sees the name, phone, vehicle and message of their own driver. Run it after `010_clients.sql`
 - `db/012_delete_account.sql`: anyone can ask in the app for their account to be deleted, and an administrator carries it out. The sign-in, profile and positions go; sales, orders, payments and boxes stay. Run it after `011_profiles.sql`
 - `db/013_coordinator.sql`: the coordinator role, which accepts orders, sees where the trucks are today and the bread each day needs, and never receives an amount of money. Orders from customers wait for an answer from a coordinator or an administrator. Run it after `012_delete_account.sql`
+- `db/014_boxes.sql`: the plastic boxes belong to the company. It records boxes bought, lost, found and counted at the depot, those a driver takes and brings back, and says where each one is. Run it after `013_coordinator.sql`
+- `db/015_production.sql`: the bakery's day, with batches to bake, extra bags beyond the orders and loads that are ready. Only administrators and coordinators reach it. Run it after `014_boxes.sql`
+- `db/016_subscriptions.sql`: what an independent driver owes each month, and if it is paid. Administrators and accountants see everyone, a driver sees their own months, the coordinator sees nothing. The phone apps never show it. Run it after `015_production.sql`
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 
