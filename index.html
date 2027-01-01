@@ -36,7 +36,7 @@ svg:not(.leaflet-zoom-animated){width:24px;height:24px;fill:none;stroke:currentC
 #top .wrap{display:flex;align-items:center;gap:10px;min-height:58px;padding-top:env(safe-area-inset-top)}
 #who{unicode-bidi:plaintext;background:none;padding:0;font:600 21px/1.25 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button#who:not(:disabled){text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--honey)}#who:disabled{opacity:1}
-#day{margin-inline-start:auto;white-space:nowrap;background:#ffffff26;border-radius:99px;padding:4px 12px;font-size:15px;font-weight:600}#day:empty{display:none}#mode{min-height:40px;width:40px;padding:0;border-radius:50%;background:#ffffff26;display:grid;place-items:center;flex:none}#mode svg{width:21px;height:21px}[data-theme=light] #mode .sun,[data-theme=dark] #mode .moon{display:none}
+#day{margin-inline-start:auto;white-space:nowrap;background:#ffffff26;border-radius:99px;padding:4px 12px;font-size:15px;font-weight:600}#day:empty{display:none}
 .langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(max-width:559px){.langs:not(.row4) :nth-child(5){grid-column:1/-1}}@media(min-width:560px){.langs{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .login.van{border-radius:0;padding:0;background:none}#view:has(.login){min-height:100%;background:var(--sea);display:flex;flex-direction:column}.login{flex:1;display:flex;flex-direction:column}
@@ -146,14 +146,14 @@ label{display:grid;gap:5px;font-weight:600}.tick{display:flex;align-items:center
 .acts.box3{display:grid;grid-template-columns:1fr 1fr}.box3 .go{grid-column:1/-1}button.wide,.two a{display:flex;align-items:center;justify-content:center;gap:9px}.groups{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 4px;padding-inline:16px}.groups button{flex:none;min-height:44px;padding:4px 15px;font-size:15px;border-radius:99px}.groups button[aria-pressed=true]{background:var(--act);color:var(--onact)}.adds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.adds button{min-height:44px;padding:4px 14px;font-size:15px;border-radius:99px}.pin.cab span{padding:5px 11px 5px 8px;font-weight:800}.pin.due span{background:#e2705f;color:#2c0d08}.pin.due.up span{background:var(--card);color:var(--ink)}.months{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.months button{min-height:44px;font-size:15px;padding:4px 12px}.months .paid{background:light-dark(#e6ecd6,#46542f);color:light-dark(#4f5c2c,#c6d39a)}.months .late{background:var(--rose);color:var(--bad)}
 </style>
 <script>
-/* Light, dark, or like the phone. Set before anything is drawn, so the page never flashes. */
-const THEME={get pick(){try{return localStorage.getItem('bread-theme')||'auto'}catch{return'auto'}},sys:matchMedia('(prefers-color-scheme:dark)'),
+/* Light unless another look is chosen in the settings: dark, or like the phone. Set before anything is drawn, so the page never flashes. */
+const THEME={get pick(){try{return localStorage.getItem('bread-theme')||'light'}catch{return'light'}},sys:matchMedia('(prefers-color-scheme:dark)'),
   get now(){const p=this.pick;return p==='auto'?this.sys.matches?'dark':'light':p},
-  set(p){try{p==='auto'?localStorage.removeItem('bread-theme'):localStorage.setItem('bread-theme',p)}catch{}this.show()},show(){document.documentElement.dataset.theme=this.now;document.querySelector('meta[name=theme-color]').content=this.now==='dark'?'#1c2664':'#111a4c'}};
+  set(p){try{localStorage.setItem('bread-theme',p)}catch{}this.show()},show(){document.documentElement.dataset.theme=this.now;document.querySelector('meta[name=theme-color]').content=this.now==='dark'?'#1c2664':'#111a4c'}};
 THEME.show();THEME.sys.addEventListener('change',()=>THEME.show());
 
 if(navigator.standalone===true)document.documentElement.classList.add('home');</script></head><body>
-<header id="top"><div class="wrap"><button id="menu" data-do="menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><svg class="mark" viewBox="110 84 292 348" aria-hidden="true"><g stroke="none"><path fill="#e2705f" d="M190 319H297.700L307.200 345H190Z"/><path fill="#ffffff" d="M223 113.700L251 190.700L169 416H113Z"/><path fill="#dcb765" d="M228 100H284L399 416H343Z"/></g><path d="M266.200 128L360.800 388" stroke="#111a4c" stroke-width="8" stroke-dasharray="36 44.200" stroke-linecap="round"/></svg><button id="who" disabled></button><span id="day"></span><button id="mode" data-do="mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></g><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button></div></header>
+<header id="top"><div class="wrap"><button id="menu" data-do="menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><svg class="mark" viewBox="110 84 292 348" aria-hidden="true"><g stroke="none"><path fill="#e2705f" d="M190 319H297.700L307.200 345H190Z"/><path fill="#ffffff" d="M223 113.700L251 190.700L169 416H113Z"/><path fill="#dcb765" d="M228 100H284L399 416H343Z"/></g><path d="M266.200 128L360.800 388" stroke="#111a4c" stroke-width="8" stroke-dasharray="36 44.200" stroke-linecap="round"/></svg><button id="who" disabled></button><span id="day"></span></div></header>
 <div id="note" role="status" hidden><div class="wrap"></div></div>
 <div id="scroll"><main id="view"><div class="wrap sec"></div></main></div>
 <div id="shade"></div><nav id="nav" hidden><header><svg class="mark" viewBox="110 84 292 348" aria-hidden="true"><g stroke="none"><path fill="#e2705f" d="M190 319H297.700L307.200 345H190Z"/><path fill="#ffffff" d="M223 113.700L251 190.700L169 416H113Z"/><path fill="#dcb765" d="M228 100H284L399 416H343Z"/></g><path d="M266.200 128L360.800 388" stroke="#111a4c" stroke-width="8" stroke-dasharray="36 44.200" stroke-linecap="round"/></svg><span>AMAdrive</span><button id="shut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><p class="mine"></p><div class="wrap"></div></nav>
@@ -219,7 +219,7 @@ const conf=()=>merge(DEFAULTS,data.settings.main||{});
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const dayOf=r=>data.days[r.date+'_'+r.driver]??={date:r.date,driver:r.driver,load:{},sales:{}};
 const putDay=r=>{const d=dayOf(r);d.load=r.load;if(r.boxes_out!==undefined){d.bo=r.boxes_out;d.bb=r.boxes_back}};
-const NATIVE=/AMAdrive\//.test(navigator.userAgent); // the phone app never speaks of the subscription
+const NATIVE=/AMAdrive\//.test(navigator.userAgent); // the phone app has its own purchase screen: nothing here shows a price or a way to pay there
 const putSale=r=>{const d=dayOf(r),was=d.sales[r.id],items=r.items??was?.items??{};d.sales[r.id]={items,xb:+(r.extra_base??(r.items?itemsOf(r).reduce((t,i)=>t+i.n*(+data.products?.[i.id]?.base||0),0):was?.xb))||0,name:r.name,q:r.q,out:r.out,back:r.back,at:+new Date(r.at),rate:+(r.rate??d.sales[r.id]?.rate??0),base:+(r.base??d.sales[r.id]?.base)||null,gone:r.gone,customer:r.customer||null,paid:+r.paid||0}};
 const put=o=>o.t==='bread_days'?putDay(o.row):o.t==='bread_customers'?data.customers[o.row.id]={...o.row,start:+o.row.start||0,added_by:data.customers[o.row.id]?data.customers[o.row.id].added_by:me.uid,...(me.all||!data.portal?{}:{driver:me.uid}),...(data.customers[o.row.id]?.lat&&data.customers[o.row.id].address===o.row.address?{lat:data.customers[o.row.id].lat,lon:data.customers[o.row.id].lon}:{})}:putSale(o.row);
 /* What a customer owes: the database's total, plus what this phone has not sent yet. */
@@ -293,7 +293,7 @@ async function sync(){
     const had=data.orders;data.orders=od.error?null:Object.fromEntries(od.data.map(o=>[o.id,o]));
     for(const o of outbox)if(o.row.order_id&&data.orders?.[o.row.order_id])data.orders[o.row.order_id].state=o.row.gone?'new':'done';
     if(had&&!me.acc){const n=(me.office?Object.values(data.orders||{}).filter(o=>o.state==='new'&&data.drivers[o.made_by]?.client):todo()).find(o=>!had[o.id]&&o.date>=iso());if(n)toast(T('newOrder',{n:orderName(n)}))}
-    stale=relog=false;keep();navCheck();render();loadBoxes();loadProducts();if(tab==='today'||tab==='prod')loadPlan();
+    stale=relog=false;keep();navCheck();render();loadBoxes();loadProducts();loadPass();if(tab==='today'||tab==='prod')loadPlan();
   }catch(e){stale=true;if(e?.status===401)relog=true}
   finally{busy=false;if(again)setTimeout(sync);if(me)status()}
 }
@@ -353,7 +353,7 @@ async function leave(msg){
 function home(){driver=me.all||me.coord?null:me.uid;date=null;shop=null;find='';tab='today';stat=null;trip=null;month=null}
 function begin(){
   data=merge(EMPTY(),LS.get('bread-cache-'+me.uid)||{});outbox=LS.get('bread-outbox-'+me.uid)||[];since={days:'',sales:''};
-  data.drivers[me.uid]??={name:me.name,admin:me.admin,acc:me.acc,price:me.price};outbox.forEach(put);home();ready=true;$('nav').hidden=false;geoLoad();render();sync();if(!me.acc&&!me.client)setTimeout(()=>script('leaflet.js').catch(()=>{}),2500);
+  data.drivers[me.uid]??={name:me.name,admin:me.admin,acc:me.acc,price:me.price};outbox.forEach(put);home();ready=true;$('nav').hidden=false;geoLoad();render();sync();paidBack();if(!me.acc&&!me.client)setTimeout(()=>script('leaflet.js').catch(()=>{}),2500);
 }
 /* ---- Position: only while the driver shares it, only with the app open ---- */
 const TILES='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -512,9 +512,10 @@ function render(){if(tab!=='map'&&tab!=='go')full=false;drawPill();
   const cur=data.drivers[driver];
   $('who').textContent=cur&&(tab==='today'||!me.all)?data.home?.name||cur.name:T('app');$('who').disabled=!me.all||tab!=='today'||!cur;$('who').title=me.all?T('change'):'';
   $('day').textContent=nice(theDate());
-  const at=tab==='go'?'today':tab==='month'||tab==='map'&&trip&&!trip.live?from:tab;$('mode').setAttribute('aria-label',T('look')+': '+T('look_'+(THEME.now==='dark'?'light':'dark')));
+  const at=tab==='go'?'today':tab==='month'||tab==='map'&&trip&&!trip.live?from:tab;
   $('menu').setAttribute('aria-label',T('menu'));$('nav').setAttribute('aria-label',T('menu'));$('shut').setAttribute('aria-label',T('closeMenu'));$('nav').querySelector(".mine").innerHTML=`<b>${bdi(data.home?.name||data.drivers[me.uid]?.name||me.name)}</b><span>${T(roleOf(me))}</span>`;
   const items=(me.client?[['today','box','navOrders'],['days','report','navMonth'],['me','user','navMe'],['setup','set','navSet']]:me.coord?[['today','bread','navProd'],['days','box','navOrders'],...(data.prodOn?[['products','tag','navProducts']]:[]),...(data.stockOn?[['stock','shelf','navStock']]:[]),...(data.boxOn?[['boxes','crate','navBoxes']]:[]),['me','user','navMe'],['setup','set','navSet']]:[me.all?['today','dash','navDash']:['today','truck','navToday'],...(me.admin&&data.orders?[['prod','bread','navProd']]:[]),['days','days',me.all?'navDrivers':'navDays'],...(me.acc?[]:[['map','map','navMap']]),['shops','people','navShops'],...(me.all&&data.prodOn?[['products','tag','navProducts']]:[]),...(me.all&&data.stockOn?[['stock','shelf','navStock']]:[]),...(me.all&&data.boxOn?[['boxes','crate','navBoxes']]:[]),...(me.all&&data.subOn&&!NATIVE?[['subs','coin','navSubs']]:[]),['me','user','navMe'],['setup','set','navSet']]).map(([k,i,w])=>`<button data-tab="${k}"${k===at?' aria-current="page"':''}>${ICON[i]}${T(w)}</button>`).join('')+`<button class="off" data-do="out">${ICON.leave}${T('signOut')}</button>`,list=$('nav').querySelector('.wrap');if(list.was!==items)list.innerHTML=list.was=items; // left alone while nothing changed, so that a press on it is never lost
+  if(['today','map','shops','go'].includes(tab)&&locked()&&!(tab==='today'&&date&&date<iso())){v.innerHTML=lockPage();return}
   if(tab==='go'){if(!nav){tab='today'}else{if($('gomap')?.dataset.k!==lang+nav.id){v.innerHTML=goPage();openGo()}else drawGo();return}}
   if(tab==='map'){if($('map')?.dataset.k!==lang){v.innerHTML=mapPage();drawMap()}else if(map&&layer&&!trip&&(drawn==='live'&&live||drawn==='mine')){const had=Object.keys(pins).some(k=>data.customers[k]);drawn==='live'?showLive():showMine();if(!had&&Object.keys(pins).some(k=>data.customers[k]))fitMap()}return}
   v.innerHTML=tab==='boxes'?boxPage():tab==='stock'?stockPage():tab==='products'?productPage():tab==='subs'&&!NATIVE?subPage():tab==='me'?profile():tab==='prod'&&me.admin||me.coord&&tab==='today'?prod():me.coord&&tab!=='setup'?ordersPage():me.client&&tab!=='setup'?tab==='days'?clientMonth():clientHome():tab==='month'?monthPage():tab==='setup'?setup():tab==='days'?days():tab==='shops'?(data.customers[shop]?shopPage():shopList()):cur?today():dash();
@@ -552,13 +553,13 @@ function today(){
   const back=date?`<button class="back" data-do="now">${T('backToday')}</button>`:'',mine=driver===me.uid&&!me.all;
   const share=mine&&!date?`<div class="wrap">${geoCard()}</div>`:'',track=me.admin?`<button class="wide main" data-do="track">${T('seeTrip')}</button>`:'';
   if(!loaded&&!t.sales.length&&me.acc)return `<div class="van"><div class="wrap">${back}<h1 style="padding-top:8px">${T('notStarted')}</h1></div></div>`;
-  if(!loaded&&!t.sales.length)return `<div class="van"><div class="wrap">${back}<svg viewBox="0 0 128 78" style="width:150px;height:92px;stroke:none;direction:ltr;margin-top:10px" aria-hidden="true">${VAN}</svg><h1 style="padding-top:8px">${T('startTitle')}</h1><ol class="steps">${['step1','step2','step3'].map(k=>`<li>${T(k)}</li>`).join('')}</ol><div class="acts"><button class="go" data-do="load">${ICON.truck}${T('loadBtn')}</button></div></div></div>${orderCards()}${share}`;
+  if(!loaded&&!t.sales.length)return `<div class="van"><div class="wrap">${back}<svg viewBox="0 0 128 78" style="width:150px;height:92px;stroke:none;direction:ltr;margin-top:10px" aria-hidden="true">${VAN}</svg><h1 style="padding-top:8px">${T('startTitle')}</h1><ol class="steps">${['step1','step2','step3'].map(k=>`<li>${T(k)}</li>`).join('')}</ol><div class="acts"><button class="go" data-do="load">${ICON.truck}${T('loadBtn')}</button></div></div></div>${passNote()?`<div class="wrap">${passNote()}</div>`:''}${orderCards()}${share}`;
   const crates=SIZES.map(s=>{
     const n=d?.load?.[s]||0,l=Math.max(0,t.left[s]);
     return n?`<div class="size k${s}"><span>${s} ${T('g')}</span><b>${num(t.left[s])}</b><span class="bar" aria-hidden="true"><i style="--p:${Math.min(100,l/n*100)}%"></i></span><span>${pl(Math.ceil(l/c.per[s]),'box')}</span></div>`:''}).join('');
   return `<div class="van"><div class="wrap">${back}<h1><span class="big">${num(t.nLeft)}</span></h1><p style="font-size:19px;font-weight:600">${T('leftTruck')}</p>${loaded?`<span class="bar whole" aria-hidden="true"><i style="--p:${Math.max(0,Math.min(100,t.nLeft/loaded*100))}%"></i></span>`:''}<p>${T('weight',{kg:kg(t.kg),b:pl(t.boxes,'box')})}</p><div class="sizes">${crates}</div>
   ${me.acc?'':`<div class="acts"><button data-do="load">${ICON.truck}${T('editLoad')}</button></div>`}</div></div>
-  ${orderCards()}${share}${mine&&!date?truckCard():''}<div class="wrap">${SIZES.some(s=>t.left[s]<0)?`<p class="warn">${T('overLoad')}</p>`:''}
+  ${passNote()?`<div class="wrap">${passNote()}</div>`:''}${orderCards()}${share}${mine&&!date?truckCard():''}<div class="wrap">${SIZES.some(s=>t.left[s]<0)?`<p class="warn">${T('overLoad')}</p>`:''}
   ${num4([[cash(t.money),T('money'),'cash'],[cash(t.paid),T('received'),'wallet'],...(pays(driver)?[[t.cost===null?T('noPrice'):cash(t.cost),T('toCompany'),'office']]:[]),[num(t.nSold),T('bagsSold'),'bag'],[num(t.out),T('boxesOut'),'out'],[num(t.back),T('boxesBack'),'back']])}${track}
   <div class="sec"><h2>${T('sales')}</h2>${t.sales.length?`${me.acc?'':`<p class="soft" style="margin-bottom:10px">${T('tapEdit')}</p>`}<div class="card">${t.sales.map(x=>`<${me.acc?'div class="row"':`button class="row" data-sale="${h(x.id)}"`}>${av(saleName(x))}<span><b>${saleName(x)?bdi(saleName(x)):T('noName')}</b><span class="soft">${what(x)}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span><span class="soft">${iso(new Date(x.at))===theDate()?new Date(x.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:false}):''}</span></span></${me.acc?'div':'button'}>`).join('')}</div>`:none('bag','noSales')}</div></div>${me.acc?'':dock('sale')}`;
 }
@@ -673,7 +674,7 @@ function productPage(){
   const l=Object.values(data.products),row=p=>`<button class="row" data-product="${h(p.id)}"><i class="move">${ICON.tag}</i><span><b>${bdi(p.name)}</b>${p.detail?`<span class="soft">${bdi(p.detail)}</span>`:''}<span class="soft">${!p.active?T('pdOff'):p.priced?T('pdOn'):`<b class="due">${T('pdWait')}</b>`}</span></span>${me.all&&p.price?`<span class="n"><b>${cash(+p.price)}</b></span>`:''}</button>`,on=l.filter(p=>p.active),off=l.filter(p=>!p.active);
   return `<div class="wrap sec"><h1>${T('navProducts')}</h1><p class="soft">${T(me.coord?'pdHelpC':'pdHelp')}</p><button class="add wide" data-do="productNew" style="margin-top:14px">${ICON.plus}${T('pdAdd')}</button><div style="margin-top:14px">${on.length?`<div class="card">${on.map(row).join('')}</div>`:none('tag','pdNone')}</div>${off.length?`<h2>${T('pdHidden')}</h2><div class="card">${off.map(row).join('')}</div>`:''}</div>`;
 }
-/* ---- The monthly subscription of the drivers. Web only, and it never blocks an account ---- */
+/* ---- The monthly subscription of the drivers. Shown on the web only ---- */
 let subs=null,subErr='';
 async function loadSubs(){
   if(NATIVE||!me||me.client||me.coord)return;const uid=me.uid,{data:r,error,status:st}=await sb.rpc('bread_dues_list').then(x=>x,()=>({error:1}));if(me?.uid!==uid)return;
@@ -685,9 +686,40 @@ function subPage(){
   if(!subs)return `<div class="wrap sec"><h1>${T('navSubs')}</h1><p class="${subErr?'bad':'soft'}">${T(subErr||'opening')}</p></div>`;
   const D=subs.dues,open=D.filter(d=>!d.paid_on),lateL=open.filter(d=>dueState(d)==='late'),m=iso().slice(0,7),now=D.filter(d=>d.month===m),sum=l=>l.reduce((t,d)=>t+ +d.amount,0),L=Object.entries(data.drivers).filter(([id,d])=>roleOf(d)==='driver'&&(!d.gone||D.some(x=>x.driver===id&&!x.paid_on))).sort((a,b)=>a[1].name.localeCompare(b[1].name));
   return `<div class="van"><div class="wrap"><p class="big money">${cash(sum(open))}</p><p>${T('subLeft')}</p>${num4([[T('ofN',{a:num(now.filter(d=>d.paid_on).length),b:num(now.length)}),T('subPaidNow'),'check'],[num(lateL.length),T('subLate'),'clock']])}</div></div>
-  <div class="wrap sec"><p class="soft">${T('subHelp')}</p>${L.map(([id,d])=>{const s=subs.subs.find(x=>x.driver===id),l=D.filter(x=>x.driver===id);return `<div class="card" style="margin-top:12px"><div class="row">${av(d.name)}<span><b>${bdi(d.name)}</b><span class="soft">${s&&!s.until?T('subPer',{n:cash(+s.amount)}):T('subNone')}</span></span>${me.admin?`<button data-sub="${h(id)}">${T(s&&!s.until?'edit':'subStart')}</button>`:''}</div>${l.length?monthChips(l,me.admin):''}</div>`}).join('')||none('people','subNobody')}${D.length?`<button class="wide" data-do="subCsv">${T('csv')}</button>`:''}</div>`;
+  <div class="wrap sec">${'gate'in subs?`<div class="card" style="padding-block:14px;margin-bottom:14px"><p><b>${T(subs.gate?'gateOn':'gateOff')}</b></p><p class="soft" style="margin:4px 0 ${me.admin?12:0}px">${T('gateHelp')}</p>${me.admin?`<button class="wide" data-do="gate">${T(subs.gate?'gateStop':'gateStart')}</button>`:''}</div>`:''}<p class="soft">${T('subHelp')}</p>${L.map(([id,d])=>{const s=subs.subs.find(x=>x.driver===id),l=D.filter(x=>x.driver===id);return `<div class="card" style="margin-top:12px"><div class="row">${av(d.name)}<span><b>${bdi(d.name)}</b><span class="soft">${s&&!s.until?T('subPer',{n:cash(+s.amount)}):T('subNone')}</span>${s?.pass&&!s.until?`<span class="soft">${!s.pass.open?`<b class="due">${T('ps_shut')}</b>`:s.pass.state==='failed'?`<b class="due">${passText(s.pass)}</b>`:passText(s.pass)}</span>`:''}</span>${me.admin?`<button data-sub="${h(id)}">${T(s&&!s.until?'edit':'subStart')}</button>`:''}</div>${l.length?monthChips(l,me.admin):''}</div>`}).join('')||none('people','subNobody')}${D.length?`<button class="wide" data-do="subCsv">${T('csv')}</button>`:''}</div>`;
 }
-const mySub=()=>!NATIVE&&subs&&roleOf(me)==='driver'&&subs.dues.length?`<h2>${T('mySub')}</h2><div class="card" style="padding-block:14px 4px"><p style="margin-bottom:10px">${subs.subs[0]&&!subs.subs[0].until?T('subPer',{n:cash(+subs.subs[0].amount)}):T('subEnded')}</p>${monthChips(subs.dues)}</div>`:'';
+/* One subscription, wherever it is paid: the site, the App Store or Google Play. data.pass is what the database says about this driver. */
+let payOn=null,payBusy=false;
+async function loadPass(){
+  if(!me||roleOf(me)!=='driver')return;const uid=me.uid,{data:r,error}=await sb.rpc('bread_my_pass').then(x=>x,()=>({error:1}));if(me?.uid!==uid||error)return;
+  const was=JSON.stringify(data.pass);data.pass=r;if(JSON.stringify(r)!==was){keep();render()}if(r.amount)NATIVE?STORE?.load():payReady();
+}
+async function payReady(){if(payOn!==null)return;payOn=false;const{data:r,error}=await sb.functions.invoke('bread-stripe',{body:{action:'ready'}}).then(x=>x,()=>({error:1}));if(error)return;payOn=!!r.ready;if(payOn)render()}
+/* In the phone app: what mobile/native.js offers once the store sells the subscription. Until then the app does not speak of it. */
+const STORE=window.AMAstore,selling=()=>!NATIVE||!!STORE?.on();
+const passLive=()=>data.pass?.gate&&data.pass.amount&&roleOf(me)==='driver'?data.pass:null,passPaid=p=>p.until&&Date.now()<new Date(p.until);
+/* No valid subscription: no new round. A round already loaded today goes on to its end. */
+const locked=()=>{const p=passLive();return !!p&&Date.now()>=new Date(p.shut)&&!sumQ(data.days[iso()+'_'+me.uid]?.load)};
+const dayOnly=x=>new Date(x).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
+STORE?.link({sb,h,ICON,toast,render,loadPass,dayOnly,me:()=>me,pass:()=>data.pass});
+const passText=p=>{const on={stripe:'Stripe',apple:'App Store',google:'Google Play'}[p.source];
+  if(p.state==='failed')return T('ps_failed');if(p.running&&p.state==='paying')return T('ps_paying');
+  if(p.running)return T(p.renews?'ps_on':'ps_stop',{w:on,d:dayOnly(p.until)});
+  return p.paid?T('ps_hand',{d:dayOnly(p.until)}):T('ps_none')};
+/* The phone apps have their own purchase screen, so nothing here leads to the site from there. */
+const payButtons=p=>p.running&&p.source!=='stripe'?`<p class="soft">${T('payStore_'+p.source)}</p>`:!payOn?`<p class="soft">${T('payAsk')}</p>`:p.running?`<button class="wide${p.state==='failed'?' main':''}" data-do="payManage">${T('payManage')}</button>`:`<button class="main wide" data-do="payStart">${ICON.coin}${T('payStart',{n:cash(+p.amount)})}</button><p class="soft small" style="margin-top:8px">${T(p.paid?'payLater':'payHow',{d:p.until?dayOnly(p.until):''})}</p>`;
+const lockPage=()=>{const p=data.pass;return `<div class="van"><div class="wrap"><p class="big" style="font-size:2rem">${T('lockTitle')}</p><p>${T(selling()?'lockText':'lockApp')}</p></div></div><div class="wrap sec">${NATIVE?STORE?.on()?STORE.card(p):'':`<div class="card" style="padding-block:16px"><p style="margin-bottom:12px"><b>${T('subPer',{n:cash(+p.amount)})}</b><br>${passText(p)}</p>${payButtons(p)}</div>`}<p class="soft" style="margin-top:14px">${T('lockKeep')}</p></div>`};
+const passNote=()=>{const p=selling()&&passLive();if(!p||passPaid(p)||date&&date!==iso())return'';return `<button class="add wide" data-tab="me" style="margin-top:14px">${ICON.coin}${T('lockSoon',{d:dayOnly(p.shut)})}</button>`};
+async function pay(action,b){
+  if(payBusy)return;payBusy=true;b.disabled=true;const{data:r,error}=await sb.functions.invoke('bread-stripe',{body:{action,lang}}).then(x=>x,()=>({error:1}));payBusy=false;
+  if(!error&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(r?.url)){location.href=r.url;return}
+  b.disabled=false;toast(T(error?.context?.status===409?'payRuns':'payFail'));loadPass();loadSubs();
+}
+/* Back from Stripe: its message to the database can take a few seconds. */
+function paidBack(){if(!/[?&]paid=1/.test(location.search))return;history.replaceState(history.state,'',location.pathname);toast(T('payThanks'));[3,8,20].forEach(s=>setTimeout(()=>{loadPass();loadSubs()},s*1000))}
+/* When the office changes a subscription paid with Stripe, Stripe has to follow. */
+async function followPay(id){const x=subs?.subs.find(x=>x.driver===id)?.pass;if(x?.running!=='stripe')return;const{error}=await sb.functions.invoke('bread-stripe',{body:{action:'follow',driver:id}}).then(x=>x,()=>({error:1}));if(error)toast(T('payFollow'));else loadSubs()}
+const mySub=()=>NATIVE?STORE?.on()&&data.pass?.amount&&roleOf(me)==='driver'?`<h2>${T('mySub')}</h2>${STORE.card(data.pass)}`:'':subs&&roleOf(me)==='driver'&&(subs.dues.length||data.pass?.amount)?`<h2>${T('mySub')}</h2><div class="card" style="padding-block:14px"><p style="margin-bottom:10px"><b>${subs.subs[0]&&!subs.subs[0].until?T('subPer',{n:cash(+subs.subs[0].amount)}):T('subEnded')}</b>${data.pass?.amount?`<br>${passText(data.pass)}`:''}</p>${monthChips(subs.dues)}${data.pass?.amount||data.pass?.running?payButtons(data.pass):''}</div>`:'';
 const ordersPage=()=>`<div class="wrap sec"><h1>${T('navOrders')}</h1><button class="add wide" data-do="order" style="margin-top:14px">${ICON.box}${T('addOrder')}</button>${toAccept()}${orderList()||`<div style="margin-top:14px">${none('box','noOpen2')}</div>`}</div>`;
 const tag=o=>`<span class="count${waits(o)?'':' on'}">${T(waits(o)?'o_wait':o.state==='new'?'o_yes':'o_'+o.state)}</span>`;
 const orderRow=(o,inDay)=>`<button class="row" data-order="${h(o.id)}">${inDay?'':av(orderName(o))}<span><b>${bdi(orderName(o))}</b>${inDay&&!late(o)?'':`<span class="soft">${inDay?'':data.drivers[o.driver]?bdi(data.drivers[o.driver].name):`<b class="due">${T('noDriver')}</b>`}${late(o)?`${inDay?'':' · '}<b class="due">${T('late')} · ${nice(o.date)}</b>`:o.date===iso()?'':' · '+nice(o.date)}${!inDay&&data.drivers[o.made_by]?.client?' · '+T('byClient'):''}</span>`}<span class="soft">${has(o)?what(o):''}</span></span><span class="n">${tag(o)}</span></button>`;
@@ -1071,7 +1103,7 @@ const SHEETS={
   profile:()=>`<h2>${T('editProfile')}</h2>${text('phone',T('phone'),'type="tel" inputmode="tel" maxlength="30" dir="ltr"')}${draft.f.drives?text('vehicle',T('vehicle'),'maxlength="60" dir="auto"',T('vehicleHint'))+text('about',T('about'),'maxlength="200" dir="auto"',T('aboutHint')):''}${foot(T('save'))}`,
   order:()=>{const o=data.orders[draft.id],shopsL=shops().sort((a,b)=>a.name.localeCompare(b.name)),pick=(k,l,opts)=>`<label>${l}<select id="f-${k}" data-k="${k}"><option value="">–</option>${opts.map(([v,n])=>`<option value="${h(v)}"${draft.f[k]===v?' selected':''}>${h(n)}</option>`).join('')}</select></label>`;
     return `<h2>${T(o?'editOrder':'addOrder')}</h2>${pick('customer',T('customer'),shopsL.map(c=>[c.id,c.name]))}${me.coord?'':`<div class="placebox"><div id="spot" class="lmap" dir="ltr"></div><p class="soft small" id="spothelp" role="status"></p></div>`}${!me.office?'':data.drivers[data.customers[draft.f.customer]?.driver]?`<p class="soft">${T('driver')} : <b>${bdi(data.drivers[data.customers[draft.f.customer].driver].name)}</b></p>`:pick('driver',T(data.portal?'driverFor':'driver'),drivers().filter(([,d])=>!d.admin).map(([id,d])=>[id,d.name]))}${o&&me.office&&waits(o)?`<div class="two"><button type="button" class="main" data-answer="yes" data-id="${h(o.id)}">${T('accept')}</button><button type="button" data-answer="no" data-id="${h(o.id)}">${T('refuse')}</button></div>`:''}<label>${T('day')}<input type="date" id="f-date" data-k="date" value="${h(draft.f.date)}"></label>${qty(()=>'',[5,10])}${moreSteps(o?.items)}${text('note',T('memo'),'maxlength="300" dir="auto"')}${o&&o.date<=iso()?`<button type="button" class="wide" data-was="${h(o.id)}">${T('wasDone')}</button>`:''}${foot(T('save'),o&&T('cancelOrder'))}`},
-  ask:()=>`<h2>${T('askTitle')}</h2><p>${T('askGone')}</p><p>${T('askKept')}</p><p>${T('askWho')}</p>${me.admin&&!Object.entries(data.drivers).some(([id,d])=>id!==me.uid&&d.admin&&!d.gone)?`<p class="warn">${T('soleAdmin')}</p>`:''}${foot(T('askSend'))}`,
+  ask:()=>`<h2>${T('askTitle')}</h2><p>${T('askGone')}</p><p>${T('askKept')}</p><p>${T('askWho')}</p>${data.pass?.running&&data.pass.running!=='stripe'?`<p class="warn">${T('askPass')}</p>`:''}${me.admin&&!Object.entries(data.drivers).some(([id,d])=>id!==me.uid&&d.admin&&!d.gone)?`<p class="warn">${T('soleAdmin')}</p>`:''}${foot(T('askSend'))}`,
   erase:()=>{const d=data.drivers[draft.id];return `<h2>${T('eraseTitle')}</h2><p><b>${bdi(data.customers[d.client]?.name||d.name)}</b> · ${T(roleOf(d))} · <bdi dir="ltr">${h(d.login)}</bdi></p><p>${T(d.client?'eraseClient':'eraseMember')}</p><p>${T('askKept')}</p><p class="warn">${T('eraseNoBack')}</p>${foot(T('eraseYes'))}`},
   was:()=>{const o=data.orders[draft.id];return `<h2>${T('wasDone')}</h2><p><b>${bdi(orderName(o))}</b> · ${nice(o.date)} · ${what(o)}</p><p class="soft">${T('wasHelp')}</p>${foot(T('wasYes'))}`},
   spot:()=>{const c=data.customers[draft.f.customer];return `<h2>${T(c.lat?'movePlace':'setPlace')}</h2><p><b>${bdi(c.name)}</b>${c.address?`<br><span class="soft">${bdi(c.address)}</span>`:''}</p><div class="placebox"><div id="spot" class="lmap" dir="ltr"></div><p class="soft small" id="spothelp" role="status"></p></div>${foot(T('save'))}`},
@@ -1087,6 +1119,7 @@ const SHEETS={
   plan:()=>`<h2>${T('planTitle',{s:draft.f.size})}</h2><p class="soft">${T('planHelp',{n:pl(draft.f.left,'bag')})}</p><div class="pair">${step('times',T('planTimes'))}${step('each',T('planEach'),10)}</div><div class="sum" id="psum"></div>${foot(T('save'))}`,
   batch:()=>`<h2>${T('batchEdit')}</h2>${step('n',T('planEach'),10)}<label>${T('batchState')}<select id="f-state" data-k="state">${['todo','oven','done'].map(k=>`<option value="${k}"${draft.f.state===k?' selected':''}>${T('bt_'+k)}</option>`).join('')}</select></label>${foot(T('save'),T('del'))}`,
   product:()=>{const p=draft.f.p;return `<h2>${T(p?'pdEdit':'pdAdd')}</h2>${text('name',T('name'),'maxlength="60" dir="auto"')}${text('detail',T('pdDetail'),'maxlength="120" dir="auto"',T('pdDetailHelp'))}${me.all?text('price',T('pdPrice')+' (€)',DEC,T('pdPriceHelp'))+text('base',T('pdBase')+' (€)',DEC,T('pdBaseHelp')):`<p class="soft">${T('pdHelpC')}</p>`}<label class="tick"><input type="checkbox" id="f-active" data-k="active"${draft.f.active?' checked':''}><span>${T('pdActive')}</span></label>${foot(T('save'))}`},
+  gate:()=>`<h2>${T(subs.gate?'gateStop':'gateStart')}</h2><p>${T(subs.gate?'gateStopText':'gateStartText')}</p>${foot(T(subs.gate?'gateStop':'gateStart'))}`,
   stock:()=>{const x=draft.f.x,k=draft.f.kind;return `<h2>${bdi(itemName(x))}</h2><p class="soft">${x.size&&!x.started?T('stFirst'):T('stNow',{n:amount(x.n,x)})}</p>${x.size&&!x.started?'':`<div class="langs three" role="group" aria-label="${T('navStock')}">${['in','out','count'].map(m=>`<button type="button" data-skind="${m}" aria-pressed="${m===k}">${T('sm_'+m)}</button>`).join('')}</div>`}${text('n',T('sq_'+k)+' ('+T(x.size?'u_bag':'u_'+x.unit)+')',DEC)}${text('note',T('memo'),'maxlength="200" dir="auto"')}<button type="button" data-sitem="${h(x.id)}">${T('stEdit')}</button>${foot(T('save'))}`},
   sitem:()=>{const f=draft.f,x=f.x;return `<h2>${T(x?'stEdit':'stAdd')}</h2>${x?.size?`<p><b>${bdi(itemName(x))}</b></p>`:`<label>${T('stKind')}<select id="f-kind" data-k="kind">${['ingredient','packaging'].map(k=>`<option value="${k}"${f.kind===k?' selected':''}>${T('sk_'+k)}</option>`).join('')}</select></label>${text('name',T('name'),'maxlength="80" dir="auto"')}<label>${T('stUnit')}<select id="f-unit" data-k="unit">${UNITS.map(k=>`<option value="${k}"${f.unit===k?' selected':''}>${T('u_'+k)}</option>`).join('')}</select></label>`}${x?'':text('n',T('stHave'),DEC)}${text('low',T('stLimit'),DEC,T('stLimitHelp'))}${foot(T('save'),x&&!x.size&&T('del'))}`},
   giveBack:()=>`<h2>${T('bxGive')}</h2><p class="soft">${T('bxGiveHelp')}</p>${step('bb',T('bxGiveN'))}<button type="button" data-do="giveAll">${T('bxGiveAll',{n:num(Math.max(0,draft.f.max))})}</button>${foot(T('save'))}`,
@@ -1094,7 +1127,7 @@ const SHEETS={
   boxCount:()=>`<h2>${T('bxCount')}</h2><p class="soft">${T('bxCountHelp',{n:num(draft.f.expected)})}</p>${text('n',T('bxHow'),INT)}<div class="sum" id="bsum" hidden></div><label class="tick"><input type="checkbox" id="f-fix" data-k="fix" checked><span>${T('bxFix')}<span class="soft small">${T('bxFixHelp')}</span></span></label>${foot(T('save'))}`,
   boxLost:()=>`<h2>${T('bxLose')}</h2><label>${T('bxWhere')}<select id="f-where" data-k="where"><option value="depot">${T('bx_depot')}</option>${boxes.trucks.map(x=>`<option value="d:${h(x.driver)}">${h(data.drivers[x.driver]?.name||T('unknown'))}</option>`).join('')}${shops().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="c:${h(c.id)}">${h(c.name)}</option>`).join('')}</select></label>${text('n',T('bxHow'),INT)}${text('note',T('memo'),'maxlength="200" dir="auto"')}${foot(T('save'))}`,
   sub:()=>{const s=subs.subs.find(x=>x.driver===draft.id);return `<h2>${T('navSubs')}</h2><p><b>${bdi(data.drivers[draft.id].name)}</b></p>${text('amount',T('subAmount')+' (€)',DEC)}${s&&!s.until?'':`<label>${T('subFrom')}<select id="f-first" data-k="first">${[1,0,-1,-2,-3].map(n=>{const m=shiftMonth(iso().slice(0,7),n);return `<option value="${m}"${draft.f.first===m?' selected':''}>${monthName(m)}</option>`}).join('')}</select></label>`}<p class="soft small">${T('subNote')}</p>${foot(T('save'),s&&!s.until&&T('subStop'))}`},
-  due:()=>{const d=draft.f.d;return `<h2>${monthName(d.month)}</h2><p><b>${bdi(data.drivers[draft.id]?.name||'')}</b> · ${cash(+d.amount)}</p>${d.paid_on?`<p class="soft">${T('duePaidOn',{d:long(d.paid_on)})} · ${T('how_'+(d.how||'other'))}</p>`:''}<label>${T('dueHow')}<select id="f-how" data-k="how">${['transfer','cash','card','other'].map(k=>`<option value="${k}"${draft.f.how===k?' selected':''}>${T('how_'+k)}</option>`).join('')}</select></label><label>${T('dueWhen')}<input type="date" id="f-on" data-k="on" max="${iso()}" value="${h(draft.f.on)}"></label>${foot(T('dueYes'),d.paid_on&&T('dueNo'))}`},
+  due:()=>{const d=draft.f.d;return `<h2>${monthName(d.month)}</h2><p><b>${bdi(data.drivers[draft.id]?.name||'')}</b> · ${cash(+d.amount)}</p>${d.paid_on?`<p class="soft">${T('duePaidOn',{d:long(d.paid_on)})} · ${T('how_'+(d.how||'other'))}</p>`:''}<label>${T('dueHow')}<select id="f-how" data-k="how">${[...new Set(['transfer','cash','card','other',draft.f.how])].map(k=>`<option value="${k}"${draft.f.how===k?' selected':''}>${T('how_'+k)}</option>`).join('')}</select></label><label>${T('dueWhen')}<input type="date" id="f-on" data-k="on" max="${iso()}" value="${h(draft.f.on)}"></label>${foot(T('dueYes'),d.paid_on&&T('dueNo'))}`},
   rules:()=>`<h2>${T('rulesTitle')}</h2>${text('bag',T('bagCost')+' (€)',DEC,T('bagCostHelp'))}${draft.f.boxPrice===undefined?'':text('boxPrice',T('boxPrice')+' (€)',DEC,T('boxPriceHelp'))}<div class="pair">${SIZES.map(s=>text('p'+s,T('perBox',{s}),INT)).join('')}${text('boxKg',`${T('boxKg')} (${T('kg')})`,DEC)}${['len','wid','hei'].map((n,i)=>text('d'+i,`${T(n)} (${T('cm')})`,DEC)).join('')}</div>${foot(T('save'))}`
 };
 function open(kind,f,id=null){draft={kind,f,id,nid:uid(),cid:uid(),date:kind==='pay'?iso():theDate(),auto:kind==='sale'&&!id};show()}
@@ -1190,6 +1223,8 @@ async function submit(){
     const v=String(f.n??'').trim(),n=int(v);if(v===''||!/^\d+$/.test(v)||n>100000||!n&&kind!=='boxCount')return fail(T('eAmount'));
     const mv=x=>sb.rpc('bread_box_move',{move:draft.nid,place:'depot',note:(f.note||'').trim(),...x}).then(({error})=>{if(error)throw{}}),w=f.where||'depot',g=f.expected-n,second=draft.cid;
     go=async()=>{if(kind==='boxBuy')await mv({kind:'buy',n});else if(kind==='boxLost')await mv({kind:'lost',n,...(w==='depot'?{}:w[0]==='d'?{place:'driver',driver:w.slice(2)}:{place:'customer',customer:w.slice(2)})});else{await mv({kind:'count',n,expected:f.expected});if(g&&f.fix!==false)await mv({move:second,kind:'lost',n:g,note:T('bxFromCount')})}await loadBoxes()};msg=T('tSaved');
+  }else if(kind==='gate'){
+    go=async()=>{const{error}=await sb.rpc('bread_gate',{on_:!subs.gate});if(error)throw{};await loadSubs()};msg=T('tSaved');
   }else if(kind==='product'){
     const num2=v=>String(v??'').trim()===''?null:dec(v),price=num2(f.price),b=num2(f.base);if(!f.name.trim())return fail(T('eName'));if(price!==null&&!(price>0&&price<=10000)||b!==null&&!(b>=0&&b<=10000))return fail(T('ePrice2'));
     go=async()=>{const{error}=await sb.rpc('bread_product',{product:id||draft.nid,name:f.name.trim(),detail:f.detail.trim(),active:!!f.active,...(me.all?{price,base:b}:{})});if(error)throw{};await loadProducts()};msg=T('tSaved');
@@ -1200,9 +1235,9 @@ async function submit(){
     const low=dec(String(f.low||0)),n=dec(String(f.n||0)),item=id||draft.nid,first=draft.cid;if(!f.x?.size&&!f.name.trim())return fail(T('eName'));if(!(low>=0&&low<=1e7&&n>=0&&n<=1e7))return fail(T('eAmount'));
     go=async()=>{let{error}=await sb.rpc('bread_stock_item',{item,kind:f.kind,name:f.name.trim(),unit:f.unit,low});if(!error&&!id)({error}=await sb.rpc('bread_stock_move',{move:first,item,kind:'count',n}));if(error)throw{};await loadStock()};msg=T('tSaved');
   }else if(kind==='sub'){
-    const a=dec(f.amount||0);if(!(a>0&&a<=10000))return fail(T('eAmount'));go=async()=>{const{error}=await sb.rpc('bread_set_sub',{person:id,amount:a,first:f.first+'-01'});if(error)throw{};await loadSubs()};msg=T('tSaved');
+    const a=dec(f.amount||0);if(!(a>0&&a<=10000))return fail(T('eAmount'));go=async()=>{const{error}=await sb.rpc('bread_set_sub',{person:id,amount:a,first:f.first+'-01'});if(error)throw{};await loadSubs();if(kind==='sub')followPay(id)};msg=T('tSaved');
   }else if(kind==='due'){
-    if(!f.on)return fail(T('eDay'));go=async()=>{const{error}=await sb.rpc('bread_set_due',{person:id,month:f.d.month+'-01',paid_on:f.on,how:f.how});if(error)throw{};await loadSubs()};msg=T('tSaved');
+    if(!f.on)return fail(T('eDay'));go=async()=>{const{error}=await sb.rpc('bread_set_due',{person:id,month:f.d.month+'-01',paid_on:f.on,how:f.how});if(error)throw{};await loadSubs();if(kind==='sub')followPay(id)};msg=T('tSaved');
   }else if(kind==='corder'){
     const q=draftQ();if(!f.date)return fail(T('eDay'));const items=draftItems();if(f.date<iso())return fail(T('eDayPast'));if(!has({q,items}))return fail(T('eNothing2'));
     go=async()=>{const{error,status:st}=await sb.rpc('bread_client_order',{order_id:id||draft.nid,day:f.date,bags:q,words:f.note.trim(),...(data.prodOn?{extras:plain(items)}:{})});if(error)throw{k:st===403?'eTooLate':'eSave'};await sync();if(!id)party()};msg=T(id?'tSaved':'orderSent');
@@ -1238,7 +1273,7 @@ async function submit(){
   }else if(kind==='ask'){
     go=async()=>{const{data:r,error,status:st}=await sb.rpc('bread_ask_deletion');if(error)throw{k:st===404?'nDb':'eNet'};me.asked=r;LS.set('bread-me',me);if(data.drivers[me.uid])data.drivers[me.uid].asked=r};msg=T('askGot');
   }else if(kind==='erase'){
-    go=async()=>{const{error,status:st}=await sb.rpc('bread_close_account',{person:id});if(error)throw{k:st===404?'nDb':'eErase'};await sync()};msg=T('erased');
+    go=async()=>{const{error,status:st}=await sb.rpc('bread_close_account',{person:id});if(error)throw{k:st===404?'nDb':'eErase'};followPay(id);await sync()};msg=T('erased');
   }else if(kind==='was'){
     go=async()=>{const{data:l,error}=await sb.from('bread_orders').update({state:'done'}).eq('id',id).select('id');if(error||!l.length)throw{k:'eSave'};data.orders[id].state='done';if(nav?.id===id)navEnd();keep()};msg=T('tSaved');
   }else if(kind==='profile'){
@@ -1285,7 +1320,7 @@ async function submit(){
 async function remove(){
   if(draft.kind==='batch'){const id=draft.id;if(await savePlan(()=>sb.from('bread_batches').delete().eq('id',id)))close();return}
   if(draft.kind==='sitem'){const f=draft.f,{error}=await sb.rpc('bread_stock_item',{item:draft.id,kind:f.kind,name:f.name,unit:f.unit,low:+f.low||0,gone:true});if(error){$('err').textContent=T('eSave');return}close();await loadStock();toast(T('tSaved'));return}
-  if(draft.kind==='sub'||draft.kind==='due'){const d=draft,{error}=await(d.kind==='sub'?sb.rpc('bread_set_sub',{person:d.id,amount:null}):sb.rpc('bread_set_due',{person:d.id,month:d.f.d.month+'-01',paid_on:null}));if(error){$('err').textContent=T('eSave');return}close();await loadSubs();toast(T('tSaved'));return}
+  if(draft.kind==='sub'||draft.kind==='due'){const d=draft,{error}=await(d.kind==='sub'?sb.rpc('bread_set_sub',{person:d.id,amount:null}):sb.rpc('bread_set_due',{person:d.id,month:d.f.d.month+'-01',paid_on:null}));if(error){$('err').textContent=T('eSave');return}close();await loadSubs();if(d.kind==='sub')followPay(d.id);toast(T('tSaved'));return}
   if(draft.kind==='corder'){const{error,status:st}=await sb.rpc('bread_client_cancel',{order_id:draft.id});if(error){$('err').textContent=T(st===403?'eTooLate':'eSave');return}close();toast(T('orderOff'));sync();return}
   if(draft.kind==='order'){const id=draft.id,{error}=await sb.from('bread_orders').update({state:'off'}).eq('id',id);if(error){$('err').textContent=T('eSave');return}delete data.orders[id];keep();close();toast(T('orderOff'));render();return}
   const{kind,id}=draft;
@@ -1304,7 +1339,7 @@ document.addEventListener('click',e=>{
   if(s.peek){const i=$(s.peek),on=i.type==='password';i.type=on?'text':'password';b.textContent=T(on?'hide':'show');return}
   if(s.lang){setLang(s.lang);if(ready){render();status()}else door(login.err);return}
   if(!ready)return;
-  if(s.tab){menu(false);if(s.tab==='me'){whose=null;loadProfile()}const on=tab==='map'&&s.tab==='map';tab=s.tab;group='';if(tab==='boxes')loadBoxes();if(tab==='stock')loadStock();if(tab==='products')loadProducts();if(tab==='subs'||tab==='me')loadSubs();if(tab==='prod'||tab==='today')loadPlan();trip=null;shop=null;if(me.all&&tab==='today'){driver=null;date=null}find='';$('scroll').scrollTop=0;render();if(on)fillMap(true)}
+  if(s.tab){menu(false);if(s.tab==='me'){whose=null;loadProfile()}const on=tab==='map'&&s.tab==='map';tab=s.tab;group='';if(tab==='boxes')loadBoxes();if(tab==='stock')loadStock();if(tab==='products')loadProducts();if(tab==='subs'||tab==='me'){loadSubs();loadPass()}if(tab==='prod'||tab==='today')loadPlan();trip=null;shop=null;if(me.all&&tab==='today'){driver=null;date=null}find='';$('scroll').scrollTop=0;render();if(on)fillMap(true)}
   else if(b.id==='who'){if(me.all){driver=null;date=null;tab='today';render()}}
   else if(s.driver){driver=s.driver;render()}
   else if(s.editDriver)open('driver',{name:data.drivers[s.editDriver].name,password:'',role:roleOf(data.drivers[s.editDriver]),price:data.drivers[s.editDriver].price||'',client:data.drivers[s.editDriver].client},s.editDriver);
@@ -1342,7 +1377,7 @@ document.addEventListener('click',e=>{
   else if(s.do==='goend')navEnd(true);
   else if(s.do==='full'){full=!full;drawPill()}
   else if(s.do==='gofit'){if(gmap){follow=!follow;if(follow)drawGo();else if(nav?.route)gmap.fitBounds(L.latLngBounds(nav.route.pts.map(p=>[p.lat,p.lon])),{padding:[40,40]});$('gofit').innerHTML=ICON[follow?'fit':'aim']}}
-  else if(s.do==='menu')menu(true);else if(s.do==='mode'){THEME.set(THEME.now==='dark'?'light':'dark');if(tab==='setup')render()}
+  else if(s.do==='menu')menu(true);
   else if(s.look){THEME.set(s.look);render()}
   else if(s.tripday){const d=new Date(trip.date+'T12:00');d.setDate(d.getDate()+ +s.tripday);trip.date=iso(d);fillMap(true)}
   else if(s.stop){const m=stopPins[s.stop];if(m){map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()}}
@@ -1363,6 +1398,8 @@ document.addEventListener('click',e=>{
   else if(s.ready){const day=prodDay||iso(),P=plans[day];P.ready=P.ready.includes(s.ready)?P.ready.filter(x=>x!==s.ready):[...P.ready,s.ready];render();savePlan(()=>sb.from('bread_plans').upsert(planRow(day)))}
   else if(s.do==='giveBack')open('giveBack',{bb:data.days[iso()+'_'+me.uid]?.bb||0,max:truckBoxes()+(data.days[iso()+'_'+me.uid]?.bb||0)})
   else if(s.do==='giveAll'){draft.f.bb=Math.max(0,draft.f.max);$('f-bb').value=draft.f.bb}
+  else if(s.do==='payStart'||s.do==='payManage')pay(s.do==='payStart'?'checkout':'portal',b);
+  else if(s.do==='gate')open('gate',{});
   else if(s.do==='productNew')open('product',{name:'',detail:'',price:'',base:'',active:true});
   else if(s.product){const p=data.products[s.product];open('product',{p,name:p.name,detail:p.detail,price:p.price?String(+p.price):'',base:p.base==null?'':String(+p.base),active:p.active},p.id)}
   else if(s.stock){const x=stock.items.find(x=>x.id===s.stock);open('stock',{x,kind:x.size&&!x.started?'count':'in',n:'',note:''},x.id)}
