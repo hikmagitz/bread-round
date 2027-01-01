@@ -3,7 +3,7 @@
 import {cpSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 const root=new URL('../',import.meta.url),here=new URL('./',import.meta.url),www=new URL('www/',here),test=process.env.TEST==='1';
 rmSync(www,{recursive:true,force:true});mkdirSync(www);
-for(const f of ['supabase.js','config.js','lang.js','leaflet.js','leaflet.css','figtree.woff2','readex-arabic.woff2','icon-192.png','icon-512.png'])cpSync(new URL(f,root),new URL(f,www));
+for(const f of ['supabase.js','config.js','lang.js','leaflet.js','leaflet.css','figtree.woff2','playfair.woff2','readex-arabic.woff2','icon-192.png','icon-512.png'])cpSync(new URL(f,root),new URL(f,www));
 cpSync(new URL('node_modules/@capacitor/core/dist/capacitor.js',here),new URL('capacitor.js',www));
 cpSync(new URL('native.js',here),new URL('native.js',www));
 if(test){
