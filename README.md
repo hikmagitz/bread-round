@@ -34,6 +34,7 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/026_stock_weight.sql`: an optional weight for one piece of each stock item, and the total weight in the app. Run it after `025_cover.sql`
 - `db/027_hand.sql`: a delivery by someone without the app, under their name only, which the office finishes. Run it after `026_stock_weight.sql`
 - `db/028_vat_number.sql`: the VAT number of a customer, and customers from any country. Run it after `027_hand.sql`
+- `db/029_rights.sql`: drivers read their customers and change nothing on them, an administrator sends a driver the customers of someone else, categories for customers and drivers, a description for stock items. Run it after `028_vat_number.sql`
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 - `functions/bread-stripe`: Supabase Edge Function for the payment on the site. Deploy it with JWT verification off, with the secrets `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`
