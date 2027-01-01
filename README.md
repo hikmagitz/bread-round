@@ -28,6 +28,7 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/020_catalog.sql`: products beside the bread. Administrators, accountants and coordinators add them, customers order them once they have a price. Coordinators never see or set a price. Run it after `019_stock.sql`
 - `db/021_passes.sql`: one subscription per driver, whether it is paid on the site (Stripe), on the App Store or on Google Play. An administrator can switch on a rule that stops new rounds when it is not paid, always after seven days. Off until then. Run it after `020_catalog.sql`
 - `db/022_messages.sql`: messages between a customer and the driver who delivers to them. Administrators read every conversation and cannot write. Coordinators and accountants see none. Each message is deleted three months after it is sent. Run it after `021_passes.sql`
+- `db/023_message_rules.sql`: what the phone stores ask for in messages. Rules to accept first (the date is kept), a filter of insults and threats (`bread.bad_words`), reports for the administrators, and blocking a conversation. Run it after `022_messages.sql`, each time
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 - `functions/bread-stripe`: Supabase Edge Function for the payment on the site. Deploy it with JWT verification off, with the secrets `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`
