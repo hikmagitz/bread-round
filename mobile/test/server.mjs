@@ -32,6 +32,7 @@ http.createServer((q,r)=>{
     const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
     if(u.pathname==='/rest/v1/rpc/bread_client_home')return say({name:shop.name,address:shop.address,active:true,price:.9,per:{400:10,350:15,300:15},money:46.8,boxes:7,orders:[{id:'order-0001',date:day(0),q:{400:20},note:'',state:'going',done_at:null,mine:true,eta:new Date(Date.now()+15e5).toISOString()},{id:'order-0002',date:day(1),q:{350:30},note:'',state:'new',done_at:null,mine:true,eta:null}]});
     if(u.pathname==='/rest/v1/rpc/bread_boxes')return say({before:12});
+    if(u.pathname==='/rest/v1/rpc/bread_catalog')return say([{id:'product-0001',name:'Test hummus',detail:'250 g',active:true,priced:true,price:2.9}]);
     if(u.pathname==='/rest/v1/rpc/bread_dues_list')return say({subs:[],dues:[]});
     if(u.pathname==='/rest/v1/rpc/bread_ask_deletion')return say(new Date().toISOString());
     if(u.pathname==='/rest/v1/rpc/bread_profile')return say({name:shop.name,login:'test',phone:'+33 6 39 98 00 12',vehicle:'White van',about:'',contact:'',email:'',address:shop.address,country:'DE',driver:{name:'Test driver',phone:'+33 6 39 98 00 12',vehicle:'White van',about:'Before 11'}});

@@ -22,6 +22,7 @@ insert into demo.accounts(uid,login,name,admin,pass,coordinator)
 create or replace function demo.refill() returns void language plpgsql security definer set search_path='' as $$
 declare today date=(now() at time zone 'UTC')::date;
 begin
+  delete from public.bread_stock_moves where true; update public.bread_stock set started=null where started is not null;
   delete from public.bread_box_moves where true; delete from public.bread_batches where true; delete from public.bread_plans where true;
   delete from public.bread_subs where true; delete from public.bread_dues where true;
   delete from public.bread_sales where true; delete from public.bread_orders where true; delete from public.bread_days where true;
@@ -81,17 +82,29 @@ begin
     ('demo-move-2',now()-interval '6 days','lost','customer','demo-client-4',1,'Cassée');
   insert into public.bread_trips(date,driver,km)
     select d.date,d.driver,round((70+(extract(day from d.date)::int*7+ascii(right(d.driver::text,1))*11)%60)::numeric,1) from public.bread_days d;
+  delete from public.bread_products where true;
+  insert into public.bread_products(id,name,detail,price,base) values
+    ('demo-product-1','Houmous maison','Pot de 250 g',2.9,1.6),('demo-product-2','Manakish au zaatar','Lot de 4',5.5,3.2),('demo-product-3','Baklava assortis','Boîte de 500 g',9.5,6);
   insert into public.bread_orders(id,date,driver,customer,q,note,state,made_by) values
     ('demo-order-1',today,null,'demo-client-7','{"400":20}','For a route test in California','new','d0000000-0000-4000-8000-000000000001'),
     ('demo-order-2',today,null,'demo-client-1','{"400":30,"350":15}','','new','d0000000-0000-4000-8000-000000000001'),
     ('demo-order-3',today,null,'demo-client-4','{"350":45}','','new','d0000000-0000-4000-8000-000000000001'),
     ('demo-order-4',today,null,'demo-client-2','{"400":30,"300":15}','','going','d0000000-0000-4000-8000-000000000005'),
     ('demo-order-5',today+1,null,'demo-client-2','{"400":20,"350":30}','','new','d0000000-0000-4000-8000-000000000005');
+  update public.bread_orders set items='{"demo-product-1":6,"demo-product-3":2}' where id='demo-order-5';
+  update public.bread_orders set items='{"demo-product-2":4}' where id='demo-order-2';
   insert into public.bread_batches(id,date,size,n,state,pos) values
     ('demo-batch-1',today,'400',100,'done',0),('demo-batch-2',today,'350',60,'oven',1),('demo-batch-3',today,'300',15,'todo',2);
   insert into public.bread_plans(date,extra,ready) values(today,'{"400":20}',array['d0000000-0000-4000-8000-000000000003']::uuid[]);
   -- The last one waits: the coordinator or the administrator accepts it.
   update public.bread_orders set accepted=now(),accepted_by='d0000000-0000-4000-8000-000000000001' where id<>'demo-order-5';
+  -- The stock, counted this morning. Only the yeast is low.
+  delete from public.bread_stock where size is null;
+  insert into public.bread_stock(id,kind,name,unit,low) values('demo-stock-1','ingredient','Farine de blé','sack',10),('demo-stock-2','ingredient','Levure','kg',8),('demo-stock-3','ingredient','Sel fin','kg',10),
+    ('demo-stock-4','packaging','Sachets vides','piece',4000),('demo-stock-5','packaging','Étiquettes','carton',3);
+  update public.bread_stock set started=now()-interval '3 hours',gone=false,low=case when size is null then low else 30 end where true;
+  insert into public.bread_stock_moves(id,item,at,kind,delta,n,made_by) select 'demo-count-'||item,item,now()-interval '3 hours','count',n,n,'d0000000-0000-4000-8000-000000000001'::uuid
+    from(values('bread400',80),('bread350',45),('bread300',60),('demo-stock-1',34),('demo-stock-2',5),('demo-stock-3',26),('demo-stock-4',11800),('demo-stock-5',7)) c(item,n);
 end$$;
 
 -- Two made-up trucks drive up and down between Metz and Thionville, one step a minute, so the map shows something live.
