@@ -348,7 +348,7 @@ const WORDS={
   eShopTwice:['This customer is already in the list.','Ce client est déjà dans la liste.','Dieser Kunde steht schon in der Liste.','هذا الزبون موجود بالفعل في القائمة.','Deze klant staat al in de lijst.'],
   // Position and map
   geoOff:['Position not shared','Position non partagée','Standort nicht geteilt','الموقع غير مشارَك','Locatie niet gedeeld'],
-  geoOn:['Position shared with the administrator','Position partagée avec l’administrateur','Standort wird mit dem Administrator geteilt','الموقع مشارَك مع المدير','Locatie gedeeld met de beheerder'],
+  geoOn:['Position shared with the administrator and the coordinator','Position partagée avec l’administrateur et le coordinateur','Standort wird mit dem Administrator und dem Koordinator geteilt','الموقع مشارَك مع المدير والمنسّق','Locatie gedeeld met de beheerder en de coördinator'],
   geoWhy:['Share it at the start of the round.','Partagez-la au début de la tournée.','Teilen Sie ihn zu Beginn der Tour.','شاركه في بداية الجولة.','Deel hem aan het begin van de ronde.'],
   geoOpen:['Keep the app open on the screen.','Gardez l’application ouverte à l’écran.','Lassen Sie die App auf dem Bildschirm offen.','أبقِ التطبيق مفتوحًا على الشاشة.','Houd de app open op het scherm.'],
   geoLast:['Last position: {t}.','Dernière position : {t}.','Letzter Standort: {t}.','آخر موقع: {t}.','Laatste locatie: {t}.'],
