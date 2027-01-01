@@ -2,7 +2,7 @@
   "appId": "io.github.hikmagitz.amadrive",
   "appName": "AMAdrive",
   "webDir": "www",
-  "backgroundColor": "#7a1a16",
+  "backgroundColor": "#111a4c",
   "android": {
     "useLegacyBridge": true
   },

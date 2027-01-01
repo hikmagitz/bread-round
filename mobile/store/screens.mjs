@@ -61,9 +61,9 @@ const all=[
 const pg=await b.newPage({viewport:{width:440,height:956},deviceScaleFactor:3});
 await Promise.all(all.map(async a=>{a.push(await app(a[3],a[4],a[0]==='4-trajet'))}));
 for(const[n,t,s,,,img]of all){
-  await pg.setContent(`<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font('figtree.woff2')});font-weight:300 900}@font-face{font-family:P;src:url(data:font/woff2;base64,${font('playfair.woff2')});font-weight:400 900}*{box-sizing:border-box;margin:0}body{width:440px;height:956px;overflow:hidden;background:linear-gradient(#4e0f0d,#7a1a16 60%,#8c2720);color:#fff;font-family:F;text-align:center}
+  await pg.setContent(`<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font('figtree.woff2')});font-weight:300 900}@font-face{font-family:P;src:url(data:font/woff2;base64,${font('playfair.woff2')});font-weight:400 900}*{box-sizing:border-box;margin:0}body{width:440px;height:956px;overflow:hidden;background:linear-gradient(#0a0f33,#111a4c 60%,#1b2663);color:#fff;font-family:F;text-align:center}
   h1{font:600 38px/1.1 P;padding:36px 26px 0;text-wrap:balance}p{font-size:18px;line-height:1.35;font-weight:500;padding:12px 34px 0;text-wrap:balance}
-  .ph{position:absolute;left:21px;top:204px;width:398px;height:826px;background:#17100e;border-radius:54px;padding:10px}.in{border-radius:44px;overflow:hidden;background:#7a1a16;height:806px}
+  .ph{position:absolute;left:21px;top:204px;width:398px;height:826px;background:#0d0f1e;border-radius:54px;padding:10px}.in{border-radius:44px;overflow:hidden;background:#111a4c;height:806px}
   .st{height:42px;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0 34px;font-weight:700;font-size:15px}.st i{width:25px;height:12px;border:1.5px solid #fff;border-radius:4px;padding:1.5px}.st i::after{content:'';display:block;height:100%;width:85%;background:#fff;border-radius:1.5px}img{display:block;width:378px}</style>
   <h1>${t}</h1><p>${s}</p><div class="ph"><div class="in"><div class="st"><span>11:41</span><i></i></div><img src="data:image/png;base64,${img}"></div></div>`);
   await pg.evaluate(()=>document.fonts.ready);await pg.screenshot({path:`${out}/${n}.jpg`,type:'jpeg',quality:94});
