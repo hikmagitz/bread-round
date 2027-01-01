@@ -776,6 +776,18 @@ const WORDS={
   wtCsv:['Unit weight (g)','Poids unitaire (g)','Stückgewicht (g)','وزن الوحدة (غ)','Stukgewicht (g)'],
   wtTotal:['Total weight (kg)','Poids total (kg)','Gesamtgewicht (kg)','الوزن الإجمالي (كغ)','Totaal gewicht (kg)'],
   eWeight:['Enter a weight above zero, or leave it empty.','Indiquez un poids supérieur à zéro, ou laissez vide.','Geben Sie ein Gewicht über null ein oder lassen Sie es leer.','أدخل وزنًا أكبر من صفر أو اترك الحقل فارغًا.','Vul een gewicht boven nul in, of laat het leeg.'],
+  hnOpt:['Someone without the app','Quelqu’un sans l’application','Jemand ohne die App','شخص لا يستخدم التطبيق','Iemand zonder de app'],
+  hnName:['Name of this person','Nom de cette personne','Name dieser Person','اسم هذا الشخص','Naam van deze persoon'],
+  hnNameHelp:['The customer sees this name.','Le client voit ce nom.','Der Kunde sieht diesen Namen.','يرى الزبون هذا الاسم.','De klant ziet deze naam.'],
+  hnTitle:['Deliveries to finish','Livraisons à finaliser','Abzuschließende Lieferungen','توصيلات يجب إنهاؤها','Leveringen af te ronden'],
+  hnDo:['Finish the delivery','Finaliser la livraison','Lieferung abschließen','إنهاء التوصيل','Levering afronden'],
+  hnWas:['Delivered by someone without the app','Livrée par quelqu’un sans l’application','Von jemandem ohne die App geliefert','سلّمها شخص لا يستخدم التطبيق','Geleverd door iemand zonder de app'],
+  hnHelp:['Enter what was really left at the customer. The sale counts under this name.','Indiquez ce qui a vraiment été laissé au client. La vente compte sous ce nom.','Tragen Sie ein, was wirklich beim Kunden geblieben ist. Der Verkauf zählt unter diesem Namen.','أدخل ما تُرك فعلًا عند الزبون. تُحسب البيعة تحت هذا الاسم.','Vul in wat echt bij de klant is achtergelaten. De verkoop telt onder deze naam.'],
+  hnMoney:['The payment is entered by an administrator.','L’encaissement est saisi par un administrateur.','Die Zahlung trägt ein Administrator ein.','يُدخل المدير المبلغ المقبوض.','De betaling wordt door een beheerder ingevoerd.'],
+  hnNoPrice:['This customer has no price yet. An administrator has to finish this delivery.','Ce client n’a pas encore de prix. Un administrateur doit finaliser cette livraison.','Dieser Kunde hat noch keinen Preis. Ein Administrator muss diese Lieferung abschließen.','لا يوجد سعر لهذا الزبون بعد. يجب أن ينهي المدير هذا التوصيل.','Deze klant heeft nog geen prijs. Een beheerder moet deze levering afronden.'],
+  hnSub:['Without the app','Sans l’application','Ohne die App','بدون التطبيق','Zonder de app'],
+  hnDone:['Delivery finished','Livraison finalisée','Lieferung abgeschlossen','تم إنهاء التوصيل','Levering afgerond'],
+  eHand:['Enter a name of 2 to 40 letters.','Indiquez un nom de 2 à 40 lettres.','Geben Sie einen Namen mit 2 bis 40 Buchstaben ein.','أدخل اسمًا من 2 إلى 40 حرفًا.','Vul een naam van 2 tot 40 letters in.'],
 };
 // What the account function answers in English, and the word list entry that says it.
 const ANSWERS={'This setup code is not valid.':'eCode','The office account already exists. Sign in instead.':'eOffice','This login name is taken.':'eTaken','Enter a name of up to 40 letters.':'eName','The login name needs 2 to 30 letters or numbers, with no spaces.':'eLogin','The password needs at least 8 characters.':'ePass8','The password was refused. Try a longer one.':'ePassBad','The account could not be created. Try a longer password, or try again.':'eCreate','Only the office can manage accounts.':'eOnlyOffice','You cannot switch off your own account.':'eSelfOff'};
