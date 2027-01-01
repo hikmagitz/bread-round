@@ -1,5 +1,5 @@
 // Keeps the app's own files on the phone so it opens with no signal. Sales data never goes through here.
-const CACHE='bread-round-v36',FILES=['./','supabase.js','config.js','lang.js','readex-arabic.woff2','figtree.woff2','playfair.woff2','manifest.webmanifest','icon-192.png'];
+const CACHE='bread-round-v37',FILES=['./','supabase.js','config.js','lang.js','readex-arabic.woff2','figtree.woff2','playfair.woff2','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bread-round-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
