@@ -3,7 +3,7 @@
 A web app for bread delivery drivers: load the van, record sales and plastic boxes, see the day. Customers can sign in to order and see the time left before delivery. It installs on phones and keeps working with no signal.
 
 - `index.html`, `sw.js`, `manifest.webmanifest`: the app, served by GitHub Pages with no build step
-- `lang.js`: every word in the app, in English, French, German and Arabic
+- `lang.js`: every word in the app, in English, French, German, Arabic and Dutch
 - `config.js`: the Supabase project URL and publishable key (never put a secret key here)
 - `db/001_bread.sql`: tables and access rules. Each driver reaches only their own rounds; office accounts see all
 - `db/002_customers.sql`: customers, payments and what each customer owes. Run it after `001_bread.sql`
