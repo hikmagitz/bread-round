@@ -37,7 +37,7 @@ window.capacitorExports={SystemBars:P()};window.Capacitor={isNativePlatform:()=>
 const W=378,H=700; // the app's own screen inside the drawn phone, status bar not counted
 const b=await chromium.launch();
 async function app(p,go,order){
-  const x=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:3,locale:'fr-FR',timezoneId:'Europe/Paris',colorScheme:'light',hasTouch:true}),g=await x.newPage(),errs=[];
+  const x=await b.newContext({userAgent:'Mozilla/5.0 (iPhone) AMAdrive/1.0',viewport:{width:W,height:H},deviceScaleFactor:3,locale:'fr-FR',timezoneId:'Europe/Paris',colorScheme:'light',hasTouch:true}),g=await x.newPage(),errs=[];
   g.on('pageerror',e=>errs.push(e.message));await g.clock.install({time:T});
   const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url'),exp=Math.floor(T/1000)+3600,user={id:p.uid,aud:'authenticated',role:'authenticated',email:'x@example.com',app_metadata:{},user_metadata:{},created_at:T.toISOString()};
   await x.addInitScript(([s,me])=>{localStorage.setItem('bread-auth',s);localStorage.setItem('bread-me',me);localStorage.setItem('bread-lang','fr')},

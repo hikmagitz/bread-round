@@ -692,21 +692,24 @@ function subPage(){
 let payOn=null,payBusy=false;
 async function loadPass(){
   if(!me||roleOf(me)!=='driver')return;const uid=me.uid,{data:r,error}=await sb.rpc('bread_my_pass').then(x=>x,()=>({error:1}));if(me?.uid!==uid||error)return;
-  const was=JSON.stringify(data.pass);data.pass=r;if(JSON.stringify(r)!==was){keep();render()}if(r.amount&&!NATIVE)payReady();
+  const was=JSON.stringify(data.pass);data.pass=r;if(JSON.stringify(r)!==was){keep();render()}if(r.amount)NATIVE?STORE?.load():payReady();
 }
 async function payReady(){if(payOn!==null)return;payOn=false;const{data:r,error}=await sb.functions.invoke('bread-stripe',{body:{action:'ready'}}).then(x=>x,()=>({error:1}));if(error)return;payOn=!!r.ready;if(payOn)render()}
+/* In the phone app: what mobile/native.js offers once the store sells the subscription. Until then the app does not speak of it. */
+const STORE=window.AMAstore,selling=()=>!NATIVE||!!STORE?.on();
 const passLive=()=>data.pass?.gate&&data.pass.amount&&roleOf(me)==='driver'?data.pass:null,passPaid=p=>p.until&&Date.now()<new Date(p.until);
 /* No valid subscription: no new round. A round already loaded today goes on to its end. */
 const locked=()=>{const p=passLive();return !!p&&Date.now()>=new Date(p.shut)&&!sumQ(data.days[iso()+'_'+me.uid]?.load)};
 const dayOnly=x=>new Date(x).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
+STORE?.link({sb,h,ICON,toast,render,loadPass,dayOnly,me:()=>me,pass:()=>data.pass});
 const passText=p=>{const on={stripe:'Stripe',apple:'App Store',google:'Google Play'}[p.source];
   if(p.state==='failed')return T('ps_failed');if(p.running&&p.state==='paying')return T('ps_paying');
   if(p.running)return T(p.renews?'ps_on':'ps_stop',{w:on,d:dayOnly(p.until)});
   return p.paid?T('ps_hand',{d:dayOnly(p.until)}):T('ps_none')};
 /* The phone apps have their own purchase screen, so nothing here leads to the site from there. */
-const payButtons=p=>NATIVE?'':p.running&&p.source!=='stripe'?`<p class="soft">${T('payStore_'+p.source)}</p>`:!payOn?`<p class="soft">${T('payAsk')}</p>`:p.running?`<button class="wide${p.state==='failed'?' main':''}" data-do="payManage">${T('payManage')}</button>`:`<button class="main wide" data-do="payStart">${ICON.coin}${T('payStart',{n:cash(+p.amount)})}</button><p class="soft small" style="margin-top:8px">${T(p.paid?'payLater':'payHow',{d:p.until?dayOnly(p.until):''})}</p>`;
-const lockPage=()=>{const p=data.pass;return `<div class="van"><div class="wrap"><p class="big" style="font-size:2rem">${T('lockTitle')}</p><p>${T(NATIVE?'lockApp':'lockText')}</p></div></div><div class="wrap sec">${NATIVE?'':`<div class="card" style="padding-block:16px"><p style="margin-bottom:12px"><b>${T('subPer',{n:cash(+p.amount)})}</b><br>${passText(p)}</p>${payButtons(p)}</div>`}<p class="soft" style="margin-top:14px">${T('lockKeep')}</p></div>`};
-const passNote=()=>{const p=!NATIVE&&passLive();if(!p||passPaid(p)||date&&date!==iso())return'';return `<button class="add wide" data-tab="me" style="margin-top:14px">${ICON.coin}${T('lockSoon',{d:dayOnly(p.shut)})}</button>`};
+const payButtons=p=>p.running&&p.source!=='stripe'?`<p class="soft">${T('payStore_'+p.source)}</p>`:!payOn?`<p class="soft">${T('payAsk')}</p>`:p.running?`<button class="wide${p.state==='failed'?' main':''}" data-do="payManage">${T('payManage')}</button>`:`<button class="main wide" data-do="payStart">${ICON.coin}${T('payStart',{n:cash(+p.amount)})}</button><p class="soft small" style="margin-top:8px">${T(p.paid?'payLater':'payHow',{d:p.until?dayOnly(p.until):''})}</p>`;
+const lockPage=()=>{const p=data.pass;return `<div class="van"><div class="wrap"><p class="big" style="font-size:2rem">${T('lockTitle')}</p><p>${T(selling()?'lockText':'lockApp')}</p></div></div><div class="wrap sec">${NATIVE?STORE?.on()?STORE.card(p):'':`<div class="card" style="padding-block:16px"><p style="margin-bottom:12px"><b>${T('subPer',{n:cash(+p.amount)})}</b><br>${passText(p)}</p>${payButtons(p)}</div>`}<p class="soft" style="margin-top:14px">${T('lockKeep')}</p></div>`};
+const passNote=()=>{const p=selling()&&passLive();if(!p||passPaid(p)||date&&date!==iso())return'';return `<button class="add wide" data-tab="me" style="margin-top:14px">${ICON.coin}${T('lockSoon',{d:dayOnly(p.shut)})}</button>`};
 async function pay(action,b){
   if(payBusy)return;payBusy=true;b.disabled=true;const{data:r,error}=await sb.functions.invoke('bread-stripe',{body:{action,lang}}).then(x=>x,()=>({error:1}));payBusy=false;
   if(!error&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(r?.url)){location.href=r.url;return}
@@ -716,7 +719,7 @@ async function pay(action,b){
 function paidBack(){if(!/[?&]paid=1/.test(location.search))return;history.replaceState(history.state,'',location.pathname);toast(T('payThanks'));[3,8,20].forEach(s=>setTimeout(()=>{loadPass();loadSubs()},s*1000))}
 /* When the office changes a subscription paid with Stripe, Stripe has to follow. */
 async function followPay(id){const x=subs?.subs.find(x=>x.driver===id)?.pass;if(x?.running!=='stripe')return;const{error}=await sb.functions.invoke('bread-stripe',{body:{action:'follow',driver:id}}).then(x=>x,()=>({error:1}));if(error)toast(T('payFollow'));else loadSubs()}
-const mySub=()=>!NATIVE&&subs&&roleOf(me)==='driver'&&(subs.dues.length||data.pass?.amount)?`<h2>${T('mySub')}</h2><div class="card" style="padding-block:14px"><p style="margin-bottom:10px"><b>${subs.subs[0]&&!subs.subs[0].until?T('subPer',{n:cash(+subs.subs[0].amount)}):T('subEnded')}</b>${data.pass?.amount?`<br>${passText(data.pass)}`:''}</p>${monthChips(subs.dues)}${data.pass?.amount||data.pass?.running?payButtons(data.pass):''}</div>`:'';
+const mySub=()=>NATIVE?STORE?.on()&&data.pass?.amount&&roleOf(me)==='driver'?`<h2>${T('mySub')}</h2>${STORE.card(data.pass)}`:'':subs&&roleOf(me)==='driver'&&(subs.dues.length||data.pass?.amount)?`<h2>${T('mySub')}</h2><div class="card" style="padding-block:14px"><p style="margin-bottom:10px"><b>${subs.subs[0]&&!subs.subs[0].until?T('subPer',{n:cash(+subs.subs[0].amount)}):T('subEnded')}</b>${data.pass?.amount?`<br>${passText(data.pass)}`:''}</p>${monthChips(subs.dues)}${data.pass?.amount||data.pass?.running?payButtons(data.pass):''}</div>`:'';
 const ordersPage=()=>`<div class="wrap sec"><h1>${T('navOrders')}</h1><button class="add wide" data-do="order" style="margin-top:14px">${ICON.box}${T('addOrder')}</button>${toAccept()}${orderList()||`<div style="margin-top:14px">${none('box','noOpen2')}</div>`}</div>`;
 const tag=o=>`<span class="count${waits(o)?'':' on'}">${T(waits(o)?'o_wait':o.state==='new'?'o_yes':'o_'+o.state)}</span>`;
 const orderRow=(o,inDay)=>`<button class="row" data-order="${h(o.id)}">${inDay?'':av(orderName(o))}<span><b>${bdi(orderName(o))}</b>${inDay&&!late(o)?'':`<span class="soft">${inDay?'':data.drivers[o.driver]?bdi(data.drivers[o.driver].name):`<b class="due">${T('noDriver')}</b>`}${late(o)?`${inDay?'':' · '}<b class="due">${T('late')} · ${nice(o.date)}</b>`:o.date===iso()?'':' · '+nice(o.date)}${!inDay&&data.drivers[o.made_by]?.client?' · '+T('byClient'):''}</span>`}<span class="soft">${has(o)?what(o):''}</span></span><span class="n">${tag(o)}</span></button>`;

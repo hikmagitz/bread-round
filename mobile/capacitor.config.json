@@ -7,6 +7,9 @@
     "useLegacyBridge": true
   },
   "plugins": {
+    "NativePurchases": {
+      "autoFinishTransactions": false
+    },
     "CapacitorHttp": {
       "enabled": true
     }

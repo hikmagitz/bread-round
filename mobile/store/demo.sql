@@ -62,6 +62,9 @@ begin
     ('d0000000-0000-4000-8000-000000000003','06 39 98 00 13','Peugeot Boxer bleu','Appelez-moi si votre rideau est fermé.'),
     ('d0000000-0000-4000-8000-000000000004','06 39 98 00 14','Citroën Jumper gris','')
     on conflict(person) do update set phone=excluded.phone,vehicle=excluded.vehicle,about=excluded.about,updated=now();
+  -- The demo driver has a subscription to pay, so a reviewer finds the purchase in "My profile". The app stays open: the seven days start again at each refill.
+  insert into public.bread_subs(driver,amount,since) values('d0000000-0000-4000-8000-000000000002',100,date_trunc('month',today)::date);
+  update public.bread_settings set gate_on=now() where id='main';
   insert into public.bread_days(date,driver,load)
     select today-n,a.uid,jsonb_build_object('400',180+(n+k)%3*30,'350',120+(n+k)%4*30,'300',60+(n+k)%2*30)
     from generate_series(0,89) n,(select uid,row_number() over(order by uid) k from demo.accounts where price is not null) a where extract(isodow from today-n)<7 or n=0;
