@@ -75,7 +75,7 @@ let lit=false;
 setInterval(()=>{const on=!document.hidden&&!!document.getElementById('gomap');if(on!==lit){lit=on;(on?Screen.keepAwake():Screen.allowSleep()).catch(()=>{})}},2000);
 
 /* ---- OpenStreetMap asks every app to say who it is. A web page inside an app cannot, so these requests go through the phone. ---- */
-const ID={'User-Agent':'AMAdrive/1.0 (+https://hikmagitz.github.io/bread-round/)',Referer:'https://hikmagitz.github.io/bread-round/'};
+const ID={'User-Agent':'AMAdrive/1.0 (+https://amadrive-app.com/)',Referer:'https://amadrive-app.com/'};
 const get=(url,more)=>Http.get({url,headers:ID,connectTimeout:12000,readTimeout:12000,...more}),web=window.fetch;
 /* ---- Reviewers at Apple and Google sign in with a demo.… name. Those accounts live in a separate database with made-up data,
    so nobody outside the company sees a real customer. The choice is made at sign-in and kept until the next one. Both values are public. ---- */
