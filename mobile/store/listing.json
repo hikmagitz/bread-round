@@ -58,7 +58,7 @@
     "",
     "Background location lets the office follow a delivery round while the driver uses a navigation app or locks the phone. The driver always starts it. It ends when the driver stops it, or at midnight. Positions are deleted after two months.",
     "",
-    "PAYMENTS: the app contains no payment and nothing in it has to be bought. Some drivers are self-employed and owe the company a monthly fee under their contract with it. That fee is handled outside this app and unlocks nothing in it.",
+    "PAYMENTS: this version contains no payment, and nothing in it has to be bought. A monthly subscription for drivers is planned for a later version, with In-App Purchase. It is not charged before then.",
     "ROUTES: the first order of the demo driver is in Cupertino, so that a route can be tested from there.",
     "OFFLINE: loads, sales and payments are kept on the phone and sent later.",
     "ACCOUNT DELETION: open the menu, then \"My profile\", then \"Delete my account\". The screen says what is deleted and what the company must keep for its books. An administrator of the company completes the request within one month, and the person can cancel it until then. A demo account deleted during the review comes back at the next daily reset."
