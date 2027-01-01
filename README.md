@@ -25,6 +25,7 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/017_box_price.sql`: the price of an empty box, 5 € until an administrator changes it. It only shows the value of the boxes, to administrators and accountants. Run it after `016_subscriptions.sql`
 - `db/018_map.sql`: the map with every driver and every customer is for administrators only. A coordinator and an accountant get no position, a driver gets their own customers. Run it after `017_box_price.sql`
 - `db/019_stock.sql`: ingredients, packaging and finished bread. Administrators and coordinators change the stock, accountants read it. Ready batches and loads move the bread by themselves once it has been counted. Run it after `018_map.sql`
+- `db/020_catalog.sql`: products beside the bread. Administrators, accountants and coordinators add them, customers order them once they have a price. Coordinators never see or set a price. Run it after `019_stock.sql`
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 
