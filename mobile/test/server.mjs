@@ -45,6 +45,8 @@ http.createServer((q,r)=>{
     if(q.method!=='GET'&&u.pathname==='/rest/v1/bread_days')line({write:q.method,url:q.url,prefer:q.headers.prefer,type:q.headers['content-type'],body:s});
     if(u.searchParams.has('updated'))line({read:q.url});
     if(q.method==='GET'||u.pathname==='/rest/v1/rpc/bread_balances')return say([]);
+    // Like a database that does not have this function yet: the app must do without.
+    if(u.pathname.startsWith('/rest/v1/rpc/'))return say({code:'PGRST202',message:'not in this test'},404);
     say(null,204);
   });
 }).listen(8787);
