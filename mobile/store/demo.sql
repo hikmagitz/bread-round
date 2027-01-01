@@ -22,6 +22,8 @@ insert into demo.accounts(uid,login,name,admin,pass,coordinator)
 create or replace function demo.refill() returns void language plpgsql security definer set search_path='' as $$
 declare today date=(now() at time zone 'UTC')::date;
 begin
+  delete from public.bread_box_moves where true; delete from public.bread_batches where true; delete from public.bread_plans where true;
+  delete from public.bread_subs where true; delete from public.bread_dues where true;
   delete from public.bread_sales where true; delete from public.bread_orders where true; delete from public.bread_days where true;
   delete from public.bread_points where true; delete from public.bread_trips where true; delete from public.bread_now where true;
   update public.bread_people set customer=null where customer is not null; delete from public.bread_customers where true;
@@ -71,6 +73,12 @@ begin
       cross join lateral(select 20+(n+s)%3*10 b4,15+(n+s+x.k)%2*15 b3) q cross join lateral(select ceil(b4/10.0)::int+b3/15+1 o) z
       join (select *,row_number() over(partition by driver order by id)::int-1 i from public.bread_customers where id<>'demo-client-7') c on c.driver=x.uid and c.i=(s+2*n+x.k)%4
     where (extract(isodow from today-n)<7 or n=0) and (n>0 or s<3);
+  -- Every evening a truck brings back what it did not leave at a customer.
+  update public.bread_days d set boxes_out=x.o+4,boxes_back=case when d.date<today then x.b+4 else 0 end
+    from(select s.driver,s.date,sum(s.out)::int o,sum(s.back)::int b from public.bread_sales s group by 1,2) x where x.driver=d.driver and x.date=d.date;
+  insert into public.bread_box_moves(id,at,kind,place,customer,n,note) values
+    ('demo-move-1',now()-interval '80 days','buy','depot',null,900,''),
+    ('demo-move-2',now()-interval '6 days','lost','customer','demo-client-4',1,'Cassée');
   insert into public.bread_trips(date,driver,km)
     select d.date,d.driver,round((70+(extract(day from d.date)::int*7+ascii(right(d.driver::text,1))*11)%60)::numeric,1) from public.bread_days d;
   insert into public.bread_orders(id,date,driver,customer,q,note,state,made_by) values
@@ -79,6 +87,9 @@ begin
     ('demo-order-3',today,null,'demo-client-4','{"350":45}','','new','d0000000-0000-4000-8000-000000000001'),
     ('demo-order-4',today,null,'demo-client-2','{"400":30,"300":15}','','going','d0000000-0000-4000-8000-000000000005'),
     ('demo-order-5',today+1,null,'demo-client-2','{"400":20,"350":30}','','new','d0000000-0000-4000-8000-000000000005');
+  insert into public.bread_batches(id,date,size,n,state,pos) values
+    ('demo-batch-1',today,'400',100,'done',0),('demo-batch-2',today,'350',60,'oven',1),('demo-batch-3',today,'300',15,'todo',2);
+  insert into public.bread_plans(date,extra,ready) values(today,'{"400":20}',array['d0000000-0000-4000-8000-000000000003']::uuid[]);
   -- The last one waits: the coordinator or the administrator accepts it.
   update public.bread_orders set accepted=now(),accepted_by='d0000000-0000-4000-8000-000000000001' where id<>'demo-order-5';
 end$$;

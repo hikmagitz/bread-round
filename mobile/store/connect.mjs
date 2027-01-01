@@ -58,7 +58,7 @@ if(process.argv[2]==='fill'){
     const a={notes:L.notes.join('\n').replace('{{OFFICE}}',o&&c?`Administrator account: demo.bureau / ${o} Customer account: demo.client / ${c}`:'The administrator account is demo.bureau and the customer account is demo.client.'),demoAccountRequired:true,demoAccountName:'demo.chauffeur',...(d&&{demoAccountPassword:d})};
     old?await set('appStoreReviewDetails',old.id,a):await api('POST','/v1/appStoreReviewDetails',{data:{type:'appStoreReviewDetails',attributes:a,relationships:{appStoreVersion:{data:{type:'appStoreVersions',id:version.id}}}}});return d&&o?'with both passwords':'passwords missing'});
   if(process.argv[3]!=='texts')await step('images',async()=>{
-    const dir=new URL('out/',import.meta.url),files=readdirSync(dir).filter(f=>f.endsWith('.jpg')).sort();
+    const dir=new URL('out/',import.meta.url),files=readdirSync(dir).filter(f=>f.endsWith('.jpg')).sort((a,b)=>parseInt(a)-parseInt(b));
     for(const s of (await get(`/v1/appStoreVersionLocalizations/${text.id}/appScreenshotSets`)).data)await api('DELETE',`/v1/appScreenshotSets/${s.id}`);
     const box=(await api('POST','/v1/appScreenshotSets',{data:{type:'appScreenshotSets',attributes:{screenshotDisplayType:'APP_IPHONE_67'},relationships:{appStoreVersionLocalization:{data:{type:'appStoreVersionLocalizations',id:text.id}}}}})).data,ids=[];
     for(const f of files){
