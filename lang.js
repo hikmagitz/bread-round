@@ -767,6 +767,15 @@ const WORDS={
   roPlain:['No sale is linked to it, so no amount changes.','Aucune vente ne lui est liée : aucun montant ne change.','Kein Verkauf ist damit verbunden, kein Betrag ändert sich.','لا توجد بيعة مرتبطة به، فلا يتغير أي مبلغ.','Er hoort geen verkoop bij, dus geen bedrag verandert.'],
   roYes:['Delete the order','Supprimer la commande','Bestellung löschen','حذف الطلب','Bestelling verwijderen'],
   roDone:['Order deleted','Commande supprimée','Bestellung gelöscht','حُذف الطلب','Bestelling verwijderd'],
+  wt_piece:['Weight of one piece','Poids d’une pièce','Gewicht eines Stücks','وزن القطعة الواحدة','Gewicht van één stuk'],
+  wt_sack:['Weight of one sack','Poids d’un sac','Gewicht eines Sacks','وزن الشوال الواحد','Gewicht van één baal'],
+  wt_carton:['Weight of one carton','Poids d’un carton','Gewicht eines Kartons','وزن الكرتونة الواحدة','Gewicht van één doos'],
+  wt_l:['Weight of one litre','Poids d’un litre','Gewicht eines Liters','وزن اللتر الواحد','Gewicht van één liter'],
+  wtHelp:['Optional. The app then shows the total weight in stock.','Facultatif. L’application affiche alors le poids total en stock.','Freiwillig. Die App zeigt dann das Gesamtgewicht im Lager.','اختياري. يعرض التطبيق عندئذ الوزن الإجمالي في المخزون.','Niet verplicht. De app toont dan het totale gewicht in voorraad.'],
+  wtEach:['{w} each','{w} l’unité','je {w}','{w} للواحدة','{w} per stuk'],
+  wtCsv:['Unit weight (g)','Poids unitaire (g)','Stückgewicht (g)','وزن الوحدة (غ)','Stukgewicht (g)'],
+  wtTotal:['Total weight (kg)','Poids total (kg)','Gesamtgewicht (kg)','الوزن الإجمالي (كغ)','Totaal gewicht (kg)'],
+  eWeight:['Enter a weight above zero, or leave it empty.','Indiquez un poids supérieur à zéro, ou laissez vide.','Geben Sie ein Gewicht über null ein oder lassen Sie es leer.','أدخل وزنًا أكبر من صفر أو اترك الحقل فارغًا.','Vul een gewicht boven nul in, of laat het leeg.'],
 };
 // What the account function answers in English, and the word list entry that says it.
 const ANSWERS={'This setup code is not valid.':'eCode','The office account already exists. Sign in instead.':'eOffice','This login name is taken.':'eTaken','Enter a name of up to 40 letters.':'eName','The login name needs 2 to 30 letters or numbers, with no spaces.':'eLogin','The password needs at least 8 characters.':'ePass8','The password was refused. Try a longer one.':'ePassBad','The account could not be created. Try a longer password, or try again.':'eCreate','Only the office can manage accounts.':'eOnlyOffice','You cannot switch off your own account.':'eSelfOff'};
