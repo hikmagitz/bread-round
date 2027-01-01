@@ -4,7 +4,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@23.4.0";
 
-const APP = "https://hikmagitz.github.io/bread-round/";
+// Stripe sends the driver back to the address they came from: one of these two, and nothing else.
+const OLD = "https://hikmagitz.github.io/bread-round/", NEW = "https://amadrive-app.com/";
+const site = (req: Request) => req.headers.get("Origin") === "https://amadrive-app.com" ? NEW : OLD;
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -105,7 +107,7 @@ async function customer(s: Stripe, driver: string, name: string) {
   return c.id;
 }
 
-async function checkout(s: Stripe, token: string, uid: string, name: string, lang: string) {
+async function checkout(s: Stripe, token: string, uid: string, name: string, lang: string, app: string) {
   const mine = createClient(URL_, SERVICE, { auth, global: { headers: { Authorization: "Bearer " + token } } });
   const pass = await must(mine.rpc("bread_my_pass"));
   if (!pass.amount) return reply({ error: "none" }, 409);
@@ -131,8 +133,8 @@ async function checkout(s: Stripe, token: string, uid: string, name: string, lan
       price_data: { currency: "eur", unit_amount: Math.round(Number(pass.amount) * 100), recurring: { interval: "month" }, product_data: { name: "AMAdrive" } },
     }],
     subscription_data: { metadata: { driver: uid }, ...(wait ? { trial_end: Math.floor(wait / 1000) } : {}) },
-    success_url: APP + "?paid=1",
-    cancel_url: APP,
+    success_url: app + "?paid=1",
+    cancel_url: app,
   });
   return reply({ url: session.url });
 }
@@ -174,11 +176,11 @@ Deno.serve(async (req) => {
     if (b.action === "ready") return reply({ ready: !!stripe && !!SIGN });
     if (!stripe || !SIGN) return reply({ error: "not ready" }, 503);
     if (me.admin) return b.action === "follow" ? await follow(stripe, String(b.driver ?? "")) : reply({ error: "Not found" }, 404);
-    if (b.action === "checkout") return await checkout(stripe, token, me.uid, me.name, String(b.lang ?? ""));
+    if (b.action === "checkout") return await checkout(stripe, token, me.uid, me.name, String(b.lang ?? ""), site(req));
     if (b.action === "portal") {
       const known = await must(db.from("bread_payers").select("customer").eq("driver", me.uid).maybeSingle());
       if (!known) return reply({ error: "none" }, 409);
-      return reply({ url: (await stripe.billingPortal.sessions.create({ customer: known.customer, return_url: APP })).url });
+      return reply({ url: (await stripe.billingPortal.sessions.create({ customer: known.customer, return_url: site(req) })).url });
     }
     return reply({ error: "Not found" }, 404);
   } catch (e) {
