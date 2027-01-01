@@ -788,6 +788,7 @@ const WORDS={
   hnSub:['Without the app','Sans l’application','Ohne die App','بدون التطبيق','Zonder de app'],
   hnDone:['Delivery finished','Livraison finalisée','Lieferung abgeschlossen','تم إنهاء التوصيل','Levering afgerond'],
   eHand:['Enter a name of 2 to 40 letters.','Indiquez un nom de 2 à 40 lettres.','Geben Sie einen Namen mit 2 bis 40 Buchstaben ein.','أدخل اسمًا من 2 إلى 40 حرفًا.','Vul een naam van 2 tot 40 letters in.'],
+  vatNo:['VAT number','Numéro de TVA','USt-IdNr.','الرقم الضريبي','Btw-nummer'],
 };
 // What the account function answers in English, and the word list entry that says it.
 const ANSWERS={'This setup code is not valid.':'eCode','The office account already exists. Sign in instead.':'eOffice','This login name is taken.':'eTaken','Enter a name of up to 40 letters.':'eName','The login name needs 2 to 30 letters or numbers, with no spaces.':'eLogin','The password needs at least 8 characters.':'ePass8','The password was refused. Try a longer one.':'ePassBad','The account could not be created. Try a longer password, or try again.':'eCreate','Only the office can manage accounts.':'eOnlyOffice','You cannot switch off your own account.':'eSelfOff'};
