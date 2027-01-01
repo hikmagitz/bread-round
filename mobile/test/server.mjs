@@ -25,7 +25,7 @@ http.createServer((q,r)=>{
     if(u.pathname==='/rest/v1/rpc/bread_stop_sharing'){line({told:'stop'});return say(null,204)}
     if(u.pathname==='/rest/v1/bread_people')return say([{uid,name:'Test driver',login:'test',admin:false,acc:false,accountant:false,customer:process.env.CLIENT?shop.id:null,active:true,updated:'2026-01-01T00:00:00Z'}]);
     // One order, and a made-up straight road to it, so that the real routing service is not used for a whole test.
-    if(q.method==='GET'&&u.pathname==='/rest/v1/bread_settings')return say([{id:'main',box_kg:1.5,per:{400:10,350:15,300:15,router:`http://${q.headers.host}/route/`}}]);
+    if(q.method==='GET'&&u.pathname==='/rest/v1/bread_settings')return say([{id:'main',box_kg:1.5,box_price:5,per:{400:10,350:15,300:15,router:`http://${q.headers.host}/route/`}}]);
     if(q.method==='GET'&&u.pathname==='/rest/v1/bread_customers')return say([{...shop,updated:'2026-01-01T00:00:00Z'}]);
     if(q.method==='GET'&&u.pathname==='/rest/v1/bread_orders')return say([{id:'order-0001',date:new Date().toISOString().slice(0,10),driver:uid,customer:shop.id,q:{400:20},note:'',state:'new',made_by:uid,updated:'2026-01-01T00:00:00Z'}]);
     if(process.env.LOADED&&q.method==='GET'&&u.pathname==='/rest/v1/bread_days'&&!u.searchParams.has('note'))return say(+u.searchParams.get('offset')>0?[]:[{date:new Date().toISOString().slice(0,10),driver:uid,load:{400:240,350:180,300:90},updated:'2026-01-01T00:00:00Z'}]);
