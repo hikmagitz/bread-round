@@ -38,6 +38,7 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/030_invoices.sql`: delivery notes, invoices and credit notes with numbers without gaps, for administrators and accountants. A document never changes. Run it after `029_rights.sql`
 - `db/031_costs.sql`: what the company buys, by hand, from a CSV file or from Sellsy. Run it after `030_invoices.sql`
 - `db/032_product_words.sql`: the name and the description of a product in each language, and its photo. Run it after `031_costs.sql`
+- `db/033_coordinator_contacts.sql`: the coordinator gets the contact person and the e-mail address of a customer. Run it after `032_product_words.sql`
 - `functions/bread-costs`: optional, reads the supplier invoices of Sellsy. Secrets `SELLSY_CLIENT_ID` and `SELLSY_CLIENT_SECRET`, "Verify JWT" off
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts

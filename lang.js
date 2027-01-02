@@ -831,7 +831,6 @@ const WORDS={
   sv_all:['All','Tous','Alle','الكل','Alle'],
   sv_owes:['Owe money','Doivent','Schulden','عليهم مبالغ','Open bedrag'],
   sv_boxes:['Have boxes','Ont des caisses','Haben Kisten','لديهم صناديق','Hebben kratten'],
-  sv_nodrv:['No driver','Sans livreur','Ohne Fahrer','بلا سائق','Geen bezorger'],
   sv_noprice:['No price','Sans prix','Ohne Preis','بلا سعر','Geen prijs'],
   sv_nopin:['Not on the map','Pas sur la carte','Nicht auf der Karte','ليسوا على الخريطة','Niet op de kaart'],
   svNone:['Nobody here. Try another name or filter.','Personne ici. Essayez un autre nom ou un autre filtre.','Niemand hier. Versuchen Sie einen anderen Namen oder Filter.','لا أحد هنا. جرّب اسمًا أو فلترًا آخر.','Niemand hier. Probeer een andere naam of filter.'],
@@ -942,6 +941,8 @@ const WORDS={
   pdGaps:['Not translated: {l}','Pas encore traduit : {l}','Noch nicht übersetzt: {l}','غير مترجم: {l}','Nog niet vertaald: {l}'],
   pdDb:['The product is saved. The languages and the photo need an update of the database first.','Le produit est enregistré. Les langues et la photo demandent d’abord une mise à jour de la base.','Das Produkt ist gespeichert. Sprachen und Foto brauchen zuerst ein Update der Datenbank.','تم حفظ المنتج. اللغات والصورة تحتاج أولاً إلى تحديث قاعدة البيانات.','Het product is opgeslagen. De talen en de foto hebben eerst een update van de database nodig.'],
   cShelf:['Our products','Nos produits','Unsere Produkte','منتجاتنا','Onze producten'],
+  paidUp:['Nothing owed','Ne doit rien','Nichts offen','لا شيء مستحق','Niets open'],
+  noReach:['No phone number yet','Pas encore de téléphone','Noch keine Telefonnummer','لا يوجد رقم هاتف بعد','Nog geen telefoonnummer'],
 };
 // What the account function answers in English, and the word list entry that says it.
 const ANSWERS={'This setup code is not valid.':'eCode','The office account already exists. Sign in instead.':'eOffice','This login name is taken.':'eTaken','Enter a name of up to 40 letters.':'eName','The login name needs 2 to 30 letters or numbers, with no spaces.':'eLogin','The password needs at least 8 characters.':'ePass8','The password was refused. Try a longer one.':'ePassBad','The account could not be created. Try a longer password, or try again.':'eCreate','Only the office can manage accounts.':'eOnlyOffice','You cannot switch off your own account.':'eSelfOff'};
