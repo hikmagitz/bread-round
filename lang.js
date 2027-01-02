@@ -943,6 +943,7 @@ const WORDS={
   cShelf:['Our products','Nos produits','Unsere Produkte','منتجاتنا','Onze producten'],
   paidUp:['Nothing owed','Ne doit rien','Nichts offen','لا شيء مستحق','Niets open'],
   noReach:['No phone number yet','Pas encore de téléphone','Noch keine Telefonnummer','لا يوجد رقم هاتف بعد','Nog geen telefoonnummer'],
+  followUs:['Follow us','Suivez-nous','Folgen Sie uns','تابعونا','Volg ons'],
 };
 // What the account function answers in English, and the word list entry that says it.
 const ANSWERS={'This setup code is not valid.':'eCode','The office account already exists. Sign in instead.':'eOffice','This login name is taken.':'eTaken','Enter a name of up to 40 letters.':'eName','The login name needs 2 to 30 letters or numbers, with no spaces.':'eLogin','The password needs at least 8 characters.':'ePass8','The password was refused. Try a longer one.':'ePassBad','The account could not be created. Try a longer password, or try again.':'eCreate','Only the office can manage accounts.':'eOnlyOffice','You cannot switch off your own account.':'eSelfOff'};
