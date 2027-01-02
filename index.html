@@ -180,6 +180,7 @@ label{display:grid;gap:5px;font-weight:600}.tick{display:flex;align-items:center
 .van input,.van select{color:var(--ink)}.bare{display:flex;flex:1;min-width:0;gap:12px;align-items:center;text-align:start;background:none;padding:0;min-height:0;border-radius:12px;font-weight:400;color:inherit}.bare>span:not(.av){flex:1;min-width:0}.bare .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}a.btn.ring1{flex:none;width:52px;min-height:52px;border-radius:50%;padding:0;background:var(--act);color:var(--onact)}
 .social{margin-top:22px}.social>b{display:block;margin-bottom:8px}.social>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.social a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:8px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;text-align:center;font-size:13.5px;font-weight:600;line-height:1.2}.social svg{width:24px;height:24px;color:var(--cur)}
 nav .social{margin-top:auto;padding-top:18px;color:#e9ebfa}nav .social>b{font-size:14px;padding-inline:12px;opacity:.85}nav .social a{background:#ffffff14;border-color:transparent;font-size:12.5px;min-height:66px}nav .social svg{color:var(--honey)}nav .social+.off{margin-top:8px}
+#asview{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#0b1030;overflow:hidden}.lens{display:flex;flex-direction:column;height:100%;max-width:460px;margin:auto}.lens header{display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--honey);color:#1b2036}.lens p{flex:1;min-width:0;margin:0;line-height:1.25}.lens p b,.lens p span{display:block;overflow-wrap:anywhere}.lens p span{font-size:14px}.lens header button{flex:none;min-height:44px;padding:0 18px;background:#111a4c;color:#fff}.lens iframe{flex:1;width:100%;border:0;background:var(--bg)}
 .filebtn{position:relative;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;min-height:54px;padding:10px 18px;margin-top:14px;font-weight:700}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}.filebtn:focus-within{outline:3px solid var(--honey)}
 #print{display:none}.docbox{margin-top:14px;overflow-x:auto;border-radius:12px;box-shadow:0 2px 14px #0002}
 .doc{background:#fff;color:#1b2036;font:400 13px/1.45 system-ui,sans-serif;padding:26px;min-width:600px;color-scheme:light}.doc p{margin:0}.doc header{display:flex;justify-content:space-between;gap:24px}.doc header strong{font-size:20px}.doc h2{font:700 20px/1.2 system-ui,sans-serif;margin:0 0 4px;color:#111a4c}.doc .dr{text-align:right}
@@ -190,6 +191,9 @@ nav .social{margin-top:auto;padding-top:18px;color:#e9ebfa}nav .social>b{font-si
 @media print{@page{size:A4;margin:12mm 12mm 16mm;@bottom-right{content:counter(page) ' / ' counter(pages);font:10px sans-serif}}html,body{height:auto!important;overflow:visible!important;background:#fff!important;padding:0!important;display:block!important;position:static!important}body>*:not(#print){display:none!important}#print{display:block}.doc{min-width:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.doc tr{break-inside:avoid}.doc thead{display:table-header-group}}
 </style>
 <script>
+/* The app inside the app: an administrator looks at it as one customer. This copy gets its answers from the page around it, keeps nothing on the phone and cannot send anything. */
+let VIEW=null;try{if(self!==self.top&&location.hash==='#as-customer')VIEW=parent.amaView||null}catch{}
+if(VIEW){const kept=new Map(),P=Storage.prototype,get=P.getItem;P.setItem=(k,v)=>{kept.set(k,String(v))};P.removeItem=k=>{kept.set(k,null)};P.getItem=function(k){return kept.has(k)?kept.get(k):get.call(this,k)}}
 /* Light unless another look is chosen in the settings: dark, or like the phone. Set before anything is drawn, so the page never flashes. */
 const THEME={get pick(){try{return localStorage.getItem('bread-theme')||'light'}catch{return'light'}},sys:matchMedia('(prefers-color-scheme:dark)'),
   get now(){const p=this.pick;return p==='auto'?this.sys.matches?'dark':'light':p},
@@ -204,7 +208,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.canInstall=
 <div id="inst" hidden></div>
 <div id="scroll"><main id="view"><div class="wrap sec"></div></main></div>
 <div id="shade"></div><nav id="nav" hidden><header><span>AMAdrive</span><button id="shut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><p class="mine"></p><div class="wrap"></div></nav>
-<dialog id="sheet"></dialog><div id="print"></div><div id="toast" role="status" hidden></div>
+<dialog id="sheet"></dialog><dialog id="asview"></dialog><div id="print"></div><div id="toast" role="status" hidden></div>
 <script src="lang.js"></script><script src="supabase.js"></script><script src="config.js"></script>
 <script>
 document.querySelector('#view div').textContent=T('opening');
@@ -261,9 +265,9 @@ const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const merge=(a,b)=>{const r={...a};for(const k in b)r[k]=isO(b[k])?merge(isO(r[k])?r[k]:{},b[k]):b[k];return r};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 /* ---- Storage: the shared database, with a copy on the phone so a round works with no signal ---- */
-const sb=supabase.createClient(BREAD.url,BREAD.key,{auth:{storageKey:'bread-auth'}});
+const sb=VIEW?{rpc:VIEW.ask,auth:{getSession:async()=>({data:{session:null}})}}:supabase.createClient(BREAD.url,BREAD.key,{auth:{storageKey:'bread-auth'}});
 const EMPTY=()=>({orders:null,drivers:{},days:{},settings:{},customers:{},bal:{}});
-let data=EMPTY(),ready=false,me=LS.get('bread-me')?.uid?{...LS.get('bread-me'),all:!!(LS.get('bread-me').admin||LS.get('bread-me').acc)}:null,outbox=[],since={days:'',sales:''},busy=false,again=false,stale=false,relog=false,oldDb=false,dbOk=LS.get('bread-db')===6;
+let data=EMPTY(),ready=false,me=VIEW?null:LS.get('bread-me')?.uid?{...LS.get('bread-me'),all:!!(LS.get('bread-me').admin||LS.get('bread-me').acc)}:null,outbox=[],since={days:'',sales:''},busy=false,again=false,stale=false,relog=false,oldDb=false,dbOk=LS.get('bread-db')===6;
 // Four roles. A customer ("client") only ever talks to the functions made for customers. "all" means the person sees every driver: administrators and accountants. Accountants change nothing.
 const person=p=>({uid:p.uid,name:p.name,admin:p.admin,acc:!!p.accountant,coord:!!p.coordinator,all:p.admin||!!p.accountant,office:p.admin||!!p.coordinator,price:+p.price||null,client:p.customer||null,asked:p.delete_asked||null,owner:!!p.owner});
 const roleOf=p=>p.client?'customer':p.admin?'admin':p.acc?'accountant':p.coord?'coordinator':'driver';
@@ -314,6 +318,7 @@ async function pages(make){const all=[];for(let i=0;;i+=1000){const{data:d,error
 /* Send what is waiting, then fetch what changed. */
 async function sync(){
   if(!me)return;if(busy){again=true;return}busy=true;again=false;const who=me.uid;
+  if(VIEW){try{await clientSync(VIEW.person)}catch{note(T('eNet'))}busy=false;return}
   try{
     const{data:{session}}=await sb.auth.getSession();if(!session)throw{status:0};let oldCol=false;
     // A database without prices would put its old single price on a sale, so entries wait until it is updated.
@@ -371,7 +376,7 @@ const installed=()=>navigator.standalone===true||['standalone','fullscreen','min
 const inside=()=>APPLE?/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)||/FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent):/; wv\)|FBAN|FBAV|Instagram/.test(navigator.userAgent); // shown by another app, which cannot install
 function drawInst(){
   const b=$('inst');let t=0;try{t=+localStorage.getItem('bread-inst')||0}catch{}
-  const on=mayInstall()&&Date.now()>t&&!full&&!['go','map','chat'].includes(tab);b.hidden=!on;if(!on)return;
+  const on=!VIEW&&mayInstall()&&Date.now()>t&&!full&&!['go','map','chat'].includes(tab);b.hidden=!on;if(!on)return;
   const x=`<div class="wrap"><img src="icon-192.png" alt="" width="44" height="44"><span><b>${T('instBar')}</b><small>${T('instBar2')}</small></span><button class="go" data-do="install">${T('instDo')}</button><button class="x" data-do="instLater" aria-label="${T('instLater')}">${ICON.cross}</button></div>`;if(b.was!==x)b.innerHTML=b.was=x;
 }
 const noInst=days=>{try{localStorage.setItem('bread-inst',Date.now()+days*864e5)}catch{}drawInst()};
@@ -429,7 +434,7 @@ async function leave(msg){
   const uid=me?.uid;geoStop();
   // Signing out ends the sharing: tell the office first, but never wait long for it.
   if(geo.quit)await Promise.race([geoSend().then(()=>geo.quit&&geoSend()),new Promise(r=>setTimeout(r,3000))]);
-  if(me?.uid!==uid)return;me=null;chats=chat=reports=null;for(const k in words)delete words[k];try{localStorage.removeItem('bread-me');if(uid)localStorage.removeItem('bread-geo-'+uid);if(uid)localStorage.removeItem('bread-cache-'+uid)}catch{}
+  if(me?.uid!==uid)return;if($('asview').open)$('asview').close();me=null;chats=chat=reports=null;for(const k in words)delete words[k];try{localStorage.removeItem('bread-me');if(uid)localStorage.removeItem('bread-geo-'+uid);if(uid)localStorage.removeItem('bread-cache-'+uid)}catch{}
   if($('sheet').open)$('sheet').close();
   try{await sb.auth.signOut({scope:'local'})}catch{}
   data=EMPTY();cats=null;sentOrders=[];picks.clear();shopCat=drvCat='';oldDb=false;since={days:'',sales:''};outbox=[];stale=relog=false;login.mode='in';$('view').innerHTML='';door(msg);
@@ -653,7 +658,7 @@ ${me.coord?'</div></div>':shopMoney(c,b,l)}`;
 }
 function shopMoney(c,b,l){
   return `${num4([[cash(Math.abs(b.m)),T(b.m<0?'creditLabel':'owesLabel'),'cash'],[num(b.b),T('boxesHeld'),'box'],...(c.price?[[eur(c.price),T(c.price_fixed?'priceFixed':'shopPrice'),'price']]:[])])}
-  ${me.acc?'':`<div class="acts"><button${me.admin?' class="go"':''} data-do="pay">${ICON.wallet}${T('payBtn')}</button>${!me.acc&&data.orders?`<button data-do="orderHere">${ICON.box}${T('addOrder')}</button>`:''}${data.chatOn&&!me.all&&chats?.some(x=>x.customer===shop&&x.reach)?`<button data-chat="${h(c.id)}">${ICON.chat}${T('cWrite')}</button>`:''}${canEdit(c)?`<button data-do="editShop">${ICON.edit}${T('edit')}</button>${data.portal?`<button data-spot="${h(c.id)}">${ICON.map}${T(c.lat?'movePlace':'setPlace')}</button>`:''}`:''}${me.admin&&data.covers?`<button data-do="coverHere">${ICON.truck}${T('cvTag')}</button>`:''}${me.admin&&cats?`<button data-do="send">${ICON.share}${T('snBtn')}</button>`:''}${me.admin&&data.portal?`<button data-do="access">${ICON.lock}${T('access')}</button>`:''}</div>`}</div></div>
+  ${me.acc?'':`<div class="acts"><button${me.admin?' class="go"':''} data-do="pay">${ICON.wallet}${T('payBtn')}</button>${!me.acc&&data.orders?`<button data-do="orderHere">${ICON.box}${T('addOrder')}</button>`:''}${data.chatOn&&!me.all&&chats?.some(x=>x.customer===shop&&x.reach)?`<button data-chat="${h(c.id)}">${ICON.chat}${T('cWrite')}</button>`:''}${canEdit(c)?`<button data-do="editShop">${ICON.edit}${T('edit')}</button>${data.portal?`<button data-spot="${h(c.id)}">${ICON.map}${T(c.lat?'movePlace':'setPlace')}</button>`:''}`:''}${me.admin&&data.covers?`<button data-do="coverHere">${ICON.truck}${T('cvTag')}</button>`:''}${me.admin&&cats?`<button data-do="send">${ICON.share}${T('snBtn')}</button>`:''}${me.admin&&data.portal&&c.active&&!VIEW?`<button data-do="asClient">${ICON.user}${T('viewBtn')}</button>`:''}${me.admin&&data.portal?`<button data-do="access">${ICON.lock}${T('access')}</button>`:''}</div>`}</div></div>
   <div class="wrap sec">${(data.covers||[]).filter(x=>x.shop===shop).map(x=>`<p class="cover">${ICON.truck}<span>${x.driver===me.uid?T('cvTagDay',{d:nice(x.date)}):T('cvOther',{n:bdi(x.name),d:nice(x.date)})}</span></p>`).join('')}${data.portal&&(me.all||c.driver===me.uid)?`<h2>${T('navMonth')}</h2>${statement(shop)}`:''}<h2>${T('shopLog')}</h2><p class="soft" style="margin-bottom:10px">${T(me.all?'shopLogAll':'shopLogMine')}</p>${l.length?`<div class="card">${l.map(x=>`<button class="row" data-open="${h(x.date)}|${h(x.driver)}"><span><b>${nice(x.date)}</b><span class="soft">${what(x)}${me.all&&data.drivers[x.driver]?' · '+bdi(data.drivers[x.driver].name):''}</span></span><span class="n"><b>${cash(due(x))}</b><span class="soft">${T('paidN',{n:cash(x.paid||0)})}</span></span></button>`).join('')}</div>`:none('bag','noSales')}</div>${me.all?'':dock('saleHere')}`;
 }
 const orderCards=()=>{const l=todo(theDate()),mine=!me.all&&data.orders&&theDate()===iso();return me.acc||!l.length&&!mine?'':`<div class="wrap sec orders"><h2>${T('toDeliver')}</h2>${l.map(o=>{const c=data.customers[o.customer]||{},on=nav?.id===o.id&&nav.left;return `<div class="card order${o.state==='going'?' going':''}"><div class="row">${av(c.name)}<span><b>${bdi(c.name||T('unknown'))}</b><span class="soft">${has(o)?what(o):''}</span>${c.address?`<span class="soft">${bdi(c.address)}</span>`:''}${o.note?`<span class="soft">${bdi(o.note)}</span>`:''}</span><span class="n">${on?`<b>${mins(nav.left.s)}</b><span class="soft">${dist(nav.left.m)}</span>`:late(o)?`<b class="due">${T('late')}</b><span class="soft">${nice(o.date)}</span>`:o.date!==iso()?`<b>${nice(o.date)}</b>`:''}${waits(o)?`<span class="count">${T('o_wait')}</span>`:''}${!me.all&&data.portal&&c.id&&c.driver!==me.uid?`<span class="count on">${T('cvTag')}</span>`:''}</span></div>${me.all?'':`<div class="two"><button class="main" data-go="${h(o.id)}"${c.lat?'':' disabled'}>${ICON.map}${T(nav?.id===o.id?'goOn':'goStart')}</button><button data-deliver="${h(o.id)}">${ICON.out}${T('deliver')}</button></div>${c.lat?'':`<p class="soft small">${T('noPinAsk')}</p><p class="soft small">${c.address?` <a href="${h(gmaps(c))}" target="_blank" rel="noopener noreferrer">Google Maps</a>`:''}</p>`}${late(o)&&o.made_by===me.uid?`<button class="link" data-was="${h(o.id)}">${T('wasDone')}</button>`:''}${o.made_by===me.uid?`<button class="link" data-order="${h(o.id)}">${ICON.edit}${T('editOrder')}</button>`:''}`}</div>`}).join('')}${mine?`<button class="add" data-do="order">${ICON.box}${T('addOrder')}</button>`:''}</div>`};
@@ -835,7 +840,7 @@ async function getPic(p,k){
   }catch(x){setTimeout(()=>picWait.delete(k),15000);return}
   picWait.delete(k);
 }
-async function cleanPics(){const c=await picBox().catch(()=>null);if(!c)return;const on=new Set(Object.values(data.products||{}).filter(p=>p.photo).map(p=>picUrl(picKey(p))));for(const q of await c.keys())if(!on.has(q.url))c.delete(q)}
+async function cleanPics(){if(VIEW)return;const c=await picBox().catch(()=>null);if(!c)return;const on=new Set(Object.values(data.products||{}).filter(p=>p.photo).map(p=>picUrl(picKey(p))));for(const q of await c.keys())if(!on.has(q.url))c.delete(q)}
 /* A photo of the phone, made small. It also loses the place where it was taken. */
 async function smallPic(file){
   const url=URL.createObjectURL(file),img=new Image();
@@ -1353,6 +1358,24 @@ function statement(id){
   <div class="card" style="margin-top:14px"><div class="row"><span>${T('monthStart')}</span><span class="n"><b>${one(+d.before)}</b></span></div>${d.rows.map(x=>`<div class="row"><span><b>${nice(x.date)}</b><span class="soft">${what(x)}${sumQ(x.q)?` · ${eur(+x.rate)}`:''}</span></span><span class="n"><b>${cash(+x.money)}</b><span class="soft">${T('paidN',{n:cash(+x.paid)})}</span></span></div>`).join('')}<div class="row"><span><b>${T('monthEnd')}</b></span><span class="n"><b>${one(after)}</b></span></div></div>
   ${d.rows.length?`<button class="wide" data-do="stcsv">${T('csv')}</button>`:''}`;
 }
+/* ---- The app as one customer sees it, for administrators. Every question the copy may ask is in this list ---- */
+async function openView(){
+  const id=shop,uid=me.uid,c=data.customers[id],b=document.querySelector('[data-do=asClient]');if(!me.admin||!c||$('asview').open)return;b.disabled=true;
+  const look=()=>sb.rpc('bread_client_view',{shop:id}).then(x=>x,()=>({error:1})),x=await look();if(b.isConnected)b.disabled=false;if(me?.uid!==uid||shop!==id||$('asview').open)return;
+  if(x.error){toast(T(x.status===404?'viewDb':'eNet'));return}
+  let first=x,prof=x.data.profile;const one=fn=>async a=>{const r=await fn(a);return r.error?{data:null,error:1,status:r.status||0}:r};
+  const ASK={
+    bread_client_home:one(async()=>{const r=first||await look();first=null;if(r.error)return r;prof=r.data.profile;return{data:r.data.home,error:null}}),
+    bread_profile:async()=>({data:prof,error:null}),
+    bread_catalog:one(async()=>{const r=await sb.rpc('bread_catalog');return r.error?r:{data:r.data.filter(p=>p.active&&p.priced).map(({base,...p})=>p),error:null}}),
+    bread_product_photo:one(a=>sb.rpc('bread_product_photo',{product:a.product})),
+    bread_statement:one(a=>sb.rpc('bread_statement',{shop:id,first:a.first})),
+    bread_chat:one(()=>sb.rpc('bread_chat',{shop:id})),
+    bread_chats:one(async()=>{const r=await sb.rpc('bread_chats');if(r.error)return r;const y=r.data.find(x=>x.customer===id)||{customer:id,name:c.name,last:null,at:null,from:null};return{data:[{...y,reach:!!prof.driver,agreed:true,new:0,reports:0,blocked:{client:'me',driver:'other'}[y.blocked]||y.blocked||null}],error:null}}),
+  };
+  window.amaView={person:{uid:'view',name:c.name,customer:id},ask:async(k,a={})=>Object.hasOwn(ASK,k)?ASK[k](a).catch(()=>({data:null,error:1,status:0})):{data:null,error:{message:'view'},status:403}};
+  $('asview').innerHTML=`<div class="lens"><header><p><b>${T('viewAs',{n:bdi(c.name)})}</b><span>${T('viewOnly')}</span></p><button data-do="viewOff">${T('viewOff')}</button></header><iframe title="${T('viewAs',{n:h(c.name)})}" src="${location.pathname}#as-customer"></iframe></div>`;$('asview').showModal();
+}
 /* ---- The customer's own screens ---- */
 async function clientSync(mine){
   const{data:r,error,status:st}=await sb.rpc('bread_client_home');if(error)throw{...error,status:st};if(!me||me.uid!==mine.uid)return;
@@ -1848,6 +1871,8 @@ document.addEventListener('click',e=>{
   else if(s.wl){draft.f.wl=s.wl;wordTabs()}
   else if(s.do==='picOff'){draft.f.pic=null;$('picbox').innerHTML=picPart();$('prodpic').focus()}
   else if(s.want){const p=data.products?.[s.want];if(p)open('corder',{date:plus(iso(),1),note:'',...bagQ({}),['p_'+p.id]:1});$('f-p_'+s.want)?.closest('.pick').scrollIntoView({block:'center'})}
+  else if(s.do==='asClient')openView();
+  else if(s.do==='viewOff')$('asview').close();
   else if(s.do==='productNew')open('product',{wl:'fr',...wordsF(),name:'',detail:'',price:'',base:'',active:true,pvat:'',pv0:null});
   else if(s.product){const p=data.products[s.product];open('product',{p,wl:'fr',...wordsF(p.words),name:p.name,detail:p.detail,price:p.price?String(+p.price):'',base:p.base==null?'':String(+p.base),active:p.active,pv0:papers.data?.vats[p.id]??null,pvat:String(papers.data?.vats[p.id]??'')},p.id)}
   else if(s.stock){const x=stock.items.find(x=>x.id===s.stock);open('stock',{x,kind:x.size&&!x.started?'count':'in',n:'',note:''},x.id)}
@@ -1928,6 +1953,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='prodpic'||!e.targ
 document.addEventListener('change',e=>{if(e.target.id==='costfile'&&e.target.files[0]){takeFile(e.target.files[0]);e.target.value=''}});
 $('sheet').addEventListener('submit',e=>{e.preventDefault();submit()});
 $('sheet').addEventListener('close',()=>{draft=null});
+$('asview').addEventListener('close',()=>{$('asview').innerHTML='';window.amaView=null});
 let shown=iso();setInterval(()=>{if(iso()!==shown){shown=iso();if(geo.on)geoStop();render()}},30000);
 document.addEventListener('keydown',e=>{if(e.target.id==='words'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();say()}});
 document.addEventListener('submit',e=>{if(e.target.id==='say'){e.preventDefault();say();return}if(e.target.id==='door'){e.preventDefault();enter()}});
@@ -1939,7 +1965,11 @@ document.addEventListener('visibilitychange',()=>{
 setInterval(()=>{if(!document.hidden&&tab==='chat'&&chat)loadChat()},5000);
 setInterval(()=>{if(me?.client&&!document.hidden&&data.home?.orders.some(o=>o.state==='going'))sync()},10000);
 setInterval(()=>{if(!document.hidden)sync();geoSend();if(!document.hidden&&tab==='map'&&(!trip||trip.date===iso()))fillMap(false)},30000);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-if(me)begin();else door();
+if('serviceWorker'in navigator&&!VIEW)navigator.serviceWorker.register('sw.js');
+if(VIEW){
+  const no=e=>{e.preventDefault();e.stopImmediatePropagation();if($('sheet').open&&$('err'))$('err').textContent=T('viewOnly');else toast(T('viewOnly'))};
+  addEventListener('submit',no,true);addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.do;if(['out','remove','unask'].includes(d))no(e)},true);
+  me=person(VIEW.person);begin();
+}else if(me)begin();else door();
 }
 </script></body></html>
