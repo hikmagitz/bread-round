@@ -1,2 +1,3 @@
 "NSLocationWhenInUseUsageDescription" = "Your position is shared with your company’s administrators during the round, after you press “Share my position”. It continues when the phone is locked, until you stop it.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Your position is shared with your company’s administrators during the round, after you press “Share my position”. It continues when the phone is locked, until you stop it.";
+"NSCameraUsageDescription" = "The camera is only used when you choose to take a photo of a product for your company’s catalogue.";

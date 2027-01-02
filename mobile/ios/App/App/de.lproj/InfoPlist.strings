@@ -1,2 +1,3 @@
 "NSLocationWhenInUseUsageDescription" = "Ihr Standort wird während der Tour mit den Administratoren Ihrer Firma geteilt, nachdem Sie auf „Standort teilen“ getippt haben. Das läuft bei gesperrtem Handy weiter, bis Sie es beenden.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Ihr Standort wird während der Tour mit den Administratoren Ihrer Firma geteilt, nachdem Sie auf „Standort teilen“ getippt haben. Das läuft bei gesperrtem Handy weiter, bis Sie es beenden.";
+"NSCameraUsageDescription" = "Die Kamera wird nur benutzt, wenn Sie ein Produkt für den Katalog Ihrer Firma fotografieren möchten.";
