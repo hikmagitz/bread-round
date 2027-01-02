@@ -944,6 +944,11 @@ const WORDS={
   paidUp:['Nothing owed','Ne doit rien','Nichts offen','لا شيء مستحق','Niets open'],
   noReach:['No phone number yet','Pas encore de téléphone','Noch keine Telefonnummer','لا يوجد رقم هاتف بعد','Nog geen telefoonnummer'],
   followUs:['Follow us','Suivez-nous','Folgen Sie uns','تابعونا','Volg ons'],
+  viewBtn:['See as this customer','Voir comme ce client','Als dieser Kunde ansehen','عرض كهذا العميل','Bekijken als deze klant'],
+  viewAs:['View of {n}','Vue de {n}','Ansicht von {n}','عرض {n}','Weergave van {n}'],
+  viewOnly:['Just looking: nothing is sent.','Simple aperçu : rien n’est envoyé.','Nur Ansicht: nichts wird gesendet.','معاينة فقط: لا يُرسل شيء.','Alleen bekijken: er wordt niets verzonden.'],
+  viewOff:['Leave','Quitter','Beenden','خروج','Sluiten'],
+  viewDb:['The database needs an update first.','La base de données demande d’abord une mise à jour.','Die Datenbank braucht zuerst ein Update.','تحتاج قاعدة البيانات إلى تحديث أولاً.','De database heeft eerst een update nodig.'],
 };
 // What the account function answers in English, and the word list entry that says it.
 const ANSWERS={'This setup code is not valid.':'eCode','The office account already exists. Sign in instead.':'eOffice','This login name is taken.':'eTaken','Enter a name of up to 40 letters.':'eName','The login name needs 2 to 30 letters or numbers, with no spaces.':'eLogin','The password needs at least 8 characters.':'ePass8','The password was refused. Try a longer one.':'ePassBad','The account could not be created. Try a longer password, or try again.':'eCreate','Only the office can manage accounts.':'eOnlyOffice','You cannot switch off your own account.':'eSelfOff'};
