@@ -11,4 +11,4 @@ begin ''; xcrun simctl privacy $D grant location $ID; xcrun simctl launch $D $ID
 shoot '"route ' route; shoot '"full map' full; shoot '"scrolled"' list; shoot '"menu open' menu; shoot '"own map' map; shoot '"figures' figures; finish
 # No permission is given here: a customer must never be asked for one.
 begin 1; xcrun simctl privacy $D reset location $ID; xcrun simctl launch $D $ID
-shoot '"client home' client; shoot '"client month' month; shoot '"client order' order; shoot '"outside link' outside; xcrun simctl launch $D $ID; sleep 4; xcrun simctl io $D screenshot out/look-back.png; shoot '"driver card' card; finish
+shoot '"client home' client; shoot '"frame ' frame; shoot '"client month' month; shoot '"client order' order; shoot '"outside link' outside; xcrun simctl launch $D $ID; sleep 4; xcrun simctl io $D screenshot out/look-back.png; shoot '"driver card' card; finish

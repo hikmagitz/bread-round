@@ -9,6 +9,7 @@ front(){ adb shell dumpsys activity activities | grep -m1 -i 'ResumedActivity'; 
 until_log 'hidden true'; sleep 4; P=$(front); echo "privacy page: $P"; adb exec-out screencap -p > out/android-privacy.png
 adb shell am start -n $ID/.MainActivity; until_log 'call next'; sleep 6; C=$(front); echo "call: $C"; adb exec-out screencap -p > out/android-call.png
 grep '"log"' out/client.log | cut -c1-160
+grep -q 'frame eta=.*position=false' out/client.log || { echo 'FAILED: the look at the app as a customer did not open'; exit 1; }
 echo "$P" | grep -qi 'chrome\|browser' || { echo 'FAILED: the privacy page did not open the browser'; exit 1; }
 echo "$C" | grep -qi 'dial\|phone\|contacts' || { echo 'FAILED: the number did not open the dialler'; exit 1; }
 echo PASSED

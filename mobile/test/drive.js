@@ -1,5 +1,6 @@
 // Test builds only: signs the made-up driver in and starts sharing, the way a person would.
 (async()=>{
+  if(self!==self.top)return;
   const say=m=>fetch(BREAD.url+'/log',{method:'POST',body:String(m)}).catch(()=>{}),wait=async f=>{for(let i=0;i<120;i++){const x=f();if(x)return x;await new Promise(r=>setTimeout(r,500))}throw Error('gave up: '+f)};
   addEventListener('error',e=>say('error '+e.message));addEventListener('unhandledrejection',e=>say('rejection '+(e.reason?.message||e.reason)));
   document.addEventListener('visibilitychange',e=>e.isTrusted&&say('hidden '+document.hidden));
@@ -18,6 +19,10 @@
     // A customer: orders and the time left, the month, and never a question about the position.
     if((await wait(()=>$('[data-do=corder],[data-do=geoAsk],[data-do=geoStop]'))).dataset.do==='corder'){
       say('client home eta='+$('.track .eta')?.textContent+' tabs='+document.querySelectorAll('nav button').length+' position='+!!$('.geo'));await rest(9000);
+      // The same page in a frame, the way an administrator looks at it as this customer.
+      window.amaView={person:{uid:'view',name:'Framed shop',customer:'shop-0001'},ask:async f=>f==='bread_client_home'?{data:await(await fetch(BREAD.url+'/rest/v1/rpc/'+f,{method:'POST',body:'{}'})).json()}:{data:null,error:{message:'view'},status:403}};
+      const fr=document.body.appendChild(Object.assign(document.createElement('iframe'),{src:location.pathname+'#as-customer'}));fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:99;border:0;background:#fff';
+      await wait(()=>fr.contentDocument?.querySelector('.track .eta')).then(x=>say('frame eta='+x.textContent+' position='+!!fr.contentWindow.navigator.geolocation),x=>say('frame failed '+(fr.contentDocument?.body?.innerText||x.message).slice(0,200)));await rest(6000);fr.remove();window.amaView=null;
       await tabTo('days');say('client month '+!!$('.bars'));await rest(9000);
       await tabTo('today');$('[data-do=corder]').click();await rest(1000);say('client order '+!!$('#sheet #f-date')+' focus='+document.activeElement.tagName);await rest(9000);
       // A link outside opens the phone's own browser, and the app is still where it was.

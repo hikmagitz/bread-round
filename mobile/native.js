@@ -3,6 +3,12 @@
 (()=>{
 const C=window.Capacitor;
 if(!C?.isNativePlatform())return;
+// The administrator's look at the app as a customer is this same page in a frame. Nothing of the phone is used there.
+if(self!==self.top){
+  for(const k of['geolocation','wakeLock'])try{Object.defineProperty(navigator,k,{configurable:true,value:undefined})}catch{}
+  try{delete Navigator.prototype.serviceWorker}catch{}
+  return;
+}
 const ios=C.getPlatform()==='ios';
 const plug=n=>C.registerPlugin(n),Geo=plug('BackgroundGeolocation'),App=plug('App'),Files=plug('Filesystem'),Share=plug('Share'),Notice=plug('Notice'),Screen=plug('KeepAwake'),Http=plug('CapacitorHttp');
 
@@ -117,6 +123,7 @@ HTMLAnchorElement.prototype.click=function(){
 
 /* ---- Android back button: close the open sheet, or put the app aside without stopping it ---- */
 if(!ios)App.addListener('backButton',()=>{
+  const v=document.getElementById('asview');if(v?.open)return v.close();
   const s=document.getElementById('sheet');if(s?.open)return s.close();
   const on=c=>document.body.classList.contains(c);
   if(on('menu'))return document.getElementById('shut').click();
