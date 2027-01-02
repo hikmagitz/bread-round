@@ -35,6 +35,10 @@ A web app for bread delivery drivers: load the van, record sales and plastic box
 - `db/027_hand.sql`: a delivery by someone without the app, under their name only, which the office finishes. Run it after `026_stock_weight.sql`
 - `db/028_vat_number.sql`: the VAT number of a customer, and customers from any country. Run it after `027_hand.sql`
 - `db/029_rights.sql`: drivers read their customers and change nothing on them, an administrator sends a driver the customers of someone else, categories for customers and drivers, a description for stock items. Run it after `028_vat_number.sql`
+- `db/030_invoices.sql`: delivery notes, invoices and credit notes with numbers without gaps, for administrators and accountants. A document never changes. Run it after `029_rights.sql`
+- `db/031_costs.sql`: what the company buys, by hand, from a CSV file or from Sellsy. Run it after `030_invoices.sql`
+- `db/032_product_words.sql`: the name and the description of a product in each language, and its photo. Run it after `031_costs.sql`
+- `functions/bread-costs`: optional, reads the supplier invoices of Sellsy. Secrets `SELLSY_CLIENT_ID` and `SELLSY_CLIENT_SECRET`, "Verify JWT" off
 - `leaflet.js`, `leaflet.css`: Leaflet 1.9.4 (BSD-2-Clause) for the map. Map images come from OpenStreetMap; change `TILES` in `index.html` to use another provider
 - `functions/bread-admin`: Supabase Edge Function that creates and manages accounts
 - `functions/bread-stripe`: Supabase Edge Function for the payment on the site. Deploy it with JWT verification off, with the secrets `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`
